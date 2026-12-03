@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '7ac8259fe23a', VERSION_TXT = '3 dic, 17:13'; // los pone publicar-app.js
+const VERSION = 'bdf3993aa949', VERSION_TXT = '3 dic, 17:14'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1235,16 +1235,18 @@ function conectarDia() {
       ['n', 'k', 'p'].forEach((s) => { q(s).value = ''; });
     } else if (b.dataset.fotoagregar) {
       const r = fotoRes[n]; if (!r || !r.ok || r.agregado) return;
-      const it = { n: r.platillo, kcal: Math.round(r.kcal), prot: Math.round(r.proteina), base: { n: r.platillo, kcal: Math.round(r.kcal), prot: Math.round(r.proteina) } };
+      // Mi día 2: un renglón por ingrediente (App.gs del 3 dic) para ajustarlos uno por uno; si no vienen, el platillo completo.
+      r.fid = Date.now();
+      const uno = (n, k, p) => ({ n, kcal: Math.round(k), prot: Math.round(p), fid: r.fid, base: { n, kcal: Math.round(k), prot: Math.round(p) } });
+      const its = diaNuevo() && (r.ingredientes || []).length ? r.ingredientes.map((a) => uno(a.nombre, a.kcal, a.proteina)) : [uno(r.platillo, r.kcal, r.proteina)];
       // Mi día 2: si ya era "Del plan", la foto es lo que de verdad comió de esa comida.
-      if (diaNuevo() && c.estado === 'plan') { c.ajuste = [it]; r.lista = 'ajuste'; r.idx = 0; }
-      else { c.estado = 'fuera'; c.otros = c.otros || []; c.otros.push(it); r.lista = 'otros'; r.idx = c.otros.length - 1; }
+      if (diaNuevo() && c.estado === 'plan') { c.ajuste = its; r.lista = 'ajuste'; }
+      else { c.estado = 'fuera'; c.otros = (c.otros || []).concat(its); r.lista = 'otros'; }
       r.agregado = true;
     } else if (b.dataset.porcion) {
-      const r = fotoRes[n], p = Number(b.dataset.porcion), it = r && c[r.lista] && c[r.lista][r.idx];
-      if (!it || !it.base) return;
-      delete it.ed; delete it.q;
-      Object.assign(it, { n: it.base.n + (p < 1 ? ` (${b.textContent})` : ''), kcal: Math.round(it.base.kcal * p), prot: Math.round(it.base.prot * p) }); r.porcion = p;
+      const r = fotoRes[n], p = Number(b.dataset.porcion), its = r ? (c[r.lista] || []).filter((o) => o.fid === r.fid && o.base) : [];
+      if (!its.length) return;
+      its.forEach((it) => { delete it.ed; delete it.q; Object.assign(it, { n: it.base.n + (p < 1 ? ` (${b.textContent})` : ''), kcal: Math.round(it.base.kcal * p), prot: Math.round(it.base.prot * p) }); }); r.porcion = p;
     } else if (b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar) {
       const l = c[b.dataset.lista] || [], i = Number(b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar), o = l[i]; if (!o) return;
       if (b.dataset.qquitar) { l.splice(i, 1); if (!l.length && b.dataset.lista === 'ajuste') { delete c.ajuste; delete c.ajusteTxt; } }
@@ -1472,8 +1474,9 @@ function htmlFoto(nombre) {
   if (r.error) return `<div class="resultado on" style="margin-top:10px"><p>${esc(r.error)}</p>${corregir('Escribir qué es')}${cerrar}</div>`;
   const confirmar = diaNuevo() && r.ok && !r.agregado;
   return `<div class="resultado on" style="margin-top:10px"><h3>${esc(r.platillo)}</h3>
+    ${diaNuevo() && (r.ingredientes || []).length && !r.agregado ? `<ul class="lista" style="margin-top:6px">${r.ingredientes.map((a) => `<li><span>${esc(a.nombre)}</span><span class="chico" style="flex:none">${a.kcal} kcal · ${a.proteina} g</span></li>`).join('')}</ul>` : ''}
     <p><b>Cómete:</b> ${esc(r.comete)}</p><p><b>Aprox.:</b> ${esc(r.aprox)}</p><p><b>Tip:</b> ${esc(r.tip)}</p>
-    <p class="chico">Lo que se calcula de una foto es aproximado.</p>
+    <p class="chico">Lo que se calcula de una foto es aproximado.${diaNuevo() && (r.ingredientes || []).length ? ' Al agregarlo puedes ajustar cada ingrediente con − + ✕.' : ''}</p>
     ${confirmar ? `<p style="margin-top:10px"><b>Es esto?</b></p><button class="btn lima" data-fotoagregar="${nombre}">Sí, agregar · ${r.kcal} kcal · ${r.proteina} g</button>${corregir('No, es otra cosa')}`
       : r.ok && !r.agregado ? `<button class="btn lima" data-fotoagregar="${nombre}">Agregar a ${esExtra(nombre) ? 'mi día' : 'mi ' + nombre.toLowerCase()} · ${r.kcal} kcal · ${r.proteina} g</button>`
       : r.agregado ? `<p class="ok">Agregado ✓</p>${diaNuevo() ? `<p style="margin-top:8px"><b>Te lo comiste todo?</b></p><div class="chips">${[[1, 'Todo'], [0.75, '¾'], [0.5, '½'], [0.25, '¼']].map(([p, tx]) => `<button class="chip${(r.porcion || 1) === p ? ' on' : ''}" data-porcion="${p}" data-c="${nombre}">${tx}</button>`).join('')}</div>` : ''}`
