@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'a950aafa227c', VERSION_TXT = '3 dic, 15:04'; // los pone publicar-app.js
+const VERSION = '8aa8d072e4d0', VERSION_TXT = '3 dic, 15:15'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -938,6 +938,9 @@ function cajaTexto(nombre, est) {
   if (!hayTexto()) return '';
   const t = textos[nombre] || {};
   const titulo = est === 'plan' ? 'Comiste algo de más?' : esExtra(nombre) ? 'Comiste algo entre comidas?' : 'Qué comiste?';
+  // Del plan y Entre comidas: el cuadro va plegado; se abre con un botón (Angel, 3 dic 2026). Fuera del plan siempre abierto.
+  if (est !== 'fuera' && !t.abierto && !t.v && !t.error && !t.cargando)
+    return `${t.ok ? `<div class="chico ok" style="margin-top:8px">${esc(t.ok)}</div>` : ''}<button class="btn borde" data-textoabrir="${nombre}" style="margin-top:10px">+ ${titulo}</button>`;
   return `<div class="campo" style="margin-top:12px">${titulo}</div>
     <div class="chico" style="margin-top:4px">Pon cuánto: piezas, tazas o ml.</div>
     <textarea class="buscar" data-texto="${nombre}" rows="2" maxlength="400" placeholder="${est === 'plan' || esExtra(nombre) ? 'Ej. 15 avellanas y 1 café con leche de 350 ml' : 'Ej. 3 tacos de pastor y 1 agua de jamaica de 500 ml'}" style="margin-top:6px;resize:vertical;font-size:16px" ${t.cargando ? 'disabled' : ''}>${esc(t.v || '')}</textarea>
@@ -984,7 +987,7 @@ function htmlComida(nombre, c) {
     Object.entries(c.items || {}).forEach(([k, q]) => { const a = ALIM[k]; if (a && q) lineas.push(`<li><span>${q} × ${esc(a[1])}</span><span class="chico">${a[3] * q} kcal · ${a[4] * q} g</span></li>`); });
     (c.otros || []).forEach((o, i) => lineas.push(lineaOtro(nombre, o, i, 'quitar')));
     detalle = `${lineas.length ? `<ul class="lista" style="margin-top:8px">${lineas.join('')}</ul>` : '<div class="chico" style="margin-top:8px">Aún no agregas nada.</div>'}
-      ${cajaTexto(nombre, est)}${editando === nombre ? selector(nombre, c) : `<button class="btn borde" data-editar="${nombre}" style="margin-top:10px">${hayTexto() ? 'Buscar en la lista' : lineas.length ? 'Agregar o cambiar' : 'Agregar lo que comí'}</button>`}`;
+      ${cajaTexto(nombre, est)}${hayTexto() ? '' : editando === nombre ? selector(nombre, c) : `<button class="btn borde" data-editar="${nombre}" style="margin-top:10px">${lineas.length ? 'Agregar o cambiar' : 'Agregar lo que comí'}</button>`}`; // con cuadro de texto ya no sale la lista (Angel, 3 dic 2026)
   }
   return `<div class="card reg ${est || ''}" data-comida="${nombre}">
     <div class="cab"><span class="icob">${ICO_COMIDA(nombre)}</span><b>${nomComida(nombre)}</b>
@@ -1091,6 +1094,7 @@ function conectarDia() {
     const n = b.dataset.c || b.dataset.editar || b.dataset.listo || b.dataset.otro || b.dataset.foto || b.dataset.fotoagregar || b.dataset.fotocerrar;
     if (b.dataset.foto) return pedirFoto(n);
     if (b.dataset.textoenviar) return enviarTexto(b.dataset.textoenviar);
+    if (b.dataset.textoabrir) { const k = b.dataset.textoabrir; textos[k] = { abierto: true }; pintarComidas(); const x = box.querySelector(`[data-texto="${k}"]`); if (x) x.focus(); return; }
     const d = leerDia(); const c = d.c[n] = d.c[n] || {};
     let todo = true; // volver a pintar las tarjetas
     if (b.dataset.estado) {
