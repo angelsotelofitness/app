@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '074706a6dcf3', VERSION_TXT = '3 dic, 14:11'; // los pone publicar-app.js
+const VERSION = '366a50ca4037', VERSION_TXT = '3 dic, 14:12'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2002,7 +2002,7 @@ function pintarAnf() {
   const filas = D.clientes.map((cl) => {
     const x = r && anfDiaDe(r, cl, D.hoy);
     return { cl, e: anfEstado(cl, x, true), fotos: r ? r.fotos.filter((p) => p.cliente === cl.nombre) : [] };
-  }).sort((a, b) => ANF_ORDEN[a.e.col] - ANF_ORDEN[b.e.col] || a.cl.nombre.localeCompare(b.cl.nombre));
+  }).sort((a, b) => String(b.cl.inicio || '').localeCompare(String(a.cl.inicio || '')) || a.cl.nombre.localeCompare(b.cl.nombre)); // el que entró más reciente al programa, arriba (Angel, 3 dic 2026)
   const lista = !r ? `<div class="aviso">${ANF.cargando ? 'Cargando…' : esc(ANF.error || 'Sin datos')}</div>`
     : filas.map(({ cl, e, fotos }) => {
       const abierto = ANF.abierto === cl.nombre, sel = abierto ? (ANF.dia[cl.nombre] || D.hoy) : null;
