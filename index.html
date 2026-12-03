@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="icon" type="image/png" href="icono.png">
 <title>ASF Training</title>
-<!-- App del cliente (beta, 9 nov 2026). Solo corre en la PC de Angel: lee /api/app, que manda lo de un solo cliente. -->
+<!-- App del cliente (9 nov 2026; sin "beta" desde el 3 dic 2026). Solo corre en la PC de Angel: lee /api/app, que manda lo de un solo cliente. -->
 <style>
 @font-face { font-family: Poppins; font-weight: 400; src: url(fuentes/p400.woff2) format('woff2'); }
 @font-face { font-family: Poppins; font-weight: 600; src: url(fuentes/p600.woff2) format('woff2'); }
@@ -185,7 +185,6 @@ svg.peso { width: 100%; height: 130px; margin-top: 10px; }
     <header>
       <img src="logo.png" alt="ASF">
       <div><div class="hola" id="saludo">ASF Training</div><h1 id="nombre">Tu sistema</h1></div>
-      <span class="beta">BETA</span>
     </header>
     <main id="main"><div class="aviso">Cargando…</div></main>
   </div>
@@ -236,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'a3999971b300', VERSION_TXT = '3 dic, 13:46'; // los pone publicar-app.js
+const VERSION = '45432f355fc4', VERSION_TXT = '3 dic, 13:57'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -332,7 +331,7 @@ function pintar() {
   document.getElementById('saludo').textContent = h < 12 ? 'Buen día' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   document.getElementById('nombre').textContent = c.nombre;
   document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">👀 Vista de anfitrión · solo lectura</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
-    `<div class="pie">Beta · Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
+    `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   activar(tabActual);
   conectar();
   sincronizar();
@@ -1943,7 +1942,8 @@ async function anfCargar(forzar) {
   const f = ANF.fecha;
   if (!D.nube || (ANF.datos[f] && !forzar)) return pintarAnf();
   ANF.cargando = true; ANF.error = ''; pintarAnf();
-  try { await anfToken(); ANF.datos[f] = await nube('app_anfitrion', { fecha: f }); }
+  const lun = anfLunes(f), dom = mas(lun, 6);
+  try { await anfToken(); ANF.datos[f] = await nube('app_anfitrion', { fecha: f, desde: lun, hasta: dom < D.hoy ? dom : D.hoy }); }
   catch (e) { ANF.error = /fetch|network|load failed/i.test(e.message || '') ? 'Sin conexión. Intenta otra vez.' : e.message; }
   ANF.cargando = false; pintarAnf();
 }
@@ -1969,6 +1969,18 @@ function anfEstado(cl, x, esHoy) {
   else if (metaP && prot < metaP * 0.8) { col = 'azul'; txt = `Le faltó proteína: ${prot} de ${metaP} g`; }
   if (tragos > 2) txt += ` · ${tragos} tragos`;
   return { col, txt, plan, c, marcadas, meta, metaP, kcal, prot };
+}
+const anfLunes = (f) => mas(f, -((new Date(f + 'T12:00:00').getDay() + 6) % 7));
+// La semana del cliente en 7 puntos (lunes a domingo), con el mismo color que su renglón. Tocar uno abre ese día.
+function anfSemana(cl, r) {
+  if (!r || !r.semana) return '';
+  const lun = anfLunes(r.fecha);
+  return `<div style="display:flex;gap:5px;margin-top:8px">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const d = mas(lun, i), futuro = d > D.hoy;
+    const e = futuro ? null : anfEstado(cl, r.semana.find((x) => x.fecha === d && x.cliente === cl.nombre), d === D.hoy);
+    const fondo = e && e.col !== 'gris' ? ANF_COLOR[e.col] : 'transparent', borde = d === r.fecha ? 'var(--texto)' : e ? ANF_COLOR[e.col] : 'var(--linea)';
+    return `<button data-anfir="${d}" ${futuro ? 'disabled' : ''} title="${e ? esc(e.txt) : ''}" style="flex:1;max-width:30px;aspect-ratio:1;border-radius:50%;border:2px solid ${borde};background:${fondo};color:${fondo === 'transparent' ? 'var(--tenue)' : '#111'};font-size:10px;font-weight:700;padding:0;opacity:${futuro ? .35 : 1}">${'LMMJVSD'[i]}</button>`;
+  }).join('')}</div>`;
 }
 const ANF_ORDEN = { rojo: 0, ambar: 1, azul: 2, gris: 3, verde: 4 };
 const ANF_COLOR = { rojo: 'var(--rojo)', ambar: 'var(--ambar)', azul: 'var(--azul)', gris: 'var(--tenue)', verde: 'var(--lima)' };
@@ -2001,6 +2013,7 @@ function pintarAnf() {
           <div style="min-width:0"><b style="font-size:17px">${esc(cl.nombre)}</b><div class="chico" style="color:${ANF_COLOR[e.col]};margin-top:2px">${esc(e.txt)}</div></div>
           <div style="text-align:right;flex:none"><div style="font-weight:700">${e.kcal.toLocaleString('es-MX')}<span class="chico"> / ${e.meta ? e.meta.toLocaleString('es-MX') : '—'}</span></div>
           <div class="chico">${e.marcadas}/${e.plan.length} comidas${fotos.length ? ` · 📷 ${fotos.length}` : ''}</div></div></div>
+        ${anfSemana(cl, r)}
         ${abierto ? `<ul class="lista" style="margin-top:10px">${e.plan.concat(extra).map((n) => anfComida(n === 'Colación' && !e.plan.includes(n) ? 'Entre comidas' : n, e.c[n])).join('')}</ul>
           <div class="chico" style="margin-top:6px">Proteína: ${e.prot} de ${e.metaP || '—'} g</div>
           ${fotos.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${fotos.map((p) => `<button data-anffoto="${esc(p.id)}" style="padding:0;border:0;background:none;text-align:left;color:inherit">${p.mini ? `<img src="data:image/jpeg;base64,${p.mini}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block">` : '<div class="chico" style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px">📷</div>'}<span class="chico">${esc(p.comida)} · ${esc(p.hora)}</span></button>`).join('')}</div>` : ''}
@@ -2011,8 +2024,9 @@ function pintarAnf() {
 }
 document.addEventListener('click', async (ev) => {
   if (!D || !D.anfitrion) return;
-  const b = ev.target.closest('[data-anfdia],[data-anfabrir],[data-anffoto],[data-anfapp],[data-anfcerrar]'); if (!b) return;
+  const b = ev.target.closest('[data-anfir],[data-anfdia],[data-anfabrir],[data-anffoto],[data-anfapp],[data-anfcerrar]'); if (!b) return;
   if (b.dataset.anfcerrar) { ANF.foto = null; return pintarAnf(); }
+  if (b.dataset.anfir) { if (b.dataset.anfir === ANF.fecha) return; ANF.fecha = b.dataset.anfir; return anfCargar(ANF.fecha === D.hoy); }
   if (b.dataset.anfdia) { ANF.fecha = mas(ANF.fecha, Number(b.dataset.anfdia)); ANF.abierto = null; return anfCargar(ANF.fecha === D.hoy); }
   if (b.dataset.anfabrir) { ANF.abierto = ANF.abierto === b.dataset.anfabrir ? null : b.dataset.anfabrir; return pintarAnf(); }
   if (b.dataset.anffoto) {
