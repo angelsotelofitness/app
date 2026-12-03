@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '366a50ca4037', VERSION_TXT = '3 dic, 14:12'; // los pone publicar-app.js
+const VERSION = '3056d84d6aac', VERSION_TXT = '3 dic, 14:19'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -330,7 +330,7 @@ function pintar() {
   const h = new Date().getHours();
   document.getElementById('saludo').textContent = h < 12 ? 'Buen día' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   document.getElementById('nombre').textContent = c.nombre;
-  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">👀 Vista de anfitrión · solo lectura</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
+  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">👀 App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   activar(tabActual);
   conectar();
@@ -502,8 +502,8 @@ function pintarLista() {
   const nc = comidasPlan().filter((n) => d.c[n] && d.c[n].estado).length, np = comidasPlan().length, r = resumenDia(D.hoy);
   const hayMenu = !!(NUBE_MENU && NUBE_MENU.menu);
   const mias = [
-    fila('🍽️', nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np} hoy`, ir('dia', nc === np ? 'Ver' : 'Registrar', nc < np)),
-    fila('🥃', false, 'Cuenta tus tragos', r.tragos ? `${r.tragos} ${r.tragos === 1 ? 'registrado' : 'registrados'} hoy` : 'Solo si tomas. Máximo 2', ir('tragos', 'Contar')),
+    // Comidas y bebidas en una sola fila (Angel, 3 dic 2026): las dos se registran en Mi día.
+    fila('🍽️', nc === np, 'Registra tus comidas y bebidas', (nc === np ? 'Listas las comidas de hoy' : `${nc} de ${np} comidas hoy`) + (r.tragos ? ` · ${r.tragos} ${r.tragos === 1 ? 'trago' : 'tragos'}` : ''), ir('dia', nc === np ? 'Ver' : 'Registrar', nc < np)),
     fila('📋', false, 'Tu menú', hayMenu ? 'Revisa qué te toca comer' : 'Ármalo con tus números y tus gustos', ir('menu', hayMenu ? 'Ver' : 'Armar')),
   ];
 
@@ -859,7 +859,7 @@ const claveDia = (f = D.hoy) => `asf-dia2-${D.cliente.id}-${f}`;
 const claveTragos = (f = D.hoy) => `asf-tragos-${D.cliente.id}-${f}`;
 const leerJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 // Cada cambio al día o a los tragos se sube a la nube (ver "Registro en la nube").
-const guardarJ = (k, v) => { if (anfMirando() && /^asf-(dia2|tragos)-/.test(k)) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (/^asf-(dia2|tragos)-/.test(k)) marcarCambio(k.slice(-10)); };
+const guardarJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (/^asf-(dia2|tragos)-/.test(k)) marcarCambio(k.slice(-10)); };
 const sinAcentos = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // Pestaña "Mi día" (9 nov 2026, pedido de Angel): solo el registro del día.
 // Cada comida se marca "Del plan" (cuenta lo de su plan) o "Fuera del plan" (se detalla qué comió).
@@ -1170,7 +1170,6 @@ async function prepararNube() {
 }
 
 async function nube(accion, cuerpo) {
-  if (anfMirando() && accion !== 'app_leer') throw new Error('Vista de anfitrión: solo lectura.');
   // text/plain para que el navegador no pida permiso previo (CORS) a Apps Script.
   const r = await fetch(D.nube, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, token: TOKEN, ...cuerpo }) });
   const j = await r.json();
@@ -1194,7 +1193,7 @@ function resumenDia(f) {
 }
 
 function marcarCambio(f) {
-  if (!D || !D.cliente || anfMirando()) return;
+  if (!D || !D.cliente) return;
   guarda(claveT(f), String(Date.now()));
   const p = leerJ(clavePend(), []);
   if (!p.includes(f)) { p.push(f); try { localStorage.setItem(clavePend(), JSON.stringify(p)); } catch (e) {} }
@@ -1929,7 +1928,8 @@ function conectar() {
 
 // ---------- ACCESO DE ANFITRIÓN (3 dic 2026, pedido de Angel) ----------
 // Link propio de Angel (publicar-app.js, "Anfitrión"): un día del registro de todos sus clientes, lo más simple posible.
-// Lee en vivo de la nube (App.gs, app_anfitrion) y solo lee. "Abrir su app" entra a la app del cliente en modo solo lectura.
+// Lee en vivo de la nube (App.gs, app_anfitrion) y solo lee. "Abrir su app" entra a la app del cliente con su acceso: Angel puede
+// registrar y corregir todo lo que el cliente puede (desde el 3 dic 2026; antes era solo lectura).
 const ANF = { fecha: null, datos: {}, abierto: null, cargando: false, error: '', fotos: {}, dia: {}, fotosDia: {} };
 const anfVisto = () => { try { return JSON.parse(sessionStorage.getItem('asf-anf') || 'null'); } catch (e) { return null; } };
 const anfMirando = () => { const v = anfVisto(); return !!(v && CODIGO && v.cliente === CODIGO); };
