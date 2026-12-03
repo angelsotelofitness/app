@@ -236,7 +236,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '6bad7cb66652', VERSION_TXT = '25 nov, 16:00'; // los pone publicar-app.js
+const VERSION = 'a3999971b300', VERSION_TXT = '3 dic, 13:46'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -302,6 +302,7 @@ function pedirLink(error) {
 function listo() {
   if (D.error) { document.getElementById('main').innerHTML = `<div class="aviso">${esc(D.error)}</div>`; return; }
   if (!LOCAL) D.hoy = hoyCDMX(); // la sesión de hoy se calcula con la fecha real del celular, no con la del día en que se publicó
+  if (D.anfitrion) return pintarAnfitrion();
   pintar();
 }
 
@@ -315,7 +316,7 @@ async function cargar() {
   }
   const codigo = location.hash.slice(1) || lee('asf-codigo');
   if (!codigo) return pedirLink();
-  guarda('asf-codigo', codigo);
+  if (!(anfVisto() && anfVisto().cliente === codigo)) guarda('asf-codigo', codigo); // la app de un cliente vista desde el anfitrión no se vuelve la de este celular
   const clave = lee('asf-clave-' + codigo);
   if (!clave) return pedirClave(codigo);
   try { D = await descifrar(codigo, clave); CODIGO = codigo; listo(); }
@@ -330,7 +331,7 @@ function pintar() {
   const h = new Date().getHours();
   document.getElementById('saludo').textContent = h < 12 ? 'Buen día' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   document.getElementById('nombre').textContent = c.nombre;
-  document.getElementById('main').innerHTML = vistaHoy(c) + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
+  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">👀 Vista de anfitrión · solo lectura</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Beta · Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   activar(tabActual);
   conectar();
@@ -859,7 +860,7 @@ const claveDia = (f = D.hoy) => `asf-dia2-${D.cliente.id}-${f}`;
 const claveTragos = (f = D.hoy) => `asf-tragos-${D.cliente.id}-${f}`;
 const leerJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 // Cada cambio al día o a los tragos se sube a la nube (ver "Registro en la nube").
-const guardarJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (/^asf-(dia2|tragos)-/.test(k)) marcarCambio(k.slice(-10)); };
+const guardarJ = (k, v) => { if (anfMirando() && /^asf-(dia2|tragos)-/.test(k)) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (/^asf-(dia2|tragos)-/.test(k)) marcarCambio(k.slice(-10)); };
 const sinAcentos = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // Pestaña "Mi día" (9 nov 2026, pedido de Angel): solo el registro del día.
 // Cada comida se marca "Del plan" (cuenta lo de su plan) o "Fuera del plan" (se detalla qué comió).
@@ -1170,6 +1171,7 @@ async function prepararNube() {
 }
 
 async function nube(accion, cuerpo) {
+  if (anfMirando() && accion !== 'app_leer') throw new Error('Vista de anfitrión: solo lectura.');
   // text/plain para que el navegador no pida permiso previo (CORS) a Apps Script.
   const r = await fetch(D.nube, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, token: TOKEN, ...cuerpo }) });
   const j = await r.json();
@@ -1193,7 +1195,7 @@ function resumenDia(f) {
 }
 
 function marcarCambio(f) {
-  if (!D || !D.cliente) return;
+  if (!D || !D.cliente || anfMirando()) return;
   guarda(claveT(f), String(Date.now()));
   const p = leerJ(clavePend(), []);
   if (!p.includes(f)) { p.push(f); try { localStorage.setItem(clavePend(), JSON.stringify(p)); } catch (e) {} }
@@ -1342,15 +1344,16 @@ function htmlFoto(nombre) {
     ${r.ok && !r.agregado ? `<button class="btn lima" data-fotoagregar="${nombre}">Agregar a ${esExtra(nombre) ? 'mi día' : 'mi ' + nombre.toLowerCase()} · ${r.kcal} kcal · ${r.proteina} g</button>` : r.agregado ? '<p class="ok">Agregado ✓</p>' : ''}${cerrar}</div>`;
 }
 
-function achicarFoto(archivo) {
+// lado y calidad: 1024 px para la IA; 280 px para la miniatura que ve Angel en su acceso de anfitrión (3 dic 2026).
+function achicarFoto(archivo, lado = 1024, calidad = 0.75) {
   return new Promise((ok, mal) => {
     const url = URL.createObjectURL(archivo), im = new Image();
     im.onload = () => {
-      const s = Math.min(1, 1024 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      const s = Math.min(1, lado / Math.max(im.width, im.height)), cv = document.createElement('canvas');
       cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
       cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(url);
-      ok(cv.toDataURL('image/jpeg', 0.75).split(',')[1]);
+      ok(cv.toDataURL('image/jpeg', calidad).split(',')[1]);
     };
     im.onerror = () => { URL.revokeObjectURL(url); mal(new Error('No pude abrir la foto. Intenta con otra.')); };
     im.src = url;
@@ -1369,7 +1372,7 @@ function pedirFoto(nombre) {
       const faltan = Math.max(1, comidasPlan().filter((x) => !c[x] || !c[x].estado).length);
       const contexto = { faltan, meta: r.metaKcal ? `${r.metaKcal} kcal${r.metaProt ? ` y ${r.metaProt} g de proteína` : ''}` : '',
         restaKcal: r.metaKcal ? Math.max(0, r.metaKcal - r.kcal) : '', faltaProt: r.metaProt ? Math.max(0, r.metaProt - r.prot) : '' };
-      const res = await nube('app_foto', { imagen: await achicarFoto(archivo), comida: nombre, contexto });
+      const res = await nube('app_foto', { imagen: await achicarFoto(archivo), mini: await achicarFoto(archivo, 280, 0.6), comida: nombre, contexto });
       if (fDia() !== dia) return; // cambió de día mientras se leía la foto
       fotoRes[nombre] = { ...res.resultado, ok: !!res.resultado.es_comida };
     } catch (e) { if (fDia() !== dia) return; fotoRes[nombre] = { error: e.message }; }
@@ -1924,6 +1927,110 @@ function conectar() {
     });
   });
 }
+
+// ---------- ACCESO DE ANFITRIÓN (3 dic 2026, pedido de Angel) ----------
+// Link propio de Angel (publicar-app.js, "Anfitrión"): un día del registro de todos sus clientes, lo más simple posible.
+// Lee en vivo de la nube (App.gs, app_anfitrion) y solo lee. "Abrir su app" entra a la app del cliente en modo solo lectura.
+const ANF = { fecha: null, datos: {}, abierto: null, cargando: false, error: '', fotos: {} };
+const anfVisto = () => { try { return JSON.parse(sessionStorage.getItem('asf-anf') || 'null'); } catch (e) { return null; } };
+const anfMirando = () => { const v = anfVisto(); return !!(v && CODIGO && v.cliente === CODIGO); };
+async function anfToken() {
+  if (TOKEN || !CODIGO) return;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(CODIGO + ':' + (lee('asf-clave-' + CODIGO) || '').toUpperCase()));
+  TOKEN = Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function anfCargar(forzar) {
+  const f = ANF.fecha;
+  if (!D.nube || (ANF.datos[f] && !forzar)) return pintarAnf();
+  ANF.cargando = true; ANF.error = ''; pintarAnf();
+  try { await anfToken(); ANF.datos[f] = await nube('app_anfitrion', { fecha: f }); }
+  catch (e) { ANF.error = /fetch|network|load failed/i.test(e.message || '') ? 'Sin conexión. Intenta otra vez.' : e.message; }
+  ANF.cargando = false; pintarAnf();
+}
+function pintarAnfitrion() {
+  document.getElementById('nav').style.display = 'none';
+  document.getElementById('saludo').textContent = 'Anfitrión';
+  document.getElementById('nombre').textContent = 'Tus clientes';
+  if (!ANF.fecha) ANF.fecha = D.hoy;
+  anfCargar(true);
+}
+// Un renglón por cliente: cómo va su día, en una frase. Los cortes: +10% de calorías, menos de 80% de calorías o de proteína.
+function anfEstado(cl, x, esHoy) {
+  const plan = cl.comidas.length ? cl.comidas : ['Desayuno', 'Comida', 'Cena'];
+  const c = (x && x.dia && x.dia.c) || {};
+  const marcadas = plan.filter((n) => c[n] && c[n].estado).length;
+  const meta = (x && x.metaKcal) || cl.kcal, metaP = (x && x.metaProt) || cl.proteina;
+  const kcal = x ? x.kcal : 0, prot = x ? x.prot : 0, tragos = x ? x.tragos : 0;
+  let col = 'verde', txt = 'En su número';
+  if (!marcadas && !kcal) { col = esHoy ? 'gris' : 'rojo'; txt = esHoy ? 'Aún no registra' : 'No registró'; }
+  else if (meta && kcal > meta * 1.1) { col = 'ambar'; txt = `Se pasó ${(kcal - meta).toLocaleString('es-MX')} kcal`; }
+  else if (marcadas < plan.length) { col = esHoy ? 'gris' : 'ambar'; txt = esHoy ? `Lleva ${marcadas} de ${plan.length} comidas` : `Le faltó registrar ${plan.length - marcadas} comida${plan.length - marcadas > 1 ? 's' : ''}`; }
+  else if (meta && kcal < meta * 0.8) { col = 'azul'; txt = `Se quedó corto: ${Math.round(kcal / meta * 100)}% de sus calorías`; }
+  else if (metaP && prot < metaP * 0.8) { col = 'azul'; txt = `Le faltó proteína: ${prot} de ${metaP} g`; }
+  if (tragos > 2) txt += ` · ${tragos} tragos`;
+  return { col, txt, plan, c, marcadas, meta, metaP, kcal, prot };
+}
+const ANF_ORDEN = { rojo: 0, ambar: 1, azul: 2, gris: 3, verde: 4 };
+const ANF_COLOR = { rojo: 'var(--rojo)', ambar: 'var(--ambar)', azul: 'var(--azul)', gris: 'var(--tenue)', verde: 'var(--lima)' };
+function anfComida(n, x) {
+  if (!x || !x.estado) return `<li><span>${esc(n)}</span><span class="chico">—</span></li>`;
+  if (x.estado === 'no') return `<li><span>${esc(n)}</span><span class="chico">No la hizo</span></li>`;
+  const l = [];
+  if (x.estado === 'plan') l.push('Su plan');
+  Object.entries(x.items || {}).forEach(([k, q]) => { const a = ALIM[k]; if (a && q) l.push(`${q} × ${a[1]}`); });
+  (x.otros || []).concat(x.extras || []).forEach((o) => l.push(o.n));
+  return `<li><span><b>${esc(n)}</b> <span class="chico" style="color:${x.estado === 'plan' ? 'var(--lima)' : 'var(--ambar)'}">${x.estado === 'plan' ? 'Del plan' : 'Fuera'}</span><br><span class="chico">${esc(l.join(' · ') || 'Sin detalle')}</span></span></li>`;
+}
+function pintarAnf() {
+  const el = document.getElementById('main'); if (!el || !D || !D.anfitrion) return;
+  const f = ANF.fecha, r = ANF.datos[f], esHoy = f === D.hoy;
+  const filas = D.clientes.map((cl) => {
+    const x = r && r.dias.find((d) => d.cliente === cl.nombre);
+    return { cl, e: anfEstado(cl, x, esHoy), fotos: r ? r.fotos.filter((p) => p.cliente === cl.nombre) : [] };
+  }).sort((a, b) => ANF_ORDEN[a.e.col] - ANF_ORDEN[b.e.col] || a.cl.nombre.localeCompare(b.cl.nombre));
+  const cab = `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px">
+    <button class="chip" data-anfdia="-1" ${f <= mas(D.hoy, -30) ? 'disabled' : ''}>‹</button>
+    <b style="font-size:16px">${esHoy ? 'Hoy' : f === mas(D.hoy, -1) ? 'Ayer' : esc(fechaLarga(f))}</b>
+    <button class="chip" data-anfdia="1" ${esHoy ? 'disabled style="opacity:.3"' : ''}>›</button></div>`;
+  const lista = !r ? `<div class="aviso">${ANF.cargando ? 'Cargando…' : esc(ANF.error || 'Sin datos')}</div>`
+    : filas.map(({ cl, e, fotos }) => {
+      const abierto = ANF.abierto === cl.nombre;
+      const extra = Object.keys(e.c).filter((n) => !e.plan.includes(n) && e.c[n] && e.c[n].estado);
+      return `<div class="card" style="padding:14px 16px;border-left:5px solid ${ANF_COLOR[e.col]}">
+        <div data-anfabrir="${esc(cl.nombre)}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div style="min-width:0"><b style="font-size:17px">${esc(cl.nombre)}</b><div class="chico" style="color:${ANF_COLOR[e.col]};margin-top:2px">${esc(e.txt)}</div></div>
+          <div style="text-align:right;flex:none"><div style="font-weight:700">${e.kcal.toLocaleString('es-MX')}<span class="chico"> / ${e.meta ? e.meta.toLocaleString('es-MX') : '—'}</span></div>
+          <div class="chico">${e.marcadas}/${e.plan.length} comidas${fotos.length ? ` · 📷 ${fotos.length}` : ''}</div></div></div>
+        ${abierto ? `<ul class="lista" style="margin-top:10px">${e.plan.concat(extra).map((n) => anfComida(n === 'Colación' && !e.plan.includes(n) ? 'Entre comidas' : n, e.c[n])).join('')}</ul>
+          <div class="chico" style="margin-top:6px">Proteína: ${e.prot} de ${e.metaP || '—'} g</div>
+          ${fotos.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${fotos.map((p) => `<button data-anffoto="${esc(p.id)}" style="padding:0;border:0;background:none;text-align:left;color:inherit">${p.mini ? `<img src="data:image/jpeg;base64,${p.mini}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block">` : '<div class="chico" style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px">📷</div>'}<span class="chico">${esc(p.comida)} · ${esc(p.hora)}</span></button>`).join('')}</div>` : ''}
+          <button class="btn borde" data-anfapp="${esc(cl.nombre)}" style="margin-top:12px">Abrir su app</button>` : ''}</div>`;
+    }).join('');
+  el.innerHTML = cab + lista + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
+    `<div class="pie">Anfitrión · solo lectura${LOCAL ? '' : ' · Versión ' + VERSION_TXT}</div>`;
+}
+document.addEventListener('click', async (ev) => {
+  if (!D || !D.anfitrion) return;
+  const b = ev.target.closest('[data-anfdia],[data-anfabrir],[data-anffoto],[data-anfapp],[data-anfcerrar]'); if (!b) return;
+  if (b.dataset.anfcerrar) { ANF.foto = null; return pintarAnf(); }
+  if (b.dataset.anfdia) { ANF.fecha = mas(ANF.fecha, Number(b.dataset.anfdia)); ANF.abierto = null; return anfCargar(ANF.fecha === D.hoy); }
+  if (b.dataset.anfabrir) { ANF.abierto = ANF.abierto === b.dataset.anfabrir ? null : b.dataset.anfabrir; return pintarAnf(); }
+  if (b.dataset.anffoto) {
+    const id = b.dataset.anffoto;
+    if (ANF.fotos[id]) { ANF.foto = ANF.fotos[id]; return pintarAnf(); }
+    ANF.foto = 'cargando'; pintarAnf();
+    try { const r = await nube('app_anfitrion_foto', { id }); ANF.fotos[id] = ANF.foto = `data:${r.tipo};base64,${r.imagen}`; }
+    catch (e) { ANF.foto = 'error:' + (e.message || 'No pude abrir la foto'); }
+    return pintarAnf();
+  }
+  if (b.dataset.anfapp) {
+    const cl = D.clientes.find((x) => x.nombre === b.dataset.anfapp); if (!cl) return;
+    guarda('asf-clave-' + cl.codigo, cl.clave.toUpperCase());
+    try { sessionStorage.setItem('asf-anf', JSON.stringify({ host: CODIGO, cliente: cl.codigo, nombre: cl.nombre })); } catch (e) {}
+    location.hash = cl.codigo;
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && D && D.anfitrion && ANF.fecha === D.hoy) anfCargar(true); });
 
 // Otro link en la misma pestaña = otro cliente: se recarga completa para no mezclar datos ni accesos, y de paso toma la versión nueva.
 window.addEventListener('hashchange', () => location.reload());
