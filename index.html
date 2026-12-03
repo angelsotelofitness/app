@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '4d8b7c2c596a', VERSION_TXT = '3 dic, 15:00'; // los pone publicar-app.js
+const VERSION = 'a950aafa227c', VERSION_TXT = '3 dic, 15:04'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1171,7 +1171,7 @@ async function prepararNube() {
 
 async function nube(accion, cuerpo) {
   // text/plain para que el navegador no pida permiso previo (CORS) a Apps Script.
-  const r = await fetch(D.nube, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, token: TOKEN, ...cuerpo }) });
+  const r = await fetch(D.nube, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, token: TOKEN, ...(anfMirando() ? { anf: 1 } : {}), ...cuerpo }) }); // anf: que no cuente como acceso del cliente
   const j = await r.json();
   if (!j.ok) throw new Error(j.error === 'acceso inválido' ? 'Tu acceso no está activo. Avísale a Angel.' : (j.error || 'Sin conexión'));
   return j;
@@ -2000,6 +2000,12 @@ function anfPrograma(cl) {
   const pct = Math.max(0, Math.min(100, Math.round(dia / cl.duracion * 100)));
   return `<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><div style="flex:1;height:4px;border-radius:99px;background:var(--linea);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--lima)"></div></div><span class="chico" style="flex:none">${txt}</span></div>`;
 }
+// Hace cuánto abrió su app el cliente (App.gs guarda el último app_leer; se cuenta desde el 3 dic 2026).
+function anfVistoTxt(ms) {
+  if (!ms) return 'Sin registro de acceso';
+  const m = Math.max(0, Math.round((Date.now() - ms) / 6e4));
+  return m < 60 ? `Abrió la app hace ${m} min` : m < 1440 ? `Abrió la app hace ${Math.round(m / 60)} h` : `Abrió la app hace ${Math.round(m / 1440)} día${Math.round(m / 1440) > 1 ? 's' : ''}`;
+}
 const ANF_ORDEN = { rojo: 0, ambar: 1, azul: 2, gris: 3, verde: 4 };
 const ANF_COLOR = { rojo: 'var(--rojo)', ambar: 'var(--ambar)', azul: 'var(--azul)', gris: 'var(--tenue)', verde: 'var(--lima)' };
 function anfComida(n, x) {
@@ -2039,12 +2045,14 @@ function pintarAnf() {
           <div style="min-width:0"><b style="font-size:17px">${esc(cl.nombre)}</b><div class="chico" style="color:${ANF_COLOR[e.col]};margin-top:2px">${esc(e.txt)}</div></div>
           <div style="text-align:right;flex:none"><div style="font-weight:700">${e.kcal.toLocaleString('es-MX')}<span class="chico"> / ${e.meta ? e.meta.toLocaleString('es-MX') : '—'}</span></div>
           <div class="chico">${e.marcadas}/${e.plan.length} comidas${fotos.length ? ` · 📷 ${fotos.length}` : ''}</div></div></div>
+        ${r.vistos ? `<div class="chico" style="margin-top:4px">${anfVistoTxt(r.vistos[cl.nombre])}</div>` : ''}
         <div style="display:flex;align-items:center;gap:8px;margin-top:8px">${anfSemana(cl, r, sel)}${anfContacto(cl)}</div>${anfPrograma(cl)}${det}</div>`;
     }).join('');
   const noAct = D.clientes.filter((cl) => cl.activo === false || cl.sinApp).sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || '')) || a.nombre.localeCompare(b.nombre));
   const etq = (t, n) => `<div class="etq" style="margin:14px 4px 6px">${t} · ${n}</div>`;
   const otros = noAct.length ? etq('No activos', noAct.length) + `<div class="card" style="padding:4px 16px">${noAct.map((cl) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea)"><div style="min-width:0"><b>${esc(cl.nombre)}</b>${cl.inicio ? `<div class="chico">Inició ${esc(fechaCorta(cl.inicio))}</div>` : ''}</div>${cl.codigo ? `<button class="chip" data-anfapp="${esc(cl.nombre)}" style="margin-left:auto;flex:none">App</button>` : '<span style="margin-left:auto"></span>'}${anfContacto(cl).replace('margin-left:auto;', '')}</div>`).join('')}</div>` : '';
-  el.innerHTML = (noAct.length ? etq('Activos', filas.length) : '') + lista + otros + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
+  const u = r && r.uso, ia = u ? etq('IA este mes', `$${u.usd.toFixed(2)} USD`) + `<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px;text-align:center">${[['Fotos', u.foto], ['Textos', u.texto], ['Menús', u.menu]].map(([n, v]) => `<div style="flex:1"><b style="font-size:18px">${v}</b><div class="chico">${n}</div></div>`).join('')}</div><div class="chico" style="margin-top:10px">Saldo y recarga: console.anthropic.com → Billing</div></div>` : '';
+  el.innerHTML = (noAct.length ? etq('Activos', filas.length) : '') + lista + otros + ia + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
     `<div class="pie">Anfitrión${LOCAL ? '' : ' · Versión ' + VERSION_TXT}</div>`;
 }
 document.addEventListener('click', async (ev) => {
