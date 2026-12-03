@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '45432f355fc4', VERSION_TXT = '3 dic, 13:57'; // los pone publicar-app.js
+const VERSION = '074706a6dcf3', VERSION_TXT = '3 dic, 14:11'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1930,7 +1930,7 @@ function conectar() {
 // ---------- ACCESO DE ANFITRIÓN (3 dic 2026, pedido de Angel) ----------
 // Link propio de Angel (publicar-app.js, "Anfitrión"): un día del registro de todos sus clientes, lo más simple posible.
 // Lee en vivo de la nube (App.gs, app_anfitrion) y solo lee. "Abrir su app" entra a la app del cliente en modo solo lectura.
-const ANF = { fecha: null, datos: {}, abierto: null, cargando: false, error: '', fotos: {} };
+const ANF = { fecha: null, datos: {}, abierto: null, cargando: false, error: '', fotos: {}, dia: {}, fotosDia: {} };
 const anfVisto = () => { try { return JSON.parse(sessionStorage.getItem('asf-anf') || 'null'); } catch (e) { return null; } };
 const anfMirando = () => { const v = anfVisto(); return !!(v && CODIGO && v.cliente === CODIGO); };
 async function anfToken() {
@@ -1939,7 +1939,7 @@ async function anfToken() {
   TOKEN = Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 async function anfCargar(forzar) {
-  const f = ANF.fecha;
+  const f = ANF.fecha = D.hoy; // la lista siempre es de hoy; los otros días se abren dentro de la tarjeta de cada cliente
   if (!D.nube || (ANF.datos[f] && !forzar)) return pintarAnf();
   ANF.cargando = true; ANF.error = ''; pintarAnf();
   const lun = anfLunes(f), dom = mas(lun, 6);
@@ -1971,15 +1971,17 @@ function anfEstado(cl, x, esHoy) {
   return { col, txt, plan, c, marcadas, meta, metaP, kcal, prot };
 }
 const anfLunes = (f) => mas(f, -((new Date(f + 'T12:00:00').getDay() + 6) % 7));
-// La semana del cliente en 7 puntos (lunes a domingo), con el mismo color que su renglón. Tocar uno abre ese día.
-function anfSemana(cl, r) {
+// La semana del cliente en 7 puntos (lunes a domingo), con el mismo color que su renglón.
+// Tocar uno abre ese día dentro de su tarjeta; la lista sigue en hoy y no cambia de pantalla (Angel, 3 dic 2026).
+const anfDiaDe = (r, cl, d) => (r.semana || []).find((x) => x.fecha === d && x.cliente === cl.nombre) || (d === r.fecha ? r.dias.find((x) => x.cliente === cl.nombre) : null);
+function anfSemana(cl, r, sel) {
   if (!r || !r.semana) return '';
-  const lun = anfLunes(r.fecha);
+  const lun = anfLunes(D.hoy);
   return `<div style="display:flex;gap:5px;margin-top:8px">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const d = mas(lun, i), futuro = d > D.hoy;
-    const e = futuro ? null : anfEstado(cl, r.semana.find((x) => x.fecha === d && x.cliente === cl.nombre), d === D.hoy);
-    const fondo = e && e.col !== 'gris' ? ANF_COLOR[e.col] : 'transparent', borde = d === r.fecha ? 'var(--texto)' : e ? ANF_COLOR[e.col] : 'var(--linea)';
-    return `<button data-anfir="${d}" ${futuro ? 'disabled' : ''} title="${e ? esc(e.txt) : ''}" style="flex:1;max-width:30px;aspect-ratio:1;border-radius:50%;border:2px solid ${borde};background:${fondo};color:${fondo === 'transparent' ? 'var(--tenue)' : '#111'};font-size:10px;font-weight:700;padding:0;opacity:${futuro ? .35 : 1}">${'LMMJVSD'[i]}</button>`;
+    const e = futuro ? null : anfEstado(cl, anfDiaDe(r, cl, d), d === D.hoy);
+    const fondo = e && e.col !== 'gris' ? ANF_COLOR[e.col] : 'transparent', borde = d === sel ? 'var(--texto)' : e ? ANF_COLOR[e.col] : 'var(--linea)';
+    return `<button data-anfir="${d}" data-anfcl="${esc(cl.nombre)}" ${futuro ? 'disabled' : ''} title="${e ? esc(e.txt) : ''}" style="flex:1;max-width:30px;aspect-ratio:1;border-radius:50%;border:2px solid ${borde};background:${fondo};color:${fondo === 'transparent' ? 'var(--tenue)' : '#111'};font-size:10px;font-weight:700;padding:0;opacity:${futuro ? .35 : 1}">${'LMMJVSD'[i]}</button>`;
   }).join('')}</div>`;
 }
 const ANF_ORDEN = { rojo: 0, ambar: 1, azul: 2, gris: 3, verde: 4 };
@@ -1993,42 +1995,52 @@ function anfComida(n, x) {
   (x.otros || []).concat(x.extras || []).forEach((o) => l.push(o.n));
   return `<li><span><b>${esc(n)}</b> <span class="chico" style="color:${x.estado === 'plan' ? 'var(--lima)' : 'var(--ambar)'}">${x.estado === 'plan' ? 'Del plan' : 'Fuera'}</span><br><span class="chico">${esc(l.join(' · ') || 'Sin detalle')}</span></span></li>`;
 }
+const anfFotos = (fotos) => fotos.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${fotos.map((p) => `<button data-anffoto="${esc(p.id)}" style="padding:0;border:0;background:none;text-align:left;color:inherit">${p.mini ? `<img src="data:image/jpeg;base64,${p.mini}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block">` : '<div class="chico" style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px">📷</div>'}<span class="chico">${esc(p.comida)} · ${esc(p.hora)}</span></button>`).join('')}</div>` : '';
 function pintarAnf() {
   const el = document.getElementById('main'); if (!el || !D || !D.anfitrion) return;
-  const f = ANF.fecha, r = ANF.datos[f], esHoy = f === D.hoy;
+  const r = ANF.datos[D.hoy];
   const filas = D.clientes.map((cl) => {
-    const x = r && r.dias.find((d) => d.cliente === cl.nombre);
-    return { cl, e: anfEstado(cl, x, esHoy), fotos: r ? r.fotos.filter((p) => p.cliente === cl.nombre) : [] };
+    const x = r && anfDiaDe(r, cl, D.hoy);
+    return { cl, e: anfEstado(cl, x, true), fotos: r ? r.fotos.filter((p) => p.cliente === cl.nombre) : [] };
   }).sort((a, b) => ANF_ORDEN[a.e.col] - ANF_ORDEN[b.e.col] || a.cl.nombre.localeCompare(b.cl.nombre));
-  const cab = `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px">
-    <button class="chip" data-anfdia="-1" ${f <= mas(D.hoy, -30) ? 'disabled' : ''}>‹</button>
-    <b style="font-size:16px">${esHoy ? 'Hoy' : f === mas(D.hoy, -1) ? 'Ayer' : esc(fechaLarga(f))}</b>
-    <button class="chip" data-anfdia="1" ${esHoy ? 'disabled style="opacity:.3"' : ''}>›</button></div>`;
   const lista = !r ? `<div class="aviso">${ANF.cargando ? 'Cargando…' : esc(ANF.error || 'Sin datos')}</div>`
     : filas.map(({ cl, e, fotos }) => {
-      const abierto = ANF.abierto === cl.nombre;
-      const extra = Object.keys(e.c).filter((n) => !e.plan.includes(n) && e.c[n] && e.c[n].estado);
+      const abierto = ANF.abierto === cl.nombre, sel = abierto ? (ANF.dia[cl.nombre] || D.hoy) : null;
+      let det = '';
+      if (abierto) {
+        const hoy = sel === D.hoy, ed = hoy ? e : anfEstado(cl, anfDiaDe(r, cl, sel), false);
+        const fd = hoy ? fotos : Array.isArray(ANF.fotosDia[sel]) ? ANF.fotosDia[sel].filter((p) => p.cliente === cl.nombre) : [];
+        const extra = Object.keys(ed.c).filter((n) => !ed.plan.includes(n) && ed.c[n] && ed.c[n].estado);
+        det = `${hoy ? '' : `<div class="chico" style="margin-top:12px"><b style="color:var(--texto)">${esc(cap(fechaLarga(sel)))}</b> · <span style="color:${ANF_COLOR[ed.col]}">${esc(ed.txt)}</span> · ${ed.kcal.toLocaleString('es-MX')} / ${ed.meta ? ed.meta.toLocaleString('es-MX') : '—'} kcal</div>`}
+          <ul class="lista" style="margin-top:10px">${ed.plan.concat(extra).map((n) => anfComida(n === 'Colación' && !ed.plan.includes(n) ? 'Entre comidas' : n, ed.c[n])).join('')}</ul>
+          <div class="chico" style="margin-top:6px">Proteína: ${ed.prot} de ${ed.metaP || '—'} g</div>
+          ${!hoy && ANF.fotosDia[sel] === 'cargando' ? '<div class="chico" style="margin-top:8px">Cargando fotos…</div>' : anfFotos(fd)}
+          <button class="btn borde" data-anfapp="${esc(cl.nombre)}" style="margin-top:12px">Abrir su app</button>`;
+      }
       return `<div class="card" style="padding:14px 16px;border-left:5px solid ${ANF_COLOR[e.col]}">
         <div data-anfabrir="${esc(cl.nombre)}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px">
           <div style="min-width:0"><b style="font-size:17px">${esc(cl.nombre)}</b><div class="chico" style="color:${ANF_COLOR[e.col]};margin-top:2px">${esc(e.txt)}</div></div>
           <div style="text-align:right;flex:none"><div style="font-weight:700">${e.kcal.toLocaleString('es-MX')}<span class="chico"> / ${e.meta ? e.meta.toLocaleString('es-MX') : '—'}</span></div>
           <div class="chico">${e.marcadas}/${e.plan.length} comidas${fotos.length ? ` · 📷 ${fotos.length}` : ''}</div></div></div>
-        ${anfSemana(cl, r)}
-        ${abierto ? `<ul class="lista" style="margin-top:10px">${e.plan.concat(extra).map((n) => anfComida(n === 'Colación' && !e.plan.includes(n) ? 'Entre comidas' : n, e.c[n])).join('')}</ul>
-          <div class="chico" style="margin-top:6px">Proteína: ${e.prot} de ${e.metaP || '—'} g</div>
-          ${fotos.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${fotos.map((p) => `<button data-anffoto="${esc(p.id)}" style="padding:0;border:0;background:none;text-align:left;color:inherit">${p.mini ? `<img src="data:image/jpeg;base64,${p.mini}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block">` : '<div class="chico" style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px">📷</div>'}<span class="chico">${esc(p.comida)} · ${esc(p.hora)}</span></button>`).join('')}</div>` : ''}
-          <button class="btn borde" data-anfapp="${esc(cl.nombre)}" style="margin-top:12px">Abrir su app</button>` : ''}</div>`;
+        ${anfSemana(cl, r, sel)}${det}</div>`;
     }).join('');
-  el.innerHTML = cab + lista + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
+  el.innerHTML = lista + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
     `<div class="pie">Anfitrión · solo lectura${LOCAL ? '' : ' · Versión ' + VERSION_TXT}</div>`;
 }
 document.addEventListener('click', async (ev) => {
   if (!D || !D.anfitrion) return;
-  const b = ev.target.closest('[data-anfir],[data-anfdia],[data-anfabrir],[data-anffoto],[data-anfapp],[data-anfcerrar]'); if (!b) return;
+  const b = ev.target.closest('[data-anfir],[data-anfabrir],[data-anffoto],[data-anfapp],[data-anfcerrar]'); if (!b) return;
   if (b.dataset.anfcerrar) { ANF.foto = null; return pintarAnf(); }
-  if (b.dataset.anfir) { if (b.dataset.anfir === ANF.fecha) return; ANF.fecha = b.dataset.anfir; return anfCargar(ANF.fecha === D.hoy); }
-  if (b.dataset.anfdia) { ANF.fecha = mas(ANF.fecha, Number(b.dataset.anfdia)); ANF.abierto = null; return anfCargar(ANF.fecha === D.hoy); }
-  if (b.dataset.anfabrir) { ANF.abierto = ANF.abierto === b.dataset.anfabrir ? null : b.dataset.anfabrir; return pintarAnf(); }
+  if (b.dataset.anfir) {
+    const n = b.dataset.anfcl, d = b.dataset.anfir;
+    if (ANF.abierto === n && (ANF.dia[n] || D.hoy) === d) { ANF.abierto = null; return pintarAnf(); }
+    ANF.abierto = n; ANF.dia[n] = d;
+    if (d === D.hoy || ANF.fotosDia[d]) return pintarAnf();
+    ANF.fotosDia[d] = 'cargando'; pintarAnf();
+    try { ANF.fotosDia[d] = (await nube('app_anfitrion', { fecha: d })).fotos || []; } catch (e) { ANF.fotosDia[d] = []; }
+    return pintarAnf();
+  }
+  if (b.dataset.anfabrir) { const n = b.dataset.anfabrir; ANF.abierto = ANF.abierto === n ? null : n; ANF.dia[n] = D.hoy; return pintarAnf(); }
   if (b.dataset.anffoto) {
     const id = b.dataset.anffoto;
     if (ANF.fotos[id]) { ANF.foto = ANF.fotos[id]; return pintarAnf(); }
