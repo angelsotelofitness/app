@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '8f184e4c3690', VERSION_TXT = '3 dic, 14:22'; // los pone publicar-app.js
+const VERSION = '6c3ff25d2970', VERSION_TXT = '3 dic, 14:23'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2033,7 +2033,7 @@ function pintarAnf() {
         <div style="display:flex;align-items:center;gap:8px;margin-top:8px">${anfSemana(cl, r, sel)}${anfContacto(cl)}</div>${det}</div>`;
     }).join('');
   el.innerHTML = lista + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
-    `<div class="pie">Anfitrión · solo lectura${LOCAL ? '' : ' · Versión ' + VERSION_TXT}</div>`;
+    `<div class="pie">Anfitrión${LOCAL ? '' : ' · Versión ' + VERSION_TXT}</div>`;
 }
 document.addEventListener('click', async (ev) => {
   if (!D || !D.anfitrion) return;
