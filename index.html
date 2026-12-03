@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'be0f0c385418', VERSION_TXT = '3 dic, 17:35'; // los pone publicar-app.js
+const VERSION = 'a5bff52cdc26', VERSION_TXT = '3 dic, 17:45'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -961,11 +961,43 @@ function minisComida(c) {
   const imgs = fids.map((f) => { try { return localStorage.getItem(claveMini(f)); } catch (e) { return null; } }).filter(Boolean);
   return imgs.length ? `<div style="display:flex;gap:6px;margin-top:10px">${imgs.map((m) => `<img src="data:image/jpeg;base64,${m}" alt="Foto de tu comida" style="width:56px;height:56px;object-fit:cover;border-radius:10px">`).join('')}</div>` : '';
 }
+const FRAC = { '¼': 0.25, '½': 0.5, '¾': 0.75 };
+const fracTxt = (q) => { const e = Math.floor(q + 1e-9), f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[Math.round((q - e) * 4) / 4] || ''; return (e ? String(e) : '') + f || '0'; };
+// Primer número del nombre: "150 g de…", "2 tortillas", "Aguacate (¼ pieza)", "Frijoles (1/2 taza)", "1 1/2 taza".
+function leerCant(s) {
+  const m = String(s).match(/(\d+\s+\d\/\d|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s?[¼½¾])?|[¼½¾])/); if (!m) return null;
+  const tx = m[1]; let q;
+  if (tx.includes('/')) q = tx.trim().split(/\s+/).reduce((a, x) => a + (x.includes('/') ? Number(x.split('/')[0]) / Number(x.split('/')[1]) : Number(x)), 0);
+  else q = Number((tx.match(/\d+(?:[.,]\d+)?/) || ['0'])[0].replace(',', '.')) + (FRAC[(tx.match(/[¼½¾]/) || [''])[0]] || 0);
+  return q > 0 ? { q, ini: m.index, fin: m.index + tx.length } : null;
+}
+// Gramos y ml de 25 en 25 (10 si son pocos); piezas enteras de 1 en 1; fracciones de ¼ en ¼; sin número, de ½ en ½ porción.
 function cambiarCant(o, paso) {
-  if (!o.ed) { const m = String(o.n).match(/^(\d+(?:[.,]\d+)?)\s+(.*)$/), q = m ? Number(m[1].replace(',', '.')) : 1; o.ed = { n: m ? m[2] : o.n, kcal: o.kcal, prot: o.prot, q: q || 1, u: !!m && q >= 1 }; }
-  const e = o.ed, st = !e.u ? 0.5 : /^(g|gr|ml)\b/i.test(e.n) ? (e.q >= 100 ? 25 : 10) : 1, q = Math.max(st, (o.q || e.q) + paso * st); // gramos y ml de 25 en 25 (10 si son pocos)
+  if (!o.ed || !o.ed.st) {
+    delete o.q; const c = leerCant(o.n);
+    o.ed = c ? { pre: o.n.slice(0, c.ini), post: o.n.slice(c.fin), q: c.q, kcal: o.kcal, prot: o.prot } : { n: o.n, q: 1, kcal: o.kcal, prot: o.prot, porc: true };
+    const e = o.ed; e.st = e.porc ? 0.5 : /^\s*(g|gr|ml)\b/i.test(e.post) ? (e.q >= 100 ? 25 : 10) : Number.isInteger(e.q) ? 1 : 0.25;
+  }
+  const e = o.ed, q = Math.max(e.st, Math.round(((o.q || e.q) + paso * e.st) * 100) / 100);
   o.q = q; o.kcal = Math.round(e.kcal * q / e.q); o.prot = Math.round(e.prot * q / e.q);
-  o.n = e.u ? `${q} ${e.n}` : q === e.q ? e.n : `${e.n} · ${medio(q)} porci${q > 1 ? 'ones' : 'ón'}`;
+  o.n = e.porc ? (q === 1 ? e.n : `${e.n} · ${fracTxt(q)} porci${q > 1 ? 'ones' : 'ón'}`) : e.pre + (Number.isInteger(q) ? String(q) : fracTxt(q)) + e.post;
+}
+// Recomendación con lo que de verdad tiene en el plato (ya confirmado): primero no pasarse de calorías; la proteína es lo ideal, como opción.
+function consejoFoto(nombre, kcal, prot, items) {
+  const dia = fDia(), x = D.extra, meta = Number(x.kcal) || 0, metaP = Number(x.proteina) || 0; if (!meta) return '';
+  const d = leerDia(dia), tr = leerJ(claveTragos(dia), {}), num = (n) => Math.round(n).toLocaleString('es-MX');
+  let lleva = BEBIDAS.reduce((s, [k, , , cal]) => s + (tr[k] || 0) * cal, 0), llevaP = 0;
+  comidasDia(d.c).forEach((n) => { if (n === nombre) return; const v = totalComida(d.c[n], n); lleva += v.kcal; llevaP += v.prot; });
+  const otras = comidasPlan().filter((n) => n !== nombre && (!d.c[n] || !d.c[n].estado));
+  const mia = enPlan(nombre) ? valorPlan(nombre) : { kcal: 0, prot: 0 }, sk = otras.reduce((s, n) => s + valorPlan(n).kcal, 0), sp = otras.reduce((s, n) => s + valorPlan(n).prot, 0);
+  const queda = meta - lleva, toca = mia.kcal ? Math.max(0, queda * mia.kcal / (mia.kcal + sk)) : Math.max(0, queda - sk);
+  const tocaP = metaP && mia.prot ? Math.max(0, (metaP - llevaP) * mia.prot / (mia.prot + sp)) : 0;
+  const masProt = tocaP && prot < tocaP * 0.8 ? ' Si puedes, súmale algo de proteína (atún, pollo o huevo) para acercarte a tu meta.' : '';
+  if (kcal <= toca * 1.05) return `<b>Cómetelo todo ✓</b> Cabe en lo que te toca en esta comida (~${num(toca)} kcal).${masProt}`;
+  if (kcal <= queda) return `<b>Te lo puedes comer todo.</b> Es más de lo que te toca en esta comida (~${num(toca)} kcal), pero cabe en tu día${otras.length ? ': la app baja las porciones de tus siguientes comidas' : ''}.${masProt}`;
+  if (queda <= 0) return `<b>Ya llegaste a tus calorías de hoy.</b> Si comes, que sea solo la proteína del plato.`;
+  const f = Math.floor(queda / kcal * 4) / 4, deja = (items || []).filter((o) => !ES_PROTE.test(o.n)).sort((a, b) => b.kcal - a.kcal)[0];
+  return `<b>Con todo te pasas ${num(kcal - queda)} kcal de tu día.</b> Para no pasarte, cómete ${f > 0 ? '~' + fracTxt(f) + ' del plato' : 'solo la proteína'}${deja ? ` o deja primero ${esc(deja.n.toLowerCase())}` : ''}.`;
 }
 
 // ---------- Cuadro de texto (25 nov 2026, pedido de Angel): escribe qué comió de más o fuera del plan y la IA pone calorías y proteína ----------
@@ -1213,6 +1245,9 @@ function conectarDia() {
     const b = e.target.closest('button'); if (!b) return;
     const n = b.dataset.c || b.dataset.editar || b.dataset.listo || b.dataset.otro || b.dataset.foto || b.dataset.fotoagregar || b.dataset.fotocerrar;
     if (b.dataset.foto) return pedirFoto(n);
+    if (b.dataset.fotoconf || b.dataset.fotoeditar) { const r = fotoRes[n]; if (!r) return; r.confirmado = !!b.dataset.fotoconf; return pintarComidas(); }
+    if (b.dataset.fotoing) { const r = fotoRes[n]; if (!r) return; r.agregando = true; r.ingError = ''; pintarComidas(); const x = box.querySelector(`[data-fotoingtxt="${n}"]`); if (x) x.focus(); return; }
+    if (b.dataset.fotoingenviar) return agregarIngFoto(n);
     if (b.dataset.fotocorregir) { const r = fotoRes[n]; if (!r) return; r.corrige = true; r.error = ''; pintarComidas(); const x = box.querySelector(`[data-fotonota="${n}"]`); if (x) x.focus(); return; }
     if (b.dataset.fotoreleer) { const r = fotoRes[n]; if (!r || !r.img) return; const nota = String(r.nota || '').trim(); if (!nota) { r.error = 'Escribe qué es y cuánto. Ej. carne de puerco en salsa con 1 taza de arroz.'; return pintarComidas(); } return leerFoto(n, fDia(), r.img, nota); }
     if (b.dataset.textoenviar) return enviarTexto(b.dataset.textoenviar);
@@ -1255,7 +1290,7 @@ function conectarDia() {
       // Mi día 2: un renglón por ingrediente (App.gs del 3 dic) para ajustarlos uno por uno; si no vienen, el platillo completo.
       r.fid = Date.now();
       const uno = (n, k, p) => ({ n, kcal: Math.round(k), prot: Math.round(p), fid: r.fid, base: { n, kcal: Math.round(k), prot: Math.round(p) } });
-      const its = diaNuevo() && (r.ingredientes || []).length ? r.ingredientes.map((a) => uno(a.nombre, a.kcal, a.proteina)) : [uno(r.platillo, r.kcal, r.proteina)];
+      const its = diaNuevo() && (r.items || []).length ? r.items.map((o) => uno(o.n, o.kcal, o.prot)) : [uno(r.platillo, r.kcal, r.proteina)];
       // Mi día 2: si ya era "Del plan", la foto es lo que de verdad comió de esa comida.
       if (diaNuevo() && c.estado === 'plan') { c.ajuste = its; r.lista = 'ajuste'; }
       else { c.estado = 'fuera'; c.otros = (c.otros || []).concat(its); r.lista = 'otros'; }
@@ -1266,7 +1301,7 @@ function conectarDia() {
       if (!its.length) return;
       its.forEach((it) => { delete it.ed; delete it.q; Object.assign(it, { n: it.base.n + (p < 1 ? ` (${b.textContent})` : ''), kcal: Math.round(it.base.kcal * p), prot: Math.round(it.base.prot * p) }); }); r.porcion = p;
     } else if (b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar) {
-      const l = c[b.dataset.lista] || [], i = Number(b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar), o = l[i]; if (!o) return;
+      const l = b.dataset.lista === 'foto' ? ((fotoRes[n] || {}).items || []) : c[b.dataset.lista] || [], i = Number(b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar), o = l[i]; if (!o) return;
       if (b.dataset.qquitar) { l.splice(i, 1); if (!l.length && b.dataset.lista === 'ajuste') { delete c.ajuste; delete c.ajusteTxt; } }
       else cambiarCant(o, b.dataset.qmas ? 1 : -1);
       if (textos[n]) textos[n].ok = '';
@@ -1281,7 +1316,7 @@ function conectarDia() {
     else { const t = totalComida(c, n), s = box.querySelector(`[data-comida="${n}"] .der`); if (s) s.innerHTML = `<span class="k">${t.kcal.toLocaleString('es-MX')} kcal</span><span class="p">${t.prot} g prot</span>`; }
     pintarDia();
   });
-  box.addEventListener('input', (e) => { const i = e.target.closest('[data-buscar]'); if (i) filtrar(i.dataset.buscar); const x = e.target.closest('[data-texto]'); if (x) (textos[x.dataset.texto] = textos[x.dataset.texto] || {}).v = x.value; const fn = e.target.closest('[data-fotonota]'); if (fn && fotoRes[fn.dataset.fotonota]) fotoRes[fn.dataset.fotonota].nota = fn.value; });
+  box.addEventListener('input', (e) => { const i = e.target.closest('[data-buscar]'); if (i) filtrar(i.dataset.buscar); const x = e.target.closest('[data-texto]'); if (x) (textos[x.dataset.texto] = textos[x.dataset.texto] || {}).v = x.value; const fn = e.target.closest('[data-fotonota]'); if (fn && fotoRes[fn.dataset.fotonota]) fotoRes[fn.dataset.fotonota].nota = fn.value; const fi = e.target.closest('[data-fotoingtxt]'); if (fi && fotoRes[fi.dataset.fotoingtxt]) fotoRes[fi.dataset.fotoingtxt].ingTxt = fi.value; });
   pintarComidas();
   pintarDia();
 }
@@ -1490,7 +1525,19 @@ function htmlFoto(nombre) {
     ${r.error ? `<div class="avisoerr">${esc(r.error)}</div>` : ''}<button class="btn lima" data-fotoreleer="${nombre}" data-c="${nombre}" style="margin-top:8px">Volver a calcular</button>${cerrar}</div>`;
   const corregir = (tx) => (r.img && diaNuevo() ? `<button class="btn borde" data-fotocorregir="${nombre}" data-c="${nombre}" style="margin-top:8px">${tx}</button>` : '');
   if (r.error) return `<div class="resultado on" style="margin-top:10px"><p>${esc(r.error)}</p>${corregir('Escribir qué es')}${cerrar}</div>`;
-  const confirmar = diaNuevo() && r.ok && !r.agregado;
+  if (diaNuevo() && r.ok && !r.agregado) {
+    if (!r.items) r.items = (r.ingredientes || []).length ? r.ingredientes.map((a) => ({ n: a.nombre, kcal: Math.round(a.kcal), prot: Math.round(a.proteina) })) : [{ n: r.platillo, kcal: Math.round(r.kcal), prot: Math.round(r.proteina) }];
+    const tk = r.items.reduce((s, o) => s + o.kcal, 0), tp = r.items.reduce((s, o) => s + o.prot, 0);
+    if (!r.confirmado) return `<div class="resultado on" style="margin-top:10px"><h3>${esc(r.platillo)}</h3><p class="chico">Revisa lo que hay en tu plato: ajusta cantidades con − y +, quita lo que no está y agrega lo que falte.</p>
+      <ul class="lista" style="margin-top:6px">${r.items.map((o, i) => lineaEd(nombre, o, i, 'foto')).join('')}</ul>
+      ${r.agregando ? `<textarea class="buscar" data-fotoingtxt="${nombre}" rows="2" maxlength="200" placeholder="Ej. 2 tortillas y salsa verde" style="margin-top:8px;resize:vertical;font-size:16px" ${r.ingCargando ? 'disabled' : ''}>${esc(r.ingTxt || '')}</textarea>${r.ingError ? `<div class="avisoerr">${esc(r.ingError)}</div>` : ''}<button class="btn borde" data-fotoingenviar="${nombre}" data-c="${nombre}" style="margin-top:6px" ${r.ingCargando ? 'disabled' : ''}>${r.ingCargando ? 'Calculando…' : 'Agregar'}</button>`
+        : `<button class="chip" data-fotoing="${nombre}" data-c="${nombre}" style="margin-top:8px">+ Agregar ingrediente</button>`}
+      <button class="btn lima" data-fotoconf="${nombre}" data-c="${nombre}" style="margin-top:10px" ${r.items.length ? '' : 'disabled'}>Así está · ${tk.toLocaleString('es-MX')} kcal · ${tp} g</button>${corregir('No es esto, es otra cosa')}${cerrar}</div>`;
+    return `<div class="resultado on" style="margin-top:10px"><h3>${esc(r.platillo)}</h3><p class="chico">${r.items.length} ingrediente${r.items.length > 1 ? 's' : ''} · ${tk.toLocaleString('es-MX')} kcal · ${tp} g de proteína</p>
+      <p style="margin-top:8px">${consejoFoto(nombre, tk, tp, r.items)}</p>
+      <button class="btn lima" data-fotoagregar="${nombre}" style="margin-top:10px">Agregar a ${esExtra(nombre) ? 'mi día' : 'mi ' + nombre.toLowerCase()}</button><button class="btn borde" data-fotoeditar="${nombre}" data-c="${nombre}" style="margin-top:8px">Cambiar ingredientes</button>${cerrar}</div>`;
+  }
+  const confirmar = false;
   return `<div class="resultado on" style="margin-top:10px"><h3>${esc(r.platillo)}</h3>
     ${diaNuevo() && (r.ingredientes || []).length && !r.agregado ? `<ul class="lista" style="margin-top:6px">${r.ingredientes.map((a) => `<li><span>${esc(a.nombre)}</span><span class="chico" style="flex:none">${a.kcal} kcal · ${a.proteina} g</span></li>`).join('')}</ul>` : ''}
     <p><b>Cómete:</b> ${esc(r.comete)}</p><p><b>Aprox.:</b> ${esc(r.aprox)}</p><p><b>Tip:</b> ${esc(r.tip)}</p>
@@ -1518,6 +1565,19 @@ function achicarFoto(archivo, lado = 1024, calidad = 0.75) {
 }
 
 // La foto se guarda en memoria (no en el celular) para poder volver a calcularla si el cliente corrige qué es.
+// "+ Agregar ingrediente" antes de confirmar la foto: la IA calcula lo escrito y se suma a la lista (sin anotarlo aparte).
+async function agregarIngFoto(nombre) {
+  const r = fotoRes[nombre]; if (!r || r.ingCargando) return;
+  const tx = String(r.ingTxt || '').trim(); if (!tx) { r.ingError = 'Escribe qué y cuánto. Ej. 2 tortillas.'; return pintarComidas(); }
+  r.ingCargando = true; r.ingError = ''; pintarComidas();
+  try {
+    const res = await nube('app_texto', { texto: tx, comida: nombre, prueba: true });
+    const nuevos = (res.alimentos || []).map((a) => ({ n: a.nombre, kcal: Math.round(a.kcal), prot: Math.round(a.proteina) }));
+    if (!nuevos.length) throw new Error('No entendí. Escribe qué y cuánto. Ej. 2 tortillas.');
+    r.items = (r.items || []).concat(nuevos); r.agregando = false; r.ingTxt = '';
+  } catch (e) { r.ingError = /fetch|network|load failed/i.test(e.message || '') ? 'Sin conexión. Intenta otra vez.' : e.message; }
+  r.ingCargando = false; pintarComidas();
+}
 async function leerFoto(nombre, dia, img, nota) {
   fotoRes[nombre] = { cargando: true, img, nota: nota || '' }; pintarComidas();
   try {
