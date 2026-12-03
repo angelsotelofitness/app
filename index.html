@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '8513957ac777', VERSION_TXT = '3 dic, 15:34'; // los pone publicar-app.js
+const VERSION = '11b61489a681', VERSION_TXT = '3 dic, 15:54'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -698,7 +698,7 @@ function vistaComida() {
     ? `<div class="dosnum"><div><b>${esc(Number(x.kcal).toLocaleString('es-MX'))}</b><span>kcal al día</span></div>${x.proteina ? `<div class="prot"><b>${esc(x.proteina)} g</b><span>proteína al día</span></div>` : ''}</div>`
     :'<div class="sub">Tus números base (calorías y proteína) se cargarán aquí en tu siguiente ajuste. Mientras tanto, consulta tu PDF de Números Base.</div>';
   // Reparto por comida y ejemplos de proteína: del PDF de Números Base del cliente (datos/app.json).
-  const reparto = (x.comidas || []).length ? `<h2>Tu día, comida por comida</h2><div class="card"><ul class="lista">${x.comidas.map((m) => `<li><span><b>${esc(m.n)}</b>${m.plato ? `<br>${esc(m.plato)}<br><span class="chico">${esc(m.detalle || '')}</span>` : ''}</span><span class="ok"${m.plato ? ' style="flex:none;text-align:right"' : ''}>${esc(m.kcal)} kcal · ${esc(m.prot)} g prot</span></li>`).join('')}</ul>
+  const reparto = (x.comidas || []).length ? `<h2>Tu día, comida por comida</h2><div class="card"><ul class="lista">${x.comidas.map((m) => `<li><span><b>${esc(m.n)}</b>${m.plato ? `<br>${esc(m.plato)}<br><span class="chico">${esc(m.detalle || '')}</span>` : ''}</span><span class="ok"${m.plato ? ' style="flex:none;text-align:right"' : ''}>${esc(valorPlan(m.n).kcal)} kcal · ${esc(valorPlan(m.n).prot)} g prot</span></li>`).join('')}</ul>
       ${(x.ejemplosProteina || []).length ? `<div class="etq" style="margin-top:14px">Cómo llegar a tu proteína en una comida</div><ul class="lista" style="margin-top:4px">${x.ejemplosProteina.map(([a, g]) => `<li><span>${esc(a)}</span><span class="chico">${esc(g)}</span></li>`).join('')}</ul>` : ''}</div>` : '';
   const importante = (x.importante || []).length ? `<div class="card"><div class="etq">Lo más importante</div><ul class="lista" style="margin-top:4px">${x.importante.map((t) => `<li><span>✓ ${esc(t)}</span></li>`).join('')}</ul></div>` : '';
   const frases = [
@@ -710,8 +710,9 @@ function vistaComida() {
     <div class="card hero"><div class="etq">Tus números</div><div style="margin-top:10px">${nums}</div>
       <div class="sub" style="margin-top:10px">Lo más importante es la cantidad: llegar a tu proteína y no pasarte de tus calorías. Se evalúa el promedio de la semana, nunca un solo día.</div>
       <a class="btn borde" href="${GPT}" target="_blank" rel="noopener">Abrir la IA de Nutrición ASF</a></div>
-    <div id="semanaNutri"></div>
+    <div id="menuArmar"></div>
     <div id="menuBox"></div>
+    <div id="semanaNutri"></div>
     ${reparto}${importante}
     <div class="card"><div class="etq">Registra tu día</div><div class="sub" style="margin-top:6px">Marca tus comidas y tus tragos en la pestaña <b style="color:var(--texto)">Mi día</b>: la app te dice cuánto te queda y cómo ajustar el resto del día.</div><button class="btn borde" data-ir="dia">Ir a Mi día</button></div>
     <h2>Guías rápidas</h2>
@@ -893,8 +894,15 @@ let editando = null; // comida con la lista de alimentos abierta
 
 // Lo que vale una comida "del plan": del PDF del cliente (datos/app.json → comidas) o su número diario entre 3.
 function valorPlan(nombre) {
-  const x = D.extra, m = (x.comidas || []).find((c) => c.n === nombre);
-  if (m) return { kcal: Number(m.kcal) || 0, prot: Number(m.prot) || 0 };
+  const x = D.extra, l = (x.comidas || []).filter((c) => Number(c.kcal) > 0), m = l.find((c) => c.n === nombre);
+  // Las comidas del plan suman exacto la meta del día (3 dic 2026, pedido de Angel): antes el redondeo por comida
+  // (570 × 3 = 1,710 de 1,700) hacía que "te pasaras" marcando solo tu plan. La última comida se lleva la diferencia.
+  const ajusta = (k, meta) => {
+    const tot = l.reduce((s, c) => s + (Number(c[k]) || 0), 0), uno = (c) => Math.round((Number(c[k]) || 0) * meta / tot);
+    if (!meta || !tot) return Number(m[k]) || 0;
+    return m === l[l.length - 1] ? meta - l.slice(0, -1).reduce((s, c) => s + uno(c), 0) : uno(m);
+  };
+  if (m) return { kcal: ajusta('kcal', Number(x.kcal) || 0), prot: ajusta('prot', Number(x.proteina) || 0) };
   if (nombre === 'Colación') return { kcal: 150, prot: 15 };
   return { kcal: Math.round((Number(x.kcal) || 0) / 3), prot: Math.round((Number(x.proteina) || 0) / 3) };
 }
@@ -1030,7 +1038,8 @@ function metasAjustadas(f = fDia()) {
   let kcal = BEBIDAS.reduce((s, [k, , , cal]) => s + (t[k] || 0) * cal, 0), prot = 0;
   comidasDia(c).forEach((n) => { const v = totalComida(c[n], n); kcal += v.kcal; prot += v.prot; });
   const bk = pend.reduce((s, n) => s + valorPlan(n).kcal, 0) || 1, bp = pend.reduce((s, n) => s + valorPlan(n).prot, 0) || 1, out = {};
-  pend.forEach((n) => { const v = valorPlan(n); out[n] = meta ? { kcal: Math.max(0, Math.round((meta - kcal) * v.kcal / bk / 10) * 10), prot: metaP ? Math.max(0, Math.round((metaP - prot) * v.prot / bp)) : v.prot } : v; });
+  const r10 = (v) => (pend.length === 1 ? Math.round(v) : Math.round(v / 10) * 10);
+  pend.forEach((n) => { const v = valorPlan(n); out[n] = meta ? { kcal: Math.max(0, r10((meta - kcal) * v.kcal / bk)), prot: metaP ? Math.max(0, Math.round((metaP - prot) * v.prot / bp)) : v.prot } : v; });
   return out;
 }
 // Porciones ajustadas: la proteína se mueve con la proteína que le falta y lo demás (tortilla, arroz, pan, grasa) con las calorías
@@ -1110,10 +1119,12 @@ function pintarDia() {
   const num = (n) => n.toLocaleString('es-MX');
   const numero = (nombre, v, m, u, quedan, faltanTxt) => {
     const pasa = m && v > m, pct = m ? Math.round(v / m * 100) : 0;
-    return `<div class="numero${u === 'g' ? ' prot' : ''}"><div class="numtop"><span>${nombre}${m ? (pasa && u === 'kcal' ? ' · te pasaste' : ' · ' + (diaReg ? faltanTxt : quedan)) : ''}</span>${m ? `<span class="pct">${pct}%</span>` : ''}</div>
-      <b class="${pasa && u === 'kcal' ? 'pasa' : ''}">${num(m ? Math.abs(u === 'kcal' ? m - v : Math.max(0, m - v)) : v)} <small>${u}</small></b>
+    // 3 dic 2026 (Angel): el número grande es lo que llevas acumulado; abajo, lo que te queda o cuánto te pasaste.
+    const pie = !m ? (diaReg ? 'registraste' : 'llevas') : pasa && u === 'kcal' ? `Te pasaste <b>${num(v - m)}</b> kcal` : v >= m ? (u === 'g' ? 'Llegaste a tu proteína ✓' : 'Justo en tu número ✓') : `${cap(diaReg ? faltanTxt : quedan)} <b>${num(m - v)}</b> ${u}`;
+    return `<div class="numero${u === 'g' ? ' prot' : ''}"><div class="numtop"><span>${nombre}${pasa && u === 'kcal' ? ' · te pasaste' : ''}</span>${m ? `<span class="pct">${pct}%</span>` : ''}</div>
+      <b class="${pasa && u === 'kcal' ? 'pasa' : ''}">${num(v)} <small>${m ? 'de ' + num(m) + ' ' + u : u}</small></b>
       ${m ? `<div class="barra"><i class="${pasa && u === 'kcal' ? 'pasa' : ''}" style="width:${Math.min(100, pct)}%"></i></div>` : ''}
-      <div class="numpie">${m ? `${diaReg ? 'Registraste' : 'Llevas'} <b>${num(v)}</b> de ${num(m)} ${u}` : 'llevas'}</div></div>`;
+      <div class="numpie">${pie}</div></div>`;
   };
   el.innerHTML = numero('Calorías', kcal, meta, 'kcal', 'te quedan', 'quedaron') + numero('Proteína', prot, metaP, 'g', 'te faltan', 'faltaron');
   document.getElementById('diaTitulo').textContent = diaReg ? fechaLarga(diaReg) : 'Tu día en números';
@@ -1574,9 +1585,17 @@ function ponerMenuNuevo(x) {
   NUBE_MENU = x; menuDia = 0; menuEstado = null; guardarMenus();
 }
 
+// Elegir menú (3 dic 2026, pedido de Angel): un botón que se despliega con la fecha y las calorías de cada menú.
+const kcalMenu = (x) => { const l = ((x && x.menu && x.menu.dias) || []).map((d) => Number(d.kcal) || 0).filter(Boolean); return l.length ? Math.round(l.reduce((s, v) => s + v, 0) / l.length) : 0; };
+const nomMenu = (x, k) => `${x.fecha ? 'Menú del ' + fechaCorta(x.fecha) : k === 0 ? 'Menú más nuevo' : 'Menú anterior ' + k}${kcalMenu(x) ? ' · ' + kcalMenu(x).toLocaleString('es-MX') + ' kcal' : ''}`;
+function menuSelector() {
+  const k = Math.max(0, NUBE_MENUS.findIndex((x) => mismoMenu(x, NUBE_MENU)));
+  return `<details class="bloque" style="margin-bottom:12px"><summary><span>📋 ${esc(nomMenu(NUBE_MENUS[k], k))}<small>Toca para ver tus ${NUBE_MENUS.length} menús</small></span></summary><div class="cuerpo"><ul class="lista">${NUBE_MENUS.map((x, j) => `<li style="align-items:center"><span>${esc(nomMenu(x, j))}${j === 0 ? '<br><span class="chico">El más nuevo</span>' : ''}</span>${j === k ? '<span class="chico ok" style="flex:none">Viendo</span>' : `<button class="chip" data-vermenu="${j}" style="flex:none">Ver</button>`}</li>`).join('')}</ul></div></details>`;
+}
 function pintarMenu() {
   pintarLista();
   const el = document.getElementById('menuBox'); if (!el) return;
+  const arriba = document.getElementById('menuArmar'); if (arriba) arriba.innerHTML = ''; // "Armar otro menú" va hasta arriba (3 dic 2026)
   if (!hayNube() && !(NUBE_MENU && NUBE_MENU.menu)) { el.innerHTML = ''; return; }
   if (menuEstado === 'armando') {
     el.innerHTML = '<h2>Tu menú</h2><div class="card mor"><div class="etq mor">Armando tu menú</div><div class="girar"></div><div class="sub" style="text-align:center">Con tus números y tus gustos. Tarda hasta un minuto: deja la app abierta.</div></div>'; return;
@@ -1600,11 +1619,12 @@ function pintarMenu() {
       <div class="campo">Algo especial para este menú (opcional)</div><input id="menuPedido" maxlength="200" style="${campo}" placeholder="Ej. sin cocinar, más barato, con pescado">
       ${error}<button class="btn lima" data-menunuevo="1">${m ? 'Armar otro menú' : 'Armar mi menú'}</button>
       <button class="btn borde" data-pfeditar="1">Cambiar mis gustos</button></div>` : '';
-  if (!m) { el.innerHTML = `<h2>Tu menú</h2><div class="card"><div class="sub">La app arma 2 días de menú para alternar en la semana, con lista del súper y meal prep.</div></div>${otro}`; return; }
+  if (arriba) arriba.innerHTML = otro;
+  if (!m) { el.innerHTML = `<h2>Tu menú</h2><div class="card"><div class="sub">La app arma 2 días de menú para alternar en la semana, con lista del súper y meal prep.</div></div>`; return; }
   const dias = m.dias || [], i = Math.min(menuDia, dias.length - 1), d = dias[i] || { comidas: [] };
   const lista = listaSuper(m);
   el.innerHTML = `<h2>Tu menú</h2>
-    ${NUBE_MENUS.length > 1 ? `<div class="chips" style="margin:0 0 12px">${NUBE_MENUS.map((x, k) => `<button class="chip${mismoMenu(x, NUBE_MENU) ? ' on' : ''}" data-vermenu="${k}">${k === 0 ? 'El más nuevo' : 'Anterior ' + k}${x.fecha ? ' · ' + esc(fechaCorta(x.fecha)) : ''}</button>`).join('')}</div>` : ''}
+    ${NUBE_MENUS.length > 1 ? menuSelector() : ''}
     <div class="seg">${dias.map((x, k) => `<button class="${k === i ? 'on' : ''}" data-menudia="${k}"><b>${esc(nomDiaMenu(x, k))}</b><span>${k === 0 ? 'L · M · V · D' : 'M · J · S'}</span></button>`).join('')}</div>
     <div class="card"><div class="dosnum"><div><b>${numTxt(d.kcal)}</b><span>kcal</span></div><div class="prot"><b>${esc(d.proteina)} g</b><span>proteína</span></div></div>
       <div class="chico" style="text-align:center">${esc(cap(DIAS_MENU[i] || ''))}</div></div>
@@ -1617,8 +1637,7 @@ function pintarMenu() {
       <button class="btn borde" data-copialista="1">Copiar la lista</button></div></details>
     <details class="bloque"><summary><span>🍱 Meal prep<small>Unas 2 horas a la semana</small></span></summary><div class="cuerpo"><ol class="pasos">${(m.meal_prep || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></details>
     <details class="bloque"><summary><span>🧊 Cómo guardarlo</span></summary><div class="cuerpo"><ul class="ingr">${(m.guardar || []).map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul></div></details>
-    <div class="fila" style="margin-bottom:12px"><button class="btn borde" data-descarga="1">Descargar PDF</button><button class="btn borde" data-copiamenu="1">Copiar menú</button></div>
-    ${otro}`;
+    <div class="fila" style="margin-bottom:12px"><button class="btn borde" data-descarga="1">Descargar PDF</button><button class="btn borde" data-copiamenu="1">Copiar menú</button></div>`;
 }
 
 // El menú tarda como 40 segundos y a veces el celular corta la espera aunque la nube sí lo termine:
