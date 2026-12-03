@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'bdf3993aa949', VERSION_TXT = '3 dic, 17:14'; // los pone publicar-app.js
+const VERSION = 'a11500ac8a01', VERSION_TXT = '3 dic, 17:15'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -947,7 +947,7 @@ const ESQ = 'padding:4px 0;width:32px;text-align:center';
 const lineaEd = (nombre, o, i, lista) => `<li style="align-items:center"><span style="min-width:0">${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><span style="display:flex;gap:4px;flex:none;align-items:center"><button class="chip" data-qmenos="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Menos">−</button><button class="chip" data-qmas="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Más">+</button><button class="chip" data-qquitar="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Quitar">✕</button></span></li>`;
 function cambiarCant(o, paso) {
   if (!o.ed) { const m = String(o.n).match(/^(\d+(?:[.,]\d+)?)\s+(.*)$/), q = m ? Number(m[1].replace(',', '.')) : 1; o.ed = { n: m ? m[2] : o.n, kcal: o.kcal, prot: o.prot, q: q || 1, u: !!m && q >= 1 }; }
-  const e = o.ed, st = e.u ? 1 : 0.5, q = Math.max(st, (o.q || e.q) + paso * st);
+  const e = o.ed, st = !e.u ? 0.5 : /^(g|gr|ml)\b/i.test(e.n) ? (e.q >= 100 ? 25 : 10) : 1, q = Math.max(st, (o.q || e.q) + paso * st); // gramos y ml de 25 en 25 (10 si son pocos)
   o.q = q; o.kcal = Math.round(e.kcal * q / e.q); o.prot = Math.round(e.prot * q / e.q);
   o.n = e.u ? `${q} ${e.n}` : q === e.q ? e.n : `${e.n} · ${medio(q)} porci${q > 1 ? 'ones' : 'ón'}`;
 }
