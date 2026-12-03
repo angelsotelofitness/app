@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '4fb28cc9d40f', VERSION_TXT = '3 dic, 16:59'; // los pone publicar-app.js
+const VERSION = '83774a3115b8', VERSION_TXT = '3 dic, 17:01'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -941,6 +941,17 @@ function vistaMiDia() {
 
 const lineaOtro = (nombre, o, i, dato) => `<li style="align-items:center"><span>${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><span style="display:flex;gap:6px;flex:none">${diaNuevo() && dato === 'quitar' && hayTexto() ? `<button class="chip" data-oeditar="${i}" data-c="${nombre}" style="padding:6px 10px">Editar</button>` : ''}<button class="chip" data-${dato}="${i}" data-c="${nombre}" style="padding:6px 10px">Quitar</button></span></li>`;
 
+// Mi día 2: cada cosa que leyó la IA (foto o texto) se ajusta con − y + o se quita con ✕ (Angel, 3 dic 2026).
+// Si el nombre empieza con un número ("4 huevos revueltos") cambia de 1 en 1; si no, de ½ en ½ porción.
+const ESQ = 'padding:4px 0;width:32px;text-align:center';
+const lineaEd = (nombre, o, i, lista) => `<li style="align-items:center"><span style="min-width:0">${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><span style="display:flex;gap:4px;flex:none;align-items:center"><button class="chip" data-qmenos="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Menos">−</button><button class="chip" data-qmas="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Más">+</button><button class="chip" data-qquitar="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Quitar">✕</button></span></li>`;
+function cambiarCant(o, paso) {
+  if (!o.ed) { const m = String(o.n).match(/^(\d+(?:[.,]\d+)?)\s+(.*)$/), q = m ? Number(m[1].replace(',', '.')) : 1; o.ed = { n: m ? m[2] : o.n, kcal: o.kcal, prot: o.prot, q: q || 1, u: !!m && q >= 1 }; }
+  const e = o.ed, st = e.u ? 1 : 0.5, q = Math.max(st, (o.q || e.q) + paso * st);
+  o.q = q; o.kcal = Math.round(e.kcal * q / e.q); o.prot = Math.round(e.prot * q / e.q);
+  o.n = e.u ? `${q} ${e.n}` : q === e.q ? e.n : `${e.n} · ${medio(q)} porci${q > 1 ? 'ones' : 'ón'}`;
+}
+
 // ---------- Cuadro de texto (25 nov 2026, pedido de Angel): escribe qué comió de más o fuera del plan y la IA pone calorías y proteína ----------
 // Con "Del plan" se suma a lo del plan (c.extras); si no, queda como fuera del plan (c.otros con t:1). Solo aparece si la puerta ya trae app_texto.
 let TEXTO_OK = false;
@@ -949,30 +960,31 @@ const textos = {}; // por comida: { v: lo escrito, cargando, error, ok }
 function cajaTexto(nombre, est) {
   if (!hayTexto()) return '';
   const t = textos[nombre] || {};
-  const nuevo = diaNuevo() && est === 'plan', cc = leerDia().c[nombre] || {};
-  const titulo = nuevo ? 'Cambiaste o agregaste algo?' : est === 'plan' ? 'Comiste algo de más?' : esExtra(nombre) ? 'Comiste algo entre comidas?' : 'Qué comiste?';
+  const nuevo = diaNuevo() && est === 'plan' && !t.agregar, cc = leerDia().c[nombre] || {};
+  const titulo = t.agregar ? 'Qué más comiste?' : nuevo ? 'Cambiaste o agregaste algo?' : est === 'plan' ? 'Comiste algo de más?' : esExtra(nombre) ? 'Comiste algo entre comidas?' : 'Qué comiste?';
   if (nuevo && (cc.ajuste || []).length && !t.abierto && !t.v && !t.error && !t.cargando) return t.ok ? `<div class="chico ok" style="margin-top:8px">${esc(t.ok)}</div>` : '';
   // Del plan y Entre comidas: el cuadro va plegado; se abre con un botón (Angel, 3 dic 2026). Fuera del plan siempre abierto.
   if (est !== 'fuera' && !t.abierto && !t.v && !t.error && !t.cargando)
     return `${t.ok ? `<div class="chico ok" style="margin-top:8px">${esc(t.ok)}</div>` : ''}<button class="btn borde" data-textoabrir="${nombre}" style="margin-top:10px">+ ${titulo}</button>`;
   return `<div class="campo" style="margin-top:12px">${titulo}</div>
     <div class="chico" style="margin-top:4px">Pon cuánto: piezas, tazas o ml.</div>
-    <textarea class="buscar" data-texto="${nombre}" rows="2" maxlength="400" placeholder="${nuevo ? 'Ej. sin tortillas y 1 huevo más' : est === 'plan' || esExtra(nombre) ? 'Ej. 15 avellanas y 1 café con leche de 350 ml' : 'Ej. 3 tacos de pastor y 1 agua de jamaica de 500 ml'}" style="margin-top:6px;resize:vertical;font-size:16px" ${t.cargando ? 'disabled' : ''}>${esc(t.v || '')}</textarea>
+    <textarea class="buscar" data-texto="${nombre}" rows="2" maxlength="400" placeholder="${t.agregar ? 'Ej. 1 tortilla y 1 agua de jamaica de 500 ml' : nuevo ? 'Ej. sin tortillas y 1 huevo más' : est === 'plan' || esExtra(nombre) ? 'Ej. 15 avellanas y 1 café con leche de 350 ml' : 'Ej. 3 tacos de pastor y 1 agua de jamaica de 500 ml'}" style="margin-top:6px;resize:vertical;font-size:16px" ${t.cargando ? 'disabled' : ''}>${esc(t.v || '')}</textarea>
     ${t.error ? `<div class="avisoerr">${esc(t.error)}</div>` : ''}${t.ok ? `<div class="chico ok" style="margin-top:6px">${esc(t.ok)}</div>` : ''}
     <button class="btn lima" data-textoenviar="${nombre}" data-c="${nombre}" style="margin-top:8px" ${t.cargando ? 'disabled' : ''}>${t.cargando ? 'Calculando…' : 'Registrar lo que escribí'}</button>`;
 }
 async function enviarTexto(nombre) {
-  const t = textos[nombre] = textos[nombre] || {}, escrito = (t.v || '').trim(), dia = fDia();
+  const t = textos[nombre] = textos[nombre] || {}, escrito = (t.v || '').trim(), dia = fDia(), agregar = !!t.agregar;
   if (t.cargando) return;
   if (!escrito) { t.error = 'Escribe qué comiste y cuánto. Ej. 15 avellanas.'; return pintarComidas(); }
   t.cargando = true; t.error = t.ok = ''; pintarComidas();
   try {
-    const c0 = leerDia(dia).c[nombre] || {}, planTxt = diaNuevo() && c0.estado === 'plan' ? descPlan(nombre, c0) : '';
+    const c0 = leerDia(dia).c[nombre] || {}, planTxt = diaNuevo() && c0.estado === 'plan' && !agregar ? descPlan(nombre, c0) : '';
     const r = await nube('app_texto', { texto: escrito, comida: nombre, ...(planTxt ? { plan: planTxt } : {}) });
     const nuevos = (r.alimentos || []).map((a) => ({ n: a.nombre, kcal: Math.round(a.kcal), prot: Math.round(a.proteina), t: 1 }));
     if (!nuevos.length) throw new Error('No encontré alimentos. Escribe qué comiste y cuánto. Ej. 15 avellanas.');
     const d = leerDia(dia), c = d.c[nombre] = d.c[nombre] || {}; // se lee otra vez: pudo cambiar mientras calculaba
     if (c.estado === 'plan' && planTxt && r.completo) { c.ajuste = nuevos; c.ajusteTxt = escrito; }
+    else if (c.estado === 'plan' && agregar && (c.ajuste || []).length) c.ajuste = c.ajuste.concat(nuevos);
     else if (c.estado === 'plan') c.extras = (c.extras || []).concat(nuevos);
     else { c.estado = 'fuera'; c.otros = (c.otros || []).concat(nuevos); }
     guardarJ(claveDia(dia), d);
@@ -980,7 +992,7 @@ async function enviarTexto(nombre) {
     const k = nuevos.reduce((s, x) => s + x.kcal, 0), p = nuevos.reduce((s, x) => s + x.prot, 0);
     textos[nombre] = { ok: `Registrado ✓ ≈ ${k} kcal y ${p} g de proteína` };
   } catch (e) {
-    textos[nombre] = { v: escrito, error: /fetch|network|load failed/i.test(e.message || '') ? 'Sin conexión. Intenta otra vez en un momento.' : e.message };
+    textos[nombre] = { v: escrito, agregar, abierto: true, error: /fetch|network|load failed/i.test(e.message || '') ? 'Sin conexión. Intenta otra vez en un momento.' : e.message };
   }
   if (fDia() !== dia) { delete textos[nombre]; pintarSemanaDias(); pintarHistorial(); return; }
   pintarComidas(); pintarDia();
@@ -996,12 +1008,12 @@ function htmlComida(nombre, c) {
   let detalle = '';
   if (est === 'plan' || (esExtra(nombre) && !est)) {
     const l = est === 'plan' ? (c.extras || []) : [], aj = est === 'plan' && diaNuevo() ? (c.ajuste || []) : [];
-    detalle = `${aj.length ? `<div class="chico" style="margin-top:10px">Lo que comiste:</div><ul class="lista" style="margin-top:4px">${aj.map((o) => `<li><span>${esc(o.n)}</span><span class="chico">${o.kcal} kcal · ${o.prot} g</span></li>`).join('')}</ul><div class="chips" style="margin-top:6px"><button class="chip" data-ajeditar="${nombre}" data-c="${nombre}">Editar</button><button class="chip" data-ajquitar="${nombre}" data-c="${nombre}">Volver a mi plan</button></div>` : ''}${l.length ? `<ul class="lista" style="margin-top:8px">${l.map((o, i) => lineaOtro(nombre, o, i, 'quitarx')).join('')}</ul>` : ''}${cajaTexto(nombre, est)}`;
+    detalle = `${aj.length ? `<div class="chico" style="margin-top:10px">Lo que comiste:</div><ul class="lista" style="margin-top:4px">${aj.map((o, i) => lineaEd(nombre, o, i, 'ajuste')).join('')}</ul><div class="chips" style="margin-top:6px"><button class="chip" data-textoagregar="${nombre}">+ Agregar algo</button><button class="chip" data-ajeditar="${nombre}" data-c="${nombre}">Reescribir</button><button class="chip" data-ajquitar="${nombre}" data-c="${nombre}">Volver a mi plan</button></div>` : ''}${l.length ? `<ul class="lista" style="margin-top:8px">${l.map((o, i) => (diaNuevo() ? lineaEd(nombre, o, i, 'extras') : lineaOtro(nombre, o, i, 'quitarx'))).join('')}</ul>` : ''}${cajaTexto(nombre, est)}`;
   }
   if (est === 'fuera') {
     const lineas = [];
     Object.entries(c.items || {}).forEach(([k, q]) => { const a = ALIM[k]; if (a && q) lineas.push(`<li><span>${q} × ${esc(a[1])}</span><span class="chico">${a[3] * q} kcal · ${a[4] * q} g</span></li>`); });
-    (c.otros || []).forEach((o, i) => lineas.push(lineaOtro(nombre, o, i, 'quitar')));
+    (c.otros || []).forEach((o, i) => lineas.push(diaNuevo() ? lineaEd(nombre, o, i, 'otros') : lineaOtro(nombre, o, i, 'quitar')));
     detalle = `${lineas.length ? `<ul class="lista" style="margin-top:8px">${lineas.join('')}</ul>` : '<div class="chico" style="margin-top:8px">Aún no agregas nada.</div>'}
       ${cajaTexto(nombre, est)}${hayTexto() ? '' : editando === nombre ? selector(nombre, c) : `<button class="btn borde" data-editar="${nombre}" style="margin-top:10px">${lineas.length ? 'Agregar o cambiar' : 'Agregar lo que comí'}</button>`}`; // con cuadro de texto ya no sale la lista (Angel, 3 dic 2026)
   }
@@ -1187,6 +1199,7 @@ function conectarDia() {
     if (b.dataset.fotocorregir) { const r = fotoRes[n]; if (!r) return; r.corrige = true; r.error = ''; pintarComidas(); const x = box.querySelector(`[data-fotonota="${n}"]`); if (x) x.focus(); return; }
     if (b.dataset.fotoreleer) { const r = fotoRes[n]; if (!r || !r.img) return; const nota = String(r.nota || '').trim(); if (!nota) { r.error = 'Escribe qué es y cuánto. Ej. carne de puerco en salsa con 1 taza de arroz.'; return pintarComidas(); } return leerFoto(n, fDia(), r.img, nota); }
     if (b.dataset.textoenviar) return enviarTexto(b.dataset.textoenviar);
+    if (b.dataset.textoagregar) { const k = b.dataset.textoagregar; textos[k] = { abierto: true, agregar: true }; pintarComidas(); const x = box.querySelector(`[data-texto="${k}"]`); if (x) x.focus(); return; }
     if (b.dataset.textoabrir) { const k = b.dataset.textoabrir; textos[k] = { abierto: true }; pintarComidas(); const x = box.querySelector(`[data-texto="${k}"]`); if (x) x.focus(); return; }
     const d = leerDia(); const c = d.c[n] = d.c[n] || {};
     let todo = true; // volver a pintar las tarjetas
@@ -1230,7 +1243,13 @@ function conectarDia() {
     } else if (b.dataset.porcion) {
       const r = fotoRes[n], p = Number(b.dataset.porcion), it = r && c[r.lista] && c[r.lista][r.idx];
       if (!it || !it.base) return;
+      delete it.ed; delete it.q;
       Object.assign(it, { n: it.base.n + (p < 1 ? ` (${b.textContent})` : ''), kcal: Math.round(it.base.kcal * p), prot: Math.round(it.base.prot * p) }); r.porcion = p;
+    } else if (b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar) {
+      const l = c[b.dataset.lista] || [], i = Number(b.dataset.qmas || b.dataset.qmenos || b.dataset.qquitar), o = l[i]; if (!o) return;
+      if (b.dataset.qquitar) { l.splice(i, 1); if (!l.length && b.dataset.lista === 'ajuste') { delete c.ajuste; delete c.ajusteTxt; } }
+      else cambiarCant(o, b.dataset.qmas ? 1 : -1);
+      if (textos[n]) textos[n].ok = '';
     } else if (b.dataset.oeditar) {
       const o = (c.otros || []).splice(Number(b.dataset.oeditar), 1)[0];
       textos[n] = { abierto: true, v: o ? o.n : '' };
