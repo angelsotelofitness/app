@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '8aa8d072e4d0', VERSION_TXT = '3 dic, 15:15'; // los pone publicar-app.js
+const VERSION = '8513957ac777', VERSION_TXT = '3 dic, 15:34'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -900,7 +900,11 @@ function valorPlan(nombre) {
 }
 function totalComida(c, nombre) {
   if (!c || c.estado === 'no') return { kcal: 0, prot: 0 };
-  if (c.estado === 'plan') { const v = valorPlan(nombre); return (c.extras || []).reduce((s, o) => ({ kcal: s.kcal + o.kcal, prot: s.prot + o.prot }), v); }
+  if (c.estado === 'plan') {
+    const suma = (l, v) => l.reduce((s, o) => ({ kcal: s.kcal + o.kcal, prot: s.prot + o.prot }), v);
+    const v = (c.ajuste || []).length ? suma(c.ajuste, { kcal: 0, prot: 0 }) : c.meta && c.meta.kcal ? { kcal: c.meta.kcal, prot: c.meta.prot || 0 } : valorPlan(nombre);
+    return suma(c.extras || [], v);
+  }
   let kcal = 0, prot = 0;
   Object.entries(c.items || {}).forEach(([k, q]) => { const a = ALIM[k]; if (a && q) { kcal += a[3] * q; prot += a[4] * q; } });
   (c.otros || []).forEach((o) => { kcal += o.kcal; prot += o.prot; });
@@ -927,7 +931,7 @@ function vistaMiDia() {
   </section>`;
 }
 
-const lineaOtro = (nombre, o, i, dato) => `<li style="align-items:center"><span>${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><button class="chip" data-${dato}="${i}" data-c="${nombre}" style="padding:6px 10px">Quitar</button></li>`;
+const lineaOtro = (nombre, o, i, dato) => `<li style="align-items:center"><span>${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><span style="display:flex;gap:6px;flex:none">${diaNuevo() && dato === 'quitar' && hayTexto() ? `<button class="chip" data-oeditar="${i}" data-c="${nombre}" style="padding:6px 10px">Editar</button>` : ''}<button class="chip" data-${dato}="${i}" data-c="${nombre}" style="padding:6px 10px">Quitar</button></span></li>`;
 
 // ---------- Cuadro de texto (25 nov 2026, pedido de Angel): escribe qué comió de más o fuera del plan y la IA pone calorías y proteína ----------
 // Con "Del plan" se suma a lo del plan (c.extras); si no, queda como fuera del plan (c.otros con t:1). Solo aparece si la puerta ya trae app_texto.
@@ -937,13 +941,15 @@ const textos = {}; // por comida: { v: lo escrito, cargando, error, ok }
 function cajaTexto(nombre, est) {
   if (!hayTexto()) return '';
   const t = textos[nombre] || {};
-  const titulo = est === 'plan' ? 'Comiste algo de más?' : esExtra(nombre) ? 'Comiste algo entre comidas?' : 'Qué comiste?';
+  const nuevo = diaNuevo() && est === 'plan', cc = leerDia().c[nombre] || {};
+  const titulo = nuevo ? 'Cambiaste o agregaste algo?' : est === 'plan' ? 'Comiste algo de más?' : esExtra(nombre) ? 'Comiste algo entre comidas?' : 'Qué comiste?';
+  if (nuevo && (cc.ajuste || []).length && !t.abierto && !t.v && !t.error && !t.cargando) return t.ok ? `<div class="chico ok" style="margin-top:8px">${esc(t.ok)}</div>` : '';
   // Del plan y Entre comidas: el cuadro va plegado; se abre con un botón (Angel, 3 dic 2026). Fuera del plan siempre abierto.
   if (est !== 'fuera' && !t.abierto && !t.v && !t.error && !t.cargando)
     return `${t.ok ? `<div class="chico ok" style="margin-top:8px">${esc(t.ok)}</div>` : ''}<button class="btn borde" data-textoabrir="${nombre}" style="margin-top:10px">+ ${titulo}</button>`;
   return `<div class="campo" style="margin-top:12px">${titulo}</div>
     <div class="chico" style="margin-top:4px">Pon cuánto: piezas, tazas o ml.</div>
-    <textarea class="buscar" data-texto="${nombre}" rows="2" maxlength="400" placeholder="${est === 'plan' || esExtra(nombre) ? 'Ej. 15 avellanas y 1 café con leche de 350 ml' : 'Ej. 3 tacos de pastor y 1 agua de jamaica de 500 ml'}" style="margin-top:6px;resize:vertical;font-size:16px" ${t.cargando ? 'disabled' : ''}>${esc(t.v || '')}</textarea>
+    <textarea class="buscar" data-texto="${nombre}" rows="2" maxlength="400" placeholder="${nuevo ? 'Ej. sin tortillas y 1 huevo más' : est === 'plan' || esExtra(nombre) ? 'Ej. 15 avellanas y 1 café con leche de 350 ml' : 'Ej. 3 tacos de pastor y 1 agua de jamaica de 500 ml'}" style="margin-top:6px;resize:vertical;font-size:16px" ${t.cargando ? 'disabled' : ''}>${esc(t.v || '')}</textarea>
     ${t.error ? `<div class="avisoerr">${esc(t.error)}</div>` : ''}${t.ok ? `<div class="chico ok" style="margin-top:6px">${esc(t.ok)}</div>` : ''}
     <button class="btn lima" data-textoenviar="${nombre}" data-c="${nombre}" style="margin-top:8px" ${t.cargando ? 'disabled' : ''}>${t.cargando ? 'Calculando…' : 'Registrar lo que escribí'}</button>`;
 }
@@ -953,11 +959,13 @@ async function enviarTexto(nombre) {
   if (!escrito) { t.error = 'Escribe qué comiste y cuánto. Ej. 15 avellanas.'; return pintarComidas(); }
   t.cargando = true; t.error = t.ok = ''; pintarComidas();
   try {
-    const r = await nube('app_texto', { texto: escrito, comida: nombre });
+    const c0 = leerDia(dia).c[nombre] || {}, planTxt = diaNuevo() && c0.estado === 'plan' ? descPlan(nombre, c0) : '';
+    const r = await nube('app_texto', { texto: escrito, comida: nombre, ...(planTxt ? { plan: planTxt } : {}) });
     const nuevos = (r.alimentos || []).map((a) => ({ n: a.nombre, kcal: Math.round(a.kcal), prot: Math.round(a.proteina), t: 1 }));
     if (!nuevos.length) throw new Error('No encontré alimentos. Escribe qué comiste y cuánto. Ej. 15 avellanas.');
     const d = leerDia(dia), c = d.c[nombre] = d.c[nombre] || {}; // se lee otra vez: pudo cambiar mientras calculaba
-    if (c.estado === 'plan') c.extras = (c.extras || []).concat(nuevos);
+    if (c.estado === 'plan' && planTxt && r.completo) { c.ajuste = nuevos; c.ajusteTxt = escrito; }
+    else if (c.estado === 'plan') c.extras = (c.extras || []).concat(nuevos);
     else { c.estado = 'fuera'; c.otros = (c.otros || []).concat(nuevos); }
     guardarJ(claveDia(dia), d);
     if (editando === nombre) editando = null;
@@ -979,8 +987,8 @@ function htmlComida(nombre, c) {
       ${hayNube() ? `<button class="chip" data-foto="${nombre}">📷 Foto</button>` : ''}</div>${htmlFoto(nombre)}`;
   let detalle = '';
   if (est === 'plan' || (esExtra(nombre) && !est)) {
-    const l = est === 'plan' ? (c.extras || []) : [];
-    detalle = `${l.length ? `<ul class="lista" style="margin-top:8px">${l.map((o, i) => lineaOtro(nombre, o, i, 'quitarx')).join('')}</ul>` : ''}${cajaTexto(nombre, est)}`;
+    const l = est === 'plan' ? (c.extras || []) : [], aj = est === 'plan' && diaNuevo() ? (c.ajuste || []) : [];
+    detalle = `${aj.length ? `<div class="chico" style="margin-top:10px">Lo que comiste:</div><ul class="lista" style="margin-top:4px">${aj.map((o) => `<li><span>${esc(o.n)}</span><span class="chico">${o.kcal} kcal · ${o.prot} g</span></li>`).join('')}</ul><div class="chips" style="margin-top:6px"><button class="chip" data-ajeditar="${nombre}" data-c="${nombre}">Editar</button><button class="chip" data-ajquitar="${nombre}" data-c="${nombre}">Volver a mi plan</button></div>` : ''}${l.length ? `<ul class="lista" style="margin-top:8px">${l.map((o, i) => lineaOtro(nombre, o, i, 'quitarx')).join('')}</ul>` : ''}${cajaTexto(nombre, est)}`;
   }
   if (est === 'fuera') {
     const lineas = [];
@@ -992,12 +1000,74 @@ function htmlComida(nombre, c) {
   return `<div class="card reg ${est || ''}" data-comida="${nombre}">
     <div class="cab"><span class="icob">${ICO_COMIDA(nombre)}</span><b>${nomComida(nombre)}</b>
       <span class="der">${est === 'no' ? '<span class="x">No la hice</span>' : est && (enPlan(nombre) || t.kcal) ? `<span class="k">${t.kcal.toLocaleString('es-MX')} kcal</span><span class="p">${t.prot} g prot</span>` : enPlan(nombre) ? '<span class="x">Pendiente</span>' : ''}</span></div>
-    ${esExtra(nombre) ? '<div class="chico" style="margin-top:6px">No es parte de tu plan. Úsalo solo si comiste algo más.</div>' : ''}${textoPlan(nombre)}${chips}${detalle}</div>`;
+    ${esExtra(nombre) ? '<div class="chico" style="margin-top:6px">No es parte de tu plan. Úsalo solo si comiste algo más.</div>' : ''}${diaNuevo() ? planNuevo(nombre, c) : textoPlan(nombre)}${chips}${detalle}</div>`;
 }
 // Platillo fijo de esa comida, si el cliente lo tiene (datos/app.json → comidas: plato y detalle; 24 nov 2026, cuenta de Angel).
 function textoPlan(nombre) {
   const m = (D.extra.comidas || []).find((c) => c.n === nombre);
   return m && m.plato ? `<div class="sub" style="margin-top:8px"><b>${esc(m.plato)}</b><br>${esc(m.detalle || '')}</div>` : '';
+}
+
+// ---------- MI DÍA 2 (3 dic 2026, pedido de Angel) ----------
+// Cada comida pendiente muestra su platillo (el fijo de su plan o el de su menú de la app) con las porciones ajustadas a lo que
+// le queda del día; "Del plan" registra esa porción; "Cambiaste o agregaste algo?" corrige la comida completa con la IA;
+// después de una foto pregunta si se lo comió todo; lo escrito se puede editar o quitar.
+// Por ahora solo en la cuenta Prueba y cuando Angel abre la app de un cliente desde el anfitrión: los clientes lo ven cuando Angel diga ok.
+const diaNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || anfMirando()));
+const platoFijo = (n) => (D.extra.comidas || []).find((x) => x.n === n && x.plato) || null;
+// Platillo del menú de la app para esa comida: Día A lun, mié, vie y dom; Día B mar, jue y sáb.
+function platoMenu(nombre, f = fDia()) {
+  const m = NUBE_MENU; if (!m || !(m.dias || []).length) return null;
+  const w = new Date(f + 'T12:00:00').getDay(), d = m.dias[[1, 3, 5, 0].includes(w) ? 0 : 1] || m.dias[0];
+  const norm = (s) => sinAcentos(String(s || '').toLowerCase()).trim();
+  const l = d.comidas || [];
+  return l.find((c) => norm(c.comida) === norm(nombre)) || l.find((c) => norm(c.comida).replace(/\s*\d+$/, '') === norm(nombre).replace(/\s*\d+$/, '')) || null;
+}
+// Lo que le toca a cada comida que falta: lo que le queda del día, repartido como su plan.
+function metasAjustadas(f = fDia()) {
+  const x = D.extra, meta = Number(x.kcal) || 0, metaP = Number(x.proteina) || 0, c = leerDia(f).c, t = leerJ(claveTragos(f), {});
+  const pend = comidasPlan().filter((n) => !c[n] || !c[n].estado);
+  let kcal = BEBIDAS.reduce((s, [k, , , cal]) => s + (t[k] || 0) * cal, 0), prot = 0;
+  comidasDia(c).forEach((n) => { const v = totalComida(c[n], n); kcal += v.kcal; prot += v.prot; });
+  const bk = pend.reduce((s, n) => s + valorPlan(n).kcal, 0) || 1, bp = pend.reduce((s, n) => s + valorPlan(n).prot, 0) || 1, out = {};
+  pend.forEach((n) => { const v = valorPlan(n); out[n] = meta ? { kcal: Math.max(0, Math.round((meta - kcal) * v.kcal / bk / 10) * 10), prot: metaP ? Math.max(0, Math.round((metaP - prot) * v.prot / bp)) : v.prot } : v; });
+  return out;
+}
+// Porciones ajustadas: la proteína se mueve con la proteína que le falta y lo demás (tortilla, arroz, pan, grasa) con las calorías
+// que le quedan, suponiendo que la proteína es ~40% de las calorías del platillo. Piezas enteras; tazas, latas y cucharadas de ½ en ½; g y ml redondos.
+const ES_PROTE = /huevo|clara|pollo|pechuga|pavo|at[uú]n|pescado|salm[oó]n|tilapia|camar[oó]n|\bres\b|carne|bistec|molida|cerdo|lomo|jam[oó]n|yogur|cottage|reques[oó]n|prote[ií]na|tofu|queso panela/i;
+function porcion(x, f) {
+  if (!x.unidad || x.unidad === 'al gusto' || Math.abs(f - 1) < 0.08) return x;
+  let q = (Number(x.cantidad) || 0) * f;
+  if (x.unidad === 'g' || x.unidad === 'ml') { const p = q < 50 ? 5 : 10; q = Math.max(5, Math.round(q / p) * p); }
+  else q = x.unidad === 'pieza' || q > 4 ? Math.max(1, Math.round(q)) : Math.max(0.5, Math.round(q * 2) / 2);
+  return { ...x, cantidad: q };
+}
+const medio = (n) => (n >= 1 ? Math.floor(n) : '') + (n % 1 ? '½' : '');
+const ingCasa = (x) => (!x.unidad || x.unidad === 'al gusto' || x.unidad === 'g' || x.unidad === 'ml' ? ingTxt(x) : `${medio(x.cantidad)} ${x.unidad}${x.cantidad > 1 ? 's' : ''} de ${x.alimento}`);
+function ingredientesAjustados(pm, t, n) {
+  const v = valorPlan(n), k0 = Number(pm.kcal) || v.kcal || 1, p0 = Number(pm.proteina) || v.prot || 0;
+  const fp = p0 && t.prot ? Math.min(1.5, Math.max(0.75, t.prot / p0)) : 1;
+  const fo = Math.min(1.5, Math.max(0.25, (t.kcal - k0 * 0.4 * fp) / (k0 * 0.6)));
+  return (pm.ingredientes || []).map((x) => ingCasa(porcion(x, ES_PROTE.test(x.alimento) ? fp : fo)));
+}
+// Texto del plan que se le manda a la IA cuando dice qué cambió.
+function descPlan(nombre, c) {
+  const fijo = platoFijo(nombre); if (fijo) return `${fijo.plato}: ${fijo.detalle || ''}`;
+  const pm = platoMenu(nombre), t = (c && c.meta) || valorPlan(nombre);
+  if (pm) return `${pm.platillo}: ${ingredientesAjustados(pm, t, nombre).join(', ')}`;
+  return `Su porción del plan: unas ${t.kcal} kcal y ${t.prot} g de proteína (platillo sin especificar)`;
+}
+function planNuevo(nombre, c) {
+  if (!enPlan(nombre)) return '';
+  const est = c && c.estado, fijo = platoFijo(nombre), pm = fijo ? null : platoMenu(nombre);
+  if (est) return est === 'plan' && !(c.ajuste || []).length && (fijo || pm) ? `<div class="chico" style="margin-top:6px">${esc(fijo ? fijo.plato : pm.platillo)}</div>` : '';
+  const t = metasAjustadas()[nombre] || valorPlan(nombre), v = valorPlan(nombre);
+  const cambia = D.extra.kcal && Math.abs(t.kcal - v.kcal) >= v.kcal * 0.08;
+  const num = D.extra.kcal ? `<span class="chico">Te tocan ~${t.kcal.toLocaleString('es-MX')} kcal${t.prot ? ` · ${t.prot} g de proteína` : ''}${cambia ? ' · ajustado a tu día' : ''}</span>` : '';
+  if (fijo) return `<div class="sub" style="margin-top:8px"><b>${esc(fijo.plato)}</b><br>${esc(fijo.detalle || '')}${num ? '<br>' + num : ''}</div>`;
+  if (pm) return `<div class="sub" style="margin-top:8px"><b>${esc(pm.platillo)}</b><br>${ingredientesAjustados(pm, t, nombre).map(esc).join(' · ')}${num ? '<br>' + num : ''}</div>`;
+  return num ? `<div class="sub" style="margin-top:8px">${num}<br><span class="chico">Arma tu menú en Nutrición y aquí verás qué comer.</span></div>` : '';
 }
 
 function selector(nombre, c) {
@@ -1098,8 +1168,10 @@ function conectarDia() {
     const d = leerDia(); const c = d.c[n] = d.c[n] || {};
     let todo = true; // volver a pintar las tarjetas
     if (b.dataset.estado) {
-      const antes = c.estado;
+      const antes = c.estado, tocaba = diaNuevo() && !c.estado ? metasAjustadas()[n] : null;
       c.estado = c.estado === b.dataset.estado ? undefined : b.dataset.estado;
+      // Mi día 2: "Del plan" registra la porción que se le dio (solo si viene de su menú, que sí se ajusta).
+      if (c.estado === 'plan' && tocaba && !platoFijo(n) && platoMenu(n) && D.extra.kcal) c.meta = { kcal: tocaba.kcal, prot: tocaba.prot }; else if (c.estado !== 'plan') { delete c.meta; delete c.ajuste; delete c.ajusteTxt; }
       // Lo que escribió no se pierde al cambiar entre "Del plan" y "Fuera del plan".
       if (c.estado === 'plan' && (c.otros || []).some((o) => o.t)) { c.extras = (c.extras || []).concat(c.otros.filter((o) => o.t)); c.otros = c.otros.filter((o) => !o.t); }
       if (c.estado === 'fuera' && (c.extras || []).length) { c.otros = (c.otros || []).concat(c.extras); delete c.extras; }
@@ -1127,9 +1199,20 @@ function conectarDia() {
       ['n', 'k', 'p'].forEach((s) => { q(s).value = ''; });
     } else if (b.dataset.fotoagregar) {
       const r = fotoRes[n]; if (!r || !r.ok || r.agregado) return;
-      c.estado = 'fuera'; c.otros = c.otros || []; c.otros.push({ n: r.platillo, kcal: Math.round(r.kcal), prot: Math.round(r.proteina) });
+      const it = { n: r.platillo, kcal: Math.round(r.kcal), prot: Math.round(r.proteina), base: { n: r.platillo, kcal: Math.round(r.kcal), prot: Math.round(r.proteina) } };
+      // Mi día 2: si ya era "Del plan", la foto es lo que de verdad comió de esa comida.
+      if (diaNuevo() && c.estado === 'plan') { c.ajuste = [it]; r.lista = 'ajuste'; r.idx = 0; }
+      else { c.estado = 'fuera'; c.otros = c.otros || []; c.otros.push(it); r.lista = 'otros'; r.idx = c.otros.length - 1; }
       r.agregado = true;
-    } else if (b.dataset.fotocerrar) delete fotoRes[n];
+    } else if (b.dataset.porcion) {
+      const r = fotoRes[n], p = Number(b.dataset.porcion), it = r && c[r.lista] && c[r.lista][r.idx];
+      if (!it || !it.base) return;
+      Object.assign(it, { n: it.base.n + (p < 1 ? ` (${b.textContent})` : ''), kcal: Math.round(it.base.kcal * p), prot: Math.round(it.base.prot * p) }); r.porcion = p;
+    } else if (b.dataset.oeditar) {
+      const o = (c.otros || []).splice(Number(b.dataset.oeditar), 1)[0];
+      textos[n] = { abierto: true, v: o ? o.n : '' };
+    } else if (b.dataset.ajeditar) { textos[n] = { abierto: true, v: c.ajusteTxt || '' }; pintarComidas(); return; }
+    else if (b.dataset.ajquitar) { delete c.ajuste; delete c.ajusteTxt; if (textos[n]) textos[n] = {}; } else if (b.dataset.fotocerrar) delete fotoRes[n];
     else return;
     guardarJ(claveDia(fDia()), d);
     if (todo) pintarComidas();
@@ -1343,7 +1426,7 @@ function htmlFoto(nombre) {
   return `<div class="resultado on" style="margin-top:10px"><h3>${esc(r.platillo)}</h3>
     <p><b>Cómete:</b> ${esc(r.comete)}</p><p><b>Aprox.:</b> ${esc(r.aprox)}</p><p><b>Tip:</b> ${esc(r.tip)}</p>
     <p class="chico">Lo que se calcula de una foto es aproximado.</p>
-    ${r.ok && !r.agregado ? `<button class="btn lima" data-fotoagregar="${nombre}">Agregar a ${esExtra(nombre) ? 'mi día' : 'mi ' + nombre.toLowerCase()} · ${r.kcal} kcal · ${r.proteina} g</button>` : r.agregado ? '<p class="ok">Agregado ✓</p>' : ''}${cerrar}</div>`;
+    ${r.ok && !r.agregado ? `<button class="btn lima" data-fotoagregar="${nombre}">Agregar a ${esExtra(nombre) ? 'mi día' : 'mi ' + nombre.toLowerCase()} · ${r.kcal} kcal · ${r.proteina} g</button>` : r.agregado ? `<p class="ok">Agregado ✓</p>${diaNuevo() ? `<p style="margin-top:8px"><b>Te lo comiste todo?</b></p><div class="chips">${[[1, 'Todo'], [0.75, '¾'], [0.5, '½'], [0.25, '¼']].map(([p, tx]) => `<button class="chip${(r.porcion || 1) === p ? ' on' : ''}" data-porcion="${p}" data-c="${nombre}">${tx}</button>`).join('')}</div>` : ''}` : ''}${cerrar}</div>`;
 }
 
 // lado y calidad: 1024 px para la IA; 280 px para la miniatura que ve Angel en su acceso de anfitrión (3 dic 2026).
@@ -2018,7 +2101,7 @@ function anfComida(n, x) {
   const l = [];
   if (x.estado === 'plan') l.push('Su plan');
   Object.entries(x.items || {}).forEach(([k, q]) => { const a = ALIM[k]; if (a && q) l.push(`${q} × ${a[1]}`); });
-  (x.otros || []).concat(x.extras || []).forEach((o) => l.push(o.n));
+  (x.ajuste || []).concat(x.otros || [], x.extras || []).forEach((o) => l.push(o.n));
   return `<li><span><b>${esc(n)}</b> <span class="chico" style="color:${x.estado === 'plan' ? 'var(--lima)' : 'var(--ambar)'}">${x.estado === 'plan' ? 'Del plan' : 'Fuera'}</span><br><span class="chico">${esc(l.join(' · ') || 'Sin detalle')}</span></span></li>`;
 }
 const anfFotos = (fotos) => fotos.length ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${fotos.map((p) => `<button data-anffoto="${esc(p.id)}" style="padding:0;border:0;background:none;text-align:left;color:inherit">${p.mini ? `<img src="data:image/jpeg;base64,${p.mini}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block">` : '<div class="chico" style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--linea);border-radius:10px">📷</div>'}<span class="chico">${esc(p.comida)} · ${esc(p.hora)}</span></button>`).join('')}</div>` : '';
