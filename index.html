@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '83774a3115b8', VERSION_TXT = '3 dic, 17:01'; // los pone publicar-app.js
+const VERSION = '7ac8259fe23a', VERSION_TXT = '3 dic, 17:13'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1466,7 +1466,7 @@ function htmlFoto(nombre) {
   const cerrar = `<button class="chip" data-fotocerrar="${nombre}" style="margin-top:8px">Cerrar</button>`;
   // Mi día 2 (Angel, 3 dic 2026): si la IA se equivocó, dice qué es y se vuelve a calcular con la misma foto.
   if (r.corrige && r.img) return `<div class="resultado on" style="margin-top:10px"><h3>Qué es en realidad?</h3><p class="chico">Dilo con cantidades y lo vuelvo a calcular con tu foto.</p>
-    <textarea class="buscar" data-fotonota="${nombre}" rows="2" maxlength="300" placeholder="Ej. carne de puerco en salsa verde con 1 taza de arroz" style="margin-top:6px;resize:vertical;font-size:16px">${esc(r.nota || '')}</textarea>
+    <textarea class="buscar" data-fotonota="${nombre}" rows="2" maxlength="170" placeholder="Ej. carne de puerco en salsa verde con 1 taza de arroz" style="margin-top:6px;resize:vertical;font-size:16px">${esc(r.nota || '')}</textarea>
     ${r.error ? `<div class="avisoerr">${esc(r.error)}</div>` : ''}<button class="btn lima" data-fotoreleer="${nombre}" data-c="${nombre}" style="margin-top:8px">Volver a calcular</button>${cerrar}</div>`;
   const corregir = (tx) => (r.img && diaNuevo() ? `<button class="btn borde" data-fotocorregir="${nombre}" data-c="${nombre}" style="margin-top:8px">${tx}</button>` : '');
   if (r.error) return `<div class="resultado on" style="margin-top:10px"><p>${esc(r.error)}</p>${corregir('Escribir qué es')}${cerrar}</div>`;
@@ -1504,7 +1504,8 @@ async function leerFoto(nombre, dia, img, nota) {
     const faltan = Math.max(1, comidasPlan().filter((x) => !c[x] || !c[x].estado).length);
     const contexto = { faltan, meta: r.metaKcal ? `${r.metaKcal} kcal${r.metaProt ? ` y ${r.metaProt} g de proteína` : ''}` : '',
       restaKcal: r.metaKcal ? Math.max(0, r.metaKcal - r.kcal) : '', faltaProt: r.metaProt ? Math.max(0, r.metaProt - r.prot) : '' };
-    const res = await nube('app_foto', { imagen: img.imagen, mini: img.mini, comida: nombre, contexto, ...(nota ? { nota } : {}) });
+    const notaIA = nota ? `ES ${nota}. El cliente ya lo confirmó: créele y no lo discutas; usa ese platillo y nombre, y solo calcula porciones con la foto.` : '';
+    const res = await nube('app_foto', { imagen: img.imagen, mini: img.mini, comida: nombre, contexto, ...(notaIA ? { nota: notaIA } : {}) });
     if (fDia() !== dia) return; // cambió de día mientras se leía la foto
     fotoRes[nombre] = { ...res.resultado, ok: !!res.resultado.es_comida, img, nota: nota || '' };
   } catch (e) { if (fDia() !== dia) return; fotoRes[nombre] = { error: e.message, img, nota: nota || '', corrige: !!nota }; }
