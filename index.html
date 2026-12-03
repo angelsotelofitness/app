@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '3056d84d6aac', VERSION_TXT = '3 dic, 14:19'; // los pone publicar-app.js
+const VERSION = '8f184e4c3690', VERSION_TXT = '3 dic, 14:22'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1977,12 +1977,20 @@ const anfDiaDe = (r, cl, d) => (r.semana || []).find((x) => x.fecha === d && x.c
 function anfSemana(cl, r, sel) {
   if (!r || !r.semana) return '';
   const lun = anfLunes(D.hoy);
-  return `<div style="display:flex;gap:5px;margin-top:8px">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+  return `<div style="display:flex;gap:5px;flex:1">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
     const d = mas(lun, i), futuro = d > D.hoy;
     const e = futuro ? null : anfEstado(cl, anfDiaDe(r, cl, d), d === D.hoy);
     const fondo = e && e.col !== 'gris' ? ANF_COLOR[e.col] : 'transparent', borde = d === sel ? 'var(--texto)' : e ? ANF_COLOR[e.col] : 'var(--linea)';
     return `<button data-anfir="${d}" data-anfcl="${esc(cl.nombre)}" ${futuro ? 'disabled' : ''} title="${e ? esc(e.txt) : ''}" style="flex:1;max-width:30px;aspect-ratio:1;border-radius:50%;border:2px solid ${borde};background:${fondo};color:${fondo === 'transparent' ? 'var(--tenue)' : '#111'};font-size:10px;font-weight:700;padding:0;opacity:${futuro ? .35 : 1}">${'LMMJVSD'[i]}</button>`;
   }).join('')}</div>`;
+}
+// Llamar o abrir su chat de WhatsApp (Angel, 3 dic 2026). 521 + 10 dígitos (formato viejo de México) se marca como 52 + 10.
+function anfContacto(cl) {
+  let t = String(cl.tel || '').replace(/\D/g, ''); if (!t) return '';
+  if (t.length === 13 && t.startsWith('521')) t = '52' + t.slice(3);
+  if (t.length === 10) t = '52' + t;
+  const b = 'display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--linea);text-decoration:none;font-size:16px';
+  return `<span style="display:flex;gap:6px;margin-left:auto;flex:none"><a href="tel:+${t}" aria-label="Llamar a ${esc(cl.nombre)}" style="${b}">📞</a><a href="https://wa.me/${t}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(cl.nombre)}" style="${b}">💬</a></span>`;
 }
 const ANF_ORDEN = { rojo: 0, ambar: 1, azul: 2, gris: 3, verde: 4 };
 const ANF_COLOR = { rojo: 'var(--rojo)', ambar: 'var(--ambar)', azul: 'var(--azul)', gris: 'var(--tenue)', verde: 'var(--lima)' };
@@ -2022,7 +2030,7 @@ function pintarAnf() {
           <div style="min-width:0"><b style="font-size:17px">${esc(cl.nombre)}</b><div class="chico" style="color:${ANF_COLOR[e.col]};margin-top:2px">${esc(e.txt)}</div></div>
           <div style="text-align:right;flex:none"><div style="font-weight:700">${e.kcal.toLocaleString('es-MX')}<span class="chico"> / ${e.meta ? e.meta.toLocaleString('es-MX') : '—'}</span></div>
           <div class="chico">${e.marcadas}/${e.plan.length} comidas${fotos.length ? ` · 📷 ${fotos.length}` : ''}</div></div></div>
-        ${anfSemana(cl, r, sel)}${det}</div>`;
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">${anfSemana(cl, r, sel)}${anfContacto(cl)}</div>${det}</div>`;
     }).join('');
   el.innerHTML = lista + (ANF.foto ? `<div data-anfcerrar="1" style="position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px">${ANF.foto === 'cargando' ? '<div class="aviso">Abriendo foto…</div>' : ANF.foto.startsWith('error') ? `<div class="aviso">${esc(ANF.foto.slice(6))}</div>` : `<img src="${ANF.foto}" alt="" style="max-width:100%;max-height:90vh;border-radius:12px">`}</div>` : '') +
     `<div class="pie">Anfitrión · solo lectura${LOCAL ? '' : ' · Versión ' + VERSION_TXT}</div>`;
