@@ -235,7 +235,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '2ae2197ff4eb', VERSION_TXT = '3 dic, 17:33'; // los pone publicar-app.js
+const VERSION = 'be0f0c385418', VERSION_TXT = '3 dic, 17:35'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -943,8 +943,9 @@ const lineaOtro = (nombre, o, i, dato) => `<li style="align-items:center"><span>
 
 // Mi día 2: cada cosa que leyó la IA (foto o texto) se ajusta con − y + o se quita con ✕ (Angel, 3 dic 2026).
 // Si el nombre empieza con un número ("4 huevos revueltos") cambia de 1 en 1; si no, de ½ en ½ porción.
+const ICO_BORRAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>';
 const ESQ = 'padding:4px 0;width:32px;text-align:center';
-const lineaEd = (nombre, o, i, lista) => `<li style="align-items:center"><span style="min-width:0">${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><span style="display:flex;gap:4px;flex:none;align-items:center"><button class="chip" data-qmenos="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Menos">−</button><button class="chip" data-qmas="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Más">+</button><button class="chip" data-qquitar="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Quitar">🗑️</button></span></li>`;
+const lineaEd = (nombre, o, i, lista) => `<li style="align-items:center"><span style="min-width:0">${esc(o.n)}<br><span class="chico">${o.kcal} kcal · ${o.prot} g</span></span><span style="display:flex;gap:4px;flex:none;align-items:center"><button class="chip" data-qmenos="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Menos">−</button><button class="chip" data-qmas="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ}" aria-label="Más">+</button><button class="chip" data-qquitar="${i}" data-lista="${lista}" data-c="${nombre}" style="${ESQ};display:grid;place-items:center" aria-label="Quitar">${ICO_BORRAR}</button></span></li>`;
 const claveMini = (fid) => `asf-mini-${D.cliente.id}-${fid}`;
 function guardarMini(fid, mini) {
   if (!fid || !mini) return;
