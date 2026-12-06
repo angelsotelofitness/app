@@ -501,7 +501,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '73ed439552fb', VERSION_TXT = '6 dic, 14:17'; // los pone publicar-app.js
+const VERSION = '7dff27e01e32', VERSION_TXT = '6 dic, 14:25'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2106,6 +2106,16 @@ const sinAcentos = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const EXTRA = 'Colación';
 const comidasPlan = () => { const l = ((D && D.extra && D.extra.comidas) || []).map((c) => c.n); return l.length ? l : ['Desayuno', 'Comida', 'Cena']; };
 const enPlan = (n) => comidasPlan().includes(n);
+// El cliente escoge de 2 a 5 comidas al armar su menú y eso queda como su plan (Angel, 6 dic 2026). La nube manda el número
+// de Control de clientes (comidasPlan) y aquí se rehace el reparto, igual que servidor.js, sin esperar a que se publique.
+const NOMBRES_COMIDAS_APP = { 2: ['Comida', 'Cena'], 3: ['Desayuno', 'Comida', 'Cena'], 4: ['Desayuno', 'Colación', 'Comida', 'Cena'], 5: ['Desayuno', 'Colación 1', 'Comida', 'Colación 2', 'Cena'] };
+function aplicarComidasPlan(n) {
+  n = Number(n);
+  if (!(n >= 2 && n <= 5) || !D || !D.extra || !D.extra.kcal || (D.extra.comidas || []).length === n) return false;
+  const pk = Math.round(D.extra.kcal / n / 10) * 10, pp = D.extra.proteina ? Math.round(D.extra.proteina / n) : null;
+  D.extra.comidas = NOMBRES_COMIDAS_APP[n].map((x) => (pp ? { n: x, kcal: pk, prot: pp } : { n: x, kcal: pk }));
+  return true;
+}
 const esExtra = (n) => n === EXTRA && !enPlan(n);
 const nomComida = (n) => (esExtra(n) ? 'Entre comidas' : n);
 // c = lo registrado ese día: una comida de un plan anterior que sí registró no se pierde.
@@ -2664,6 +2674,7 @@ async function sincronizar() {
     for (let i = 0; i < 7; i++) { const f = mas(D.hoy, -i); if (!enNube.has(f) && !lee(claveT(f)) && resumenDia(f).hay) marcarCambio(f); }
     if (r.trainerize) { const nuevo = JSON.stringify(r.trainerize); if (nuevo !== JSON.stringify(TR)) { TR = r.trainerize; guarda(claveTR(), nuevo); refrescarHoy(); } }
     NUBE_PREFS = r.preferencias || null; tomarMenus(r);
+    if (aplicarComidasPlan(r.comidasPlan)) refrescarHoy();
     if (r.correr && (Number(r.correr.t) || 0) > (Number(leerCorrer().t) || 0)) {
       try { localStorage.setItem(claveCorrer(), JSON.stringify({ carrera: r.correr.carrera || null, pruebas: r.correr.pruebas || [], t: r.correr.t })); } catch (e) {}
       pintarCorrer();
@@ -2975,7 +2986,7 @@ function pintarMenu() {
       <div class="sub" style="margin-top:6px">La app arma tu menú con tus números y con esto. Lo puedes cambiar cuando quieras.</div>
       <div class="campo">Qué te gusta comer</div><textarea id="pfGusta" rows="2" style="${campo}" placeholder="Ej. pollo, huevo, arroz, tacos, fruta">${esc(p.gusta || '')}</textarea>
       <div class="campo">Qué no comes o te cae mal (alergias)</div><textarea id="pfNo" rows="2" style="${campo}" placeholder="Ej. no como pescado; intolerante a la lactosa">${esc(p.noCome || '')}</textarea>
-      <div class="campo">Comidas al día</div>${planCom ? `<div class="sub" style="margin-top:6px">${planCom}, las de tu plan: ${esc(comidasPlan().join(', '))}. Si quieres otro número, pídeselo a Angel.</div>` : `<div class="chips" id="pfComidas" style="margin-top:6px">${[3, 4, 5].map((n) => `<button class="chip${n === nCom ? ' on' : ''}" data-pfc="${n}">${n}</button>`).join('')}</div>`}
+      <div class="campo">Comidas al día</div>${chipsComidas('pfc', planCom || nCom)}
       <div class="campo">Con qué cocinas</div><div class="chips" id="pfCocina" style="margin-top:6px">${COCINA.map((x) => `<button class="chip${coc.includes(x) ? ' on' : ''}" data-pfk="${x}">${x}</button>`).join('')}</div>
       <button class="btn lima" data-pfguardar="armar">Guardar y armar ${NUBE_MENU ? 'otro' : 'mi'} menú</button>
       ${NUBE_PREFS ? '<button class="btn borde" data-pfguardar="solo">Solo guardar mis gustos</button><button class="chip" data-pfcancelar="1" style="margin-top:10px">Cancelar</button>' : ''}</div>`;
@@ -2984,6 +2995,7 @@ function pintarMenu() {
   const m = NUBE_MENU && NUBE_MENU.menu;
   const error = menuEstado && menuEstado.startsWith('error:') ? `<div class="avisoerr">${esc(menuEstado.slice(6))}</div>` : '';
   const otro = hayNube() ? `<div class="card mor"><div class="etq mor">${m ? 'Armar otro menú' : 'Armar mi menú'}</div>
+      <div class="campo">Comidas al día</div>${chipsComidas('mcom')}
       <div class="campo">Algo especial para este menú (opcional)</div><input id="menuPedido" maxlength="200" style="${campo}" placeholder="Ej. sin cocinar, más barato, con pescado">
       ${error}<button class="btn lima" data-menunuevo="1">${m ? 'Armar otro menú' : 'Armar mi menú'}</button>
       <button class="btn borde" data-pfeditar="1">Cambiar mis gustos</button></div>` : '';
@@ -3011,11 +3023,16 @@ function pintarMenu() {
 // El menú tarda como 40 segundos y a veces el celular corta la espera aunque la nube sí lo termine:
 // si falla la conexión, se pregunta cada 10 s si ya quedó guardado, en lugar de mostrar error.
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
-async function armarMenu(pedido = '') {
+async function armarMenu(pedido = '', n = null) {
   if (menuEstado === 'armando') return;
   const antes = NUBE_MENUS[0] || null;
   menuEstado = 'armando'; pintarMenu(); verMenu();
-  try { ponerMenuNuevo((await nube('app_menu', { kcal: D.extra.kcal, proteina: D.extra.proteina, comidas: (D.extra.comidas || []).length || undefined, pedido })).menu); }
+  const plan = (D.extra.comidas || []).length || 3, elegido = Number(n) || plan;
+  try {
+    const r = await nube('app_menu', { kcal: D.extra.kcal, proteina: D.extra.proteina, comidas: elegido, cambiarComidas: elegido !== plan || undefined, pedido });
+    if (aplicarComidasPlan(r.comidasPlan)) { pintarComidas(); pintarDia(); refrescarHoy(); }
+    ponerMenuNuevo(r.menu);
+  }
   catch (e) {
     // Error que sí contestó la nube (tope del día, sin números...): se muestra. Corte de conexión: se espera.
     const corte = e instanceof TypeError || e instanceof SyntaxError || /abort|network|load failed/i.test(e.message || '');
@@ -3028,13 +3045,20 @@ async function armarMenu(pedido = '') {
   }
   pintarMenu(); verMenu();
 }
+// Botones de 2 a 5 comidas; abajo dice cuáles son y si su plan cambia.
+const notaComidas = (n) => { const plan = comidasPlan().length; return n === plan ? `Tu plan: ${comidasPlan().join(', ')}` : `Tu plan cambia a ${n}: ${NOMBRES_COMIDAS_APP[n].join(', ')}. Mismas calorías y proteína, repartidas en ${n}.`; };
+const chipsComidas = (k, sel = comidasPlan().length) => `<div class="chips" style="margin-top:6px">${[2, 3, 4, 5].map((n) => `<button class="chip${n === sel ? ' on' : ''}" data-${k}="${n}">${n}</button>`).join('')}</div><div class="chico" data-nota="${k}" style="margin-top:4px">${esc(notaComidas(sel))}</div>`;
+const elegidoComidas = (box, k) => Number((box.querySelector(`[data-${k}].on`) || { dataset: {} }).dataset[k]) || null;
 const verMenu = () => { if (tabActual === 'comida') document.getElementById('menuBox').scrollIntoView({ block: 'start' }); };
 
 function conectarMenu() {
   const box = document.getElementById('menuBox'); if (!box) return;
-  box.addEventListener('click', async (e) => {
+  // La tarjeta "Armar otro menú" vive arriba, en #menuArmar (3 dic 2026), y se había quedado sin escuchar los toques:
+  // el mismo manejador escucha las dos (6 dic 2026).
+  const manejar = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pfc) { box.querySelectorAll('[data-pfc]').forEach((x) => x.classList.toggle('on', x === b)); return; }
+    const zona = e.currentTarget;
+    for (const k of ['pfc', 'mcom']) if (b.dataset[k]) { zona.querySelectorAll(`[data-${k}]`).forEach((x) => x.classList.toggle('on', x === b)); const nota = zona.querySelector(`[data-nota="${k}"]`); if (nota) nota.textContent = notaComidas(Number(b.dataset[k])); return; }
     if (b.dataset.pfk) { b.classList.toggle('on'); return; }
     if (b.dataset.pfeditar) { editandoPrefs = true; menuEstado = null; pintarMenu(); return verMenu(); }
     if (b.dataset.pfcancelar) { editandoPrefs = false; pintarMenu(); return verMenu(); }
@@ -3043,12 +3067,12 @@ function conectarMenu() {
     if (b.dataset.copialista) return copiarTexto(b, textoLista(NUBE_MENU.menu));
     if (b.dataset.copiamenu) return copiarTexto(b, textoMenu(NUBE_MENU));
     if (b.dataset.descarga) return descargarMenu(NUBE_MENU);
-    if (b.dataset.menunuevo) return armarMenu((box.querySelector('#menuPedido') || {}).value || '');
+    if (b.dataset.menunuevo) return armarMenu((document.getElementById('menuPedido') || {}).value || '', elegidoComidas(zona, 'mcom'));
     if (b.dataset.pfguardar) {
       if (menuEstado === 'guardando') return;
       const preferencias = {
         gusta: box.querySelector('#pfGusta').value.trim(), noCome: box.querySelector('#pfNo').value.trim(),
-        comidas: (D.extra.comidas || []).length || Number((box.querySelector('[data-pfc].on') || {}).dataset?.pfc) || 3,
+        comidas: elegidoComidas(box, 'pfc') || (D.extra.comidas || []).length || 3,
         cocina: Array.from(box.querySelectorAll('[data-pfk].on')).map((x) => x.dataset.pfk).join(', ') || 'Sartén',
       };
       // Los errores se muestran sin volver a pintar, para no borrar lo que escribió.
@@ -3058,11 +3082,13 @@ function conectarMenu() {
       try {
         const r = await nube('app_preferencias', { preferencias });
         NUBE_PREFS = r.preferencias; editandoPrefs = false; menuEstado = null; guardarMenus();
-        if (b.dataset.pfguardar === 'armar') return armarMenu();
+        if (b.dataset.pfguardar === 'armar') return armarMenu('', preferencias.comidas);
         pintarMenu(); verMenu();
       } catch (err) { menuEstado = null; b.textContent = antes; aviso(err.message); }
     }
-  });
+  };
+  box.addEventListener('click', manejar);
+  const arriba = document.getElementById('menuArmar'); if (arriba) arriba.addEventListener('click', manejar);
   pintarMenu();
 }
 
