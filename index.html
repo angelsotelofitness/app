@@ -275,6 +275,7 @@ body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
 .efila input:focus { border-color: var(--lima); box-shadow: 0 0 0 3px rgba(168,255,62,.18); background: #232820; }
 .eok { width: 46px; height: 48px; border-radius: 12px; }
 .efila.ok input { color: var(--texto); }
+.efila:not(.ok) input[data-auto] { color: #7d8577; font-weight: 500; }
 .eant { font-size: 12px !important; }
 /* Sesión completada (5 dic 2026) */
 .festejo { position: absolute; inset: 0; z-index: 8; background: radial-gradient(circle at 50% 38%, #1E2E0B 0%, var(--fondo) 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; animation: fentra .25s ease; cursor: pointer; }
@@ -356,7 +357,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'c1b4dbad1361', VERSION_TXT = '5 dic, 22:40'; // los pone publicar-app.js
+const VERSION = '496f35479c3c', VERSION_TXT = '5 dic, 22:44'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -952,7 +953,7 @@ function conectarEnt(el) {
   // la serie se guarda como hecha y arranca el descanso, sin tener que tocar ✓. Si va a tocar el ✓ él mismo, no se duplica.
   let tocandoOk = null;
   el.addEventListener('pointerdown', (ev) => { const b = ev.target.closest('.eok'); tocandoOk = b ? b.closest('.efila') : null; });
-  el.addEventListener('input', (ev) => { const f = ev.target.closest('.efila'); if (f) f.dataset.tocada = '1'; });
+  el.addEventListener('input', (ev) => { const f = ev.target.closest('.efila'); if (f) f.dataset.tocada = '1'; delete ev.target.dataset.auto; });
   el.addEventListener('focusout', (ev) => {
     const f = ev.target.closest('.efila'); if (!f || !f.dataset.tocada) return;
     if (ev.relatedTarget && f.contains(ev.relatedTarget)) return; // sigue en la misma serie (de kg a reps)
