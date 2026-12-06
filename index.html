@@ -276,6 +276,28 @@ body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
 .eok { width: 46px; height: 48px; border-radius: 12px; }
 .efila.ok input { color: var(--texto); }
 .eant { font-size: 12px !important; }
+/* Sesión completada (5 dic 2026) */
+.festejo { position: absolute; inset: 0; z-index: 8; background: radial-gradient(circle at 50% 38%, #1E2E0B 0%, var(--fondo) 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; animation: fentra .25s ease; cursor: pointer; }
+.festejo.fsale { animation: fsale .35s ease forwards; }
+@keyframes fentra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fsale { to { opacity: 0; transform: scale(1.04); } }
+.fcentro { position: relative; width: 130px; height: 130px; display: grid; place-items: center; }
+.fcirculo { width: 112px; height: 112px; border-radius: 50%; background: var(--lima); display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(168,255,62,.5); animation: fpop .55s cubic-bezier(.2,1.6,.4,1) both, fonda 1.2s ease-out .4s; }
+.fcirculo svg { width: 64px; height: 64px; fill: none; stroke: #0B0D0A; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; stroke-dashoffset: 48; animation: ftraza .4s ease .35s forwards; }
+@keyframes fpop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ftraza { to { stroke-dashoffset: 0; } }
+@keyframes fonda { from { box-shadow: 0 0 0 0 rgba(168,255,62,.55); } to { box-shadow: 0 0 0 36px rgba(168,255,62,0); } }
+.fchispas { position: absolute; inset: 0; }
+.fchispas i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--lima); opacity: 0; animation: fchispa .8s ease-out .3s forwards; }
+.fchispas i:nth-child(3n) { background: #fff; width: 6px; height: 6px; } .fchispas i:nth-child(4n) { border-radius: 2px; }
+@keyframes fchispa { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(.4); } }
+.ftit { font-size: 26px; font-weight: 800; margin-top: 22px; opacity: 0; animation: fsube .4s ease .55s forwards; }
+.fsub { font-size: 15px; color: var(--suave); margin-top: 4px; opacity: 0; animation: fsube .4s ease .65s forwards; }
+.fdatos { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; opacity: 0; animation: fsube .4s ease .8s forwards; }
+.fdatos span { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 14px; font-size: 12px; color: var(--tenue); min-width: 72px; }
+.fdatos b { display: block; font-size: 20px; color: var(--lima); font-variant-numeric: tabular-nums; }
+.ffrase { font-size: 14px; color: var(--suave); margin-top: 20px; opacity: 0; animation: fsube .4s ease 1s forwards; }
+@keyframes fsube { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -334,7 +356,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '73109486b883', VERSION_TXT = '5 dic, 22:33'; // los pone publicar-app.js
+const VERSION = 'f0bf9f6e3829', VERSION_TXT = '5 dic, 22:36'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -855,6 +877,40 @@ function sonarDescanso() {
     });
   } catch (e) {}
 }
+// Sesión completada (5 dic 2026, Angel): animación de completado y de regreso a la pantalla de inicio.
+function festejar(e) {
+  const el = document.getElementById('entreno'), items = entItems(e);
+  const series = items.reduce((n, it) => n + (it.x.s || []).filter((s) => s[2]).length, 0);
+  const kg = items.reduce((v, it) => v + (it.x.s || []).filter((s) => s[2]).reduce((a, s) => a + (Number(s[0]) || 0) * (Number(s[1]) || 0), 0), 0);
+  const min = e.ini ? Math.max(1, Math.round((e.fin - e.ini) / 60000)) : null;
+  const chispas = Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * (360 / 14)}deg;--d:${70 + (i % 3) * 22}px"></i>`).join('');
+  const f = document.createElement('div'); f.className = 'festejo';
+  f.innerHTML = `<div class="fcentro"><div class="fchispas">${chispas}</div>
+      <div class="fcirculo"><svg viewBox="0 0 52 52"><path d="M14 27 l8 8 l16 -18"/></svg></div></div>
+    <div class="ftit">¡Sesión completada!</div>
+    <div class="fsub">${esc(SES_NOM[e.ses])} · ${esc(PLAN_NOM[e.plan])}</div>
+    <div class="fdatos">${[[series, 'series'], kg ? [Math.round(kg).toLocaleString('es-MX'), 'kg movidos'] : null, min ? [min, 'min'] : null, e.rpe ? [e.rpe + '/10', 'esfuerzo'] : null].filter(Boolean).map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</div>
+    <div class="ffrase">Así se construye: una sesión a la vez 💪</div>`;
+  el.appendChild(f);
+  try { navigator.vibrate && navigator.vibrate([60, 60, 120]); } catch (x) {}
+  sonarFin();
+  let listo = false;
+  const salir = () => { if (listo) return; listo = true; f.classList.add('fsale'); setTimeout(() => { f.remove(); cerrarEnt(); activar('hoy'); }, 350); };
+  f.addEventListener('click', salir); setTimeout(salir, 3200);
+}
+function sonarFin() {
+  try {
+    if (!AUDIO) return;
+    const ses = navigator.audioSession; if (ses) { try { ses.type = 'playback'; } catch (x) {} setTimeout(() => { try { ses.type = 'ambient'; } catch (x) {} }, 1500); }
+    if (AUDIO.state !== 'running') AUDIO.resume();
+    const t0 = AUDIO.currentTime + 0.05;
+    [[0, 660], [0.12, 880], [0.24, 1320]].forEach(([d, fr]) => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain(); o.type = 'sine'; o.frequency.value = fr;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.4, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.3);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t0 + d); o.stop(t0 + d + 0.35);
+    });
+  } catch (e) {}
+}
 function paraDescanso() { clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; pintarDescanso(); }
 function empiezaDescanso(seg) { if (!seg) return paraDescanso(); ENT.fin = Date.now() + seg * 1000; clearInterval(ENT.timer); ENT.timer = setInterval(pintarDescanso, 250); pintarDescanso(); }
 function pintarDescanso() {
@@ -953,9 +1009,13 @@ function conectarEnt(el) {
     if (b.dataset.rpev) return ponerRpe(+b.dataset.rpev);
     if (b.dataset.rpecerrar) return cerrarRpe();
     if (b.dataset.rpeok || b.dataset.rpeomitir) {
+      despertarAudio();
       const v = b.dataset.rpeok ? +document.getElementById('rpeCapa').dataset.v : null;
-      editar((e) => { if (!e.fin) e.fin = Date.now(); if (b.dataset.rpeok) e.rpe = v; });
-      cerrarRpe(); paraDescanso(); pintarEnt(); return;
+      let nueva = false;
+      const e = editar((e) => { if (!e.fin) { e.fin = Date.now(); nueva = true; } if (b.dataset.rpeok) e.rpe = v; });
+      cerrarRpe(); paraDescanso();
+      if (nueva) return festejar(e); // la primera vez que la termina: animación y de regreso a Hoy
+      pintarEnt(); return;
     }
     if (b.dataset.erpescambiar) return abrirRpe();
     if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
