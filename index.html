@@ -356,7 +356,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'f0bf9f6e3829', VERSION_TXT = '5 dic, 22:36'; // los pone publicar-app.js
+const VERSION = 'c1b4dbad1361', VERSION_TXT = '5 dic, 22:40'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -762,7 +762,7 @@ const repsMin = (it) => { const m = /^\d+/.exec(String(it.r)); return m ? Number
 function htmlFila(e, it, prev, n) {
   const s = (it.x.s || [])[n] || [], sinKg = sinKgDe(e, it.k), p = prev && prev.s[n];
   const ant = p ? (p[0] != null && p[0] !== '' && !sinKg ? `${p[0]} × ${p[1] != null ? p[1] : '—'}` : `${p[1] != null ? p[1] : '—'}`) : '—';
-  const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1) ?? repsMin(it), ak = s[0] == null, ar = s[1] == null;
+  const pk = propuesta(it, prev, n, 0), pr = repsMin(it) ?? propuesta(it, prev, n, 1), ak = s[0] == null, ar = s[1] == null;
   return `<div class="efila${s[2] ? ' ok' : ''}" data-pos="${it.pos}" data-n="${n}"><span class="en">${n + 1}</span><span class="eant">${esc(ant)}</span>
     ${sinKg ? '' : `<input inputmode="decimal" enterkeyhint="next" data-ekg="${it.pos}" data-n="${n}"${ak ? ' data-auto="1"' : ''} value="${esc(valTxt(ak ? pk : s[0]))}" placeholder="—">`}
     <input inputmode="numeric" enterkeyhint="done" data-erep="${it.pos}" data-n="${n}"${ar ? ' data-auto="1"' : ''} value="${esc(valTxt(ar ? pr : s[1]))}" placeholder="—">
@@ -938,8 +938,8 @@ function conectarEnt(el) {
     tarjeta(pos).querySelectorAll('.efila').forEach((f) => {
       const n = +f.dataset.n, kg = f.querySelector('[data-ekg]'), rp = f.querySelector('[data-erep]');
       if (f.classList.contains('ok')) return;
-      const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1) ?? repsMin(it);
-      if (kg && kg.dataset.auto && pk != null && kg !== document.activeElement) kg.value = pk; if (rp && rp.dataset.auto && pr != null && rp !== document.activeElement) rp.value = pr;
+      const pk = propuesta(it, prev, n, 0);
+      if (kg && kg.dataset.auto && pk != null && kg !== document.activeElement) kg.value = pk;
     });
   };
   el.addEventListener('change', (ev) => {
@@ -947,6 +947,20 @@ function conectarEnt(el) {
     delete t.dataset.auto;
     editar((e) => { const x = fila(e, pos), n = +t.dataset.n; x.s = x.s || []; x.s[n] = x.s[n] || [null, null, 0]; const v = t.value.trim().replace(',', '.'); x.s[n][t.dataset.ekg ? 0 : 1] = /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; });
     proponer(pos);
+  });
+  // Palomita automática (Angel, 5 dic 2026): si el cliente escribe en una serie y sale de ella (Listo en el teclado o toca fuera),
+  // la serie se guarda como hecha y arranca el descanso, sin tener que tocar ✓. Si va a tocar el ✓ él mismo, no se duplica.
+  let tocandoOk = null;
+  el.addEventListener('pointerdown', (ev) => { const b = ev.target.closest('.eok'); tocandoOk = b ? b.closest('.efila') : null; });
+  el.addEventListener('input', (ev) => { const f = ev.target.closest('.efila'); if (f) f.dataset.tocada = '1'; });
+  el.addEventListener('focusout', (ev) => {
+    const f = ev.target.closest('.efila'); if (!f || !f.dataset.tocada) return;
+    if (ev.relatedTarget && f.contains(ev.relatedTarget)) return; // sigue en la misma serie (de kg a reps)
+    if (tocandoOk === f) return;
+    delete f.dataset.tocada;
+    if (f.classList.contains('ok')) return; // ya estaba hecha: solo se corrigió el número
+    const rp = f.querySelector('[data-erep]'); if (rp && !/^\d/.test(rp.value || '')) return; // sin reps no se marca
+    const ok = f.querySelector('.eok'); if (ok) ok.click();
   });
   el.addEventListener('focusin', (ev) => { if (ev.target.matches('.efila input')) setTimeout(() => { try { ev.target.select(); } catch (x) {} }, 0); });
   // "Siguiente" en el teclado: de kg pasa a reps.
@@ -967,7 +981,7 @@ function conectarEnt(el) {
       const d = el.querySelector('.eajustes'); if (d) d.open = true; return;
     }
     if (b.dataset.eok) {
-      despertarAudio();
+      despertarAudio(); tocandoOk = null; delete b.closest('.efila').dataset.tocada;
       const pos = b.dataset.eok, n = +b.dataset.n, row = b.closest('.efila');
       const kg = row.querySelector('[data-ekg]'), rp = row.querySelector('[data-erep]');
       const num = (i) => { const v = (i.value || i.placeholder || '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; };
