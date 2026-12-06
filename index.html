@@ -177,28 +177,54 @@ nav button.on { color: var(--lima); }
 .pie { text-align: center; font-size: 11px; color: var(--tenue); margin-top: 24px; line-height: 1.6; }
 .aviso { text-align: center; padding: 60px 24px; color: var(--suave); }
 svg.peso { width: 100%; height: 130px; margin-top: 10px; }
-/* Entrenamiento en la app (5 dic 2026) */
-#entreno { display: none; position: fixed; inset: 0; z-index: 20; background: var(--fondo); overflow-y: auto; max-width: 430px; margin: 0 auto; }
-#entreno.on { display: block; animation: entra .2s ease; } #entreno .seg button.on { background: var(--lima); color: #0B0D0A; }
+/* Entrenamiento en la app (5 dic 2026; al estilo Trainerize y sin brincos) */
+#entreno { display: none; position: fixed; inset: 0; z-index: 20; background: var(--fondo); max-width: 430px; margin: 0 auto; flex-direction: column; overflow: hidden; }
+#entreno.on { display: flex; }
 @media (min-width: 600px) { #entreno { position: absolute; } }
-.ecabeza { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: calc(14px + env(safe-area-inset-top)) 16px 10px; background: rgba(11,13,10,.95); backdrop-filter: blur(10px); }
-.ecab { display: flex; gap: 12px; align-items: flex-start; } .ecab b { font-size: 17px; display: block; line-height: 1.3; }
-.eletra { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--lima-osc); color: var(--lima); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
-.egif { margin-top: 12px; background: #fff; border-radius: 14px; display: grid; place-items: center; min-height: 120px; overflow: hidden; }
-.egif img { width: 100%; max-width: 280px; display: block; } .egif .chico { color: #555; padding: 20px; text-align: center; }
-.eserie { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.eserie .en { width: 22px; font-weight: 700; color: var(--tenue); text-align: center; flex: none; }
-.eserie label { flex: 1; position: relative; min-width: 0; }
-.eserie input { width: 100%; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 12px; padding: 11px 40px 11px 12px; color: var(--texto); font: 600 17px Poppins, sans-serif; outline: none; }
-.eserie input:focus { border-color: var(--lima); } .eserie input::placeholder { color: var(--tenue); font-weight: 500; }
-.eserie small { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--tenue); pointer-events: none; }
-.eok { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--tenue); font-size: 20px; font-weight: 800; cursor: pointer; }
-.eserie.ok .eok { background: var(--lima); color: #0B0D0A; border-color: var(--lima); } .eserie.ok input { border-color: #3c5a1a; }
-.ealt { display: grid; gap: 6px; margin-top: 8px; }
-.ealt button { display: flex; align-items: center; gap: 10px; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 12px; padding: 6px; color: var(--texto); font: 500 14px Poppins, sans-serif; text-align: left; cursor: pointer; }
-.ealt img, .ealt .esin { width: 54px; height: 54px; border-radius: 8px; background: #fff; object-fit: contain; flex: none; display: grid; place-items: center; color: #777; }
-.edescanso { position: sticky; bottom: calc(14px + env(safe-area-inset-bottom)); margin: 0 16px; display: none; justify-content: space-between; align-items: center; gap: 10px; background: var(--lima); color: #0B0D0A; border-radius: 16px; padding: 12px 16px; font-size: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.edescanso.on { display: flex; } .edescanso .chip { background: #0B0D0A; color: var(--lima); border-color: #0B0D0A; }
+#entreno .seg button.on { background: var(--lima); color: #0B0D0A; }
+.ecabeza { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 12px 10px; border-bottom: 1px solid var(--linea); background: var(--fondo); }
+.ebtn { flex: none; min-width: 42px; height: 40px; border-radius: 12px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--texto); font: 600 15px Poppins, sans-serif; padding: 0 12px; cursor: pointer; }
+.ebtn.lima { background: var(--lima); color: #0B0D0A; border-color: var(--lima); }
+.emedio { flex: 1; min-width: 0; } .emedio b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .emedio span { font-size: 13px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.ehecha { flex: none; color: var(--lima); font-weight: 700; font-size: 14px; }
+.ecuerpo { flex: 1; overflow-y: auto; padding: 12px 12px 110px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.einfo { padding: 4px 4px 12px; }
+.eajustes { margin-top: 10px; } .eajustes summary { font-size: 14px; padding: 12px 14px; }
+.eajustes .seg { margin: 0 10px 10px !important; }
+.ebloque { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 18px; margin-bottom: 12px; overflow: hidden; }
+.ebloque.sup { border-left: 4px solid var(--lima); }
+.esup { font-size: 12px; font-weight: 700; color: var(--lima); text-transform: uppercase; letter-spacing: .05em; padding: 12px 14px 0; }
+.eej { padding: 12px 12px 14px; } .eej + .eej { border-top: 1px solid var(--linea); }
+.eejcab { display: flex; align-items: center; gap: 12px; }
+.emini { position: relative; flex: none; width: 64px; height: 64px; border-radius: 12px; border: 0; background: #fff; padding: 0; overflow: hidden; cursor: pointer; }
+.emini img { width: 100%; height: 100%; object-fit: cover; display: block; } .emini span { color: #888; font-weight: 700; font-size: 20px; }
+.emini i { position: absolute; left: 3px; top: 3px; font-style: normal; font-size: 11px; font-weight: 800; background: #0B0D0A; color: var(--lima); border-radius: 6px; padding: 1px 5px; }
+.eejtit { flex: 1; min-width: 0; } .eejtit b { display: block; font-size: 16px; line-height: 1.25; } .eejtit span { font-size: 13px; color: var(--tenue); line-height: 1.4; }
+.ecamb { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--linea); background: transparent; display: grid; place-items: center; cursor: pointer; }
+.ecamb svg { width: 18px; height: 18px; stroke: var(--suave); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.egrande { margin-top: 10px; background: #fff; border-radius: 14px; padding: 8px; text-align: center; }
+.egrande img { width: 100%; max-width: 300px; display: block; margin: 0 auto; image-rendering: auto; } .egrande .chico { color: #555; }
+.ealtbox { margin-top: 10px; display: grid; gap: 6px; }
+.ealtbox button { display: flex; align-items: center; gap: 10px; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 12px; padding: 6px; color: var(--texto); font: 500 14px Poppins, sans-serif; text-align: left; cursor: pointer; }
+.ealtbox img, .ealtbox .esin { width: 48px; height: 48px; border-radius: 8px; background: #fff; object-fit: cover; flex: none; display: grid; place-items: center; color: #888; }
+.etabla { margin-top: 10px; }
+.ethead, .efila { display: grid; grid-template-columns: 30px 1fr 68px 60px 44px; gap: 8px; align-items: center; }
+.etabla.sinkg .ethead, .etabla.sinkg .efila { grid-template-columns: 30px 1fr 76px 44px; }
+.ethead { font-size: 11px; font-weight: 700; color: var(--tenue); text-transform: uppercase; letter-spacing: .05em; padding: 0 4px 4px; }
+.ethead span:first-child, .ethead span:nth-child(n+3) { text-align: center; }
+.efila { padding: 4px; border-radius: 12px; transition: background-color .15s ease; }
+.efila .en { text-align: center; font-weight: 700; color: var(--suave); }
+.efila .eant { font-size: 13px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.efila input { width: 100%; height: 42px; text-align: center; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 10px; color: var(--texto); font: 600 16px Poppins, sans-serif; outline: none; padding: 0 4px; -webkit-appearance: none; }
+.efila input:focus { border-color: var(--lima); } .efila input::placeholder { color: var(--tenue); font-weight: 500; }
+.eok { width: 44px; height: 42px; border-radius: 10px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--tenue); font-size: 18px; font-weight: 800; cursor: pointer; transition: background-color .15s ease, color .15s ease; touch-action: manipulation; }
+.efila.ok { background: var(--lima-osc); } .efila.ok .eok { background: var(--lima); color: #0B0D0A; border-color: var(--lima); } .efila.ok input { background: transparent; border-color: transparent; }
+.erpe { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.erpe span { font-size: 12px; color: var(--tenue); margin-right: auto; }
+.erpe button { width: 38px; height: 32px; border-radius: 9px; border: 1px solid var(--linea); background: transparent; color: var(--suave); font: 600 13px Poppins, sans-serif; cursor: pointer; touch-action: manipulation; }
+.erpe button.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); }
+.edescanso { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: none; justify-content: space-between; align-items: center; gap: 10px; background: var(--lima); color: #0B0D0A; border-radius: 16px; padding: 10px 12px 10px 16px; font-size: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font-variant-numeric: tabular-nums; z-index: 3; }
+.edescanso.on { display: flex; } .edescanso .chip { background: #0B0D0A; color: var(--lima); border-color: #0B0D0A; padding: 8px 12px; }
 </style>
 </head>
 <body>
@@ -257,7 +283,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'd8eddfa28cd9', VERSION_TXT = '5 dic, 21:20'; // los pone publicar-app.js
+const VERSION = '6443d3738a17', VERSION_TXT = '5 dic, 21:42'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -611,7 +637,10 @@ function ultimaVez(k, antes = D.hoy) {
   }
   return null;
 }
-const ENT = { abierto: false, cambiar: null, timer: null, fin: 0 };
+// Pantalla de la sesión al estilo Trainerize (Angel, 5 dic 2026): tabla Serie · Anterior · kg · Reps · ✓, miniatura que abre el GIF,
+// superseries agrupadas, cronómetro de la sesión arriba y el descanso flotando abajo. Fluida: cada toque cambia solo lo que se tocó
+// (antes se redibujaba toda la pantalla y brincaba). Solo se redibuja completa al cambiar sesión/equipo/fase o al terminar.
+const ENT = { abierto: false, timer: null, fin: 0, reloj: null };
 function entNuevo() {
   const c = D.cliente, ses = sesionesDeHoy(c).lista.find((s) => /^\w+\./.test(s.t)), sd = ses ? sesionDe(ses.t) : { nombre: '', plan: 'A' };
   const plan = ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A';
@@ -627,107 +656,177 @@ function entItems(e) {
   }));
   return l;
 }
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const sinKgDe = (e, k) => e.plan === 'C' || e.plan === 'B2' || EJ[k][3] === 'nada' || tiempoEj(k);
+const valTxt = (v) => (v == null || v === '' ? '' : String(v));
 function abrirEnt() {
   let el = document.getElementById('entreno');
   if (!el) { el = document.createElement('div'); el.id = 'entreno'; document.querySelector('.app').appendChild(el); conectarEnt(el); }
-  ENT.abierto = true; ENT.cambiar = null; el.classList.add('on'); pintarEnt(); el.scrollTop = 0;
+  ENT.abierto = true; el.classList.add('on'); document.body.style.overflow = 'hidden'; pintarEnt();
+  clearInterval(ENT.reloj); ENT.reloj = setInterval(pintarReloj, 1000);
 }
-function cerrarEnt() { ENT.abierto = false; const el = document.getElementById('entreno'); if (el) el.classList.remove('on'); paraDescanso(); refrescarHoy(); }
+function cerrarEnt() {
+  ENT.abierto = false; clearInterval(ENT.reloj); document.body.style.overflow = '';
+  const el = document.getElementById('entreno'); if (el) el.classList.remove('on'); paraDescanso(); refrescarHoy();
+}
+function pintarReloj() { const r = document.getElementById('ereloj'); if (!r) return; const e = entDe(); r.textContent = e && e.ini ? mmss(Math.floor(((e.fin || Date.now()) - e.ini) / 1000)) : '0:00'; }
+function pintarConteo() {
+  const e = entDe() || entNuevo(), it = entItems(e), el = document.getElementById('econteo');
+  if (el) el.textContent = `${it.reduce((n, q) => n + (q.x.s || []).filter((s) => s[2]).length, 0)} de ${it.reduce((n, q) => n + q.s, 0)} series`;
+}
+// Valor que se propone en una serie vacía: el de la serie anterior de hoy o el de la vez pasada.
+function propuesta(it, prev, n, i) {
+  const a = (it.x.s || []).slice(0, n).reverse().find((q) => q && q[i] != null);
+  if (a) return a[i];
+  const p = prev && prev.s[Math.min(n, prev.s.length - 1)];
+  return p && p[i] != null ? p[i] : null;
+}
+function htmlFila(e, it, prev, n) {
+  const s = (it.x.s || [])[n] || [], sinKg = sinKgDe(e, it.k), p = prev && prev.s[n];
+  const ant = p ? (p[0] != null && p[0] !== '' && !sinKg ? `${p[0]} × ${p[1] != null ? p[1] : '—'}` : `${p[1] != null ? p[1] : '—'}`) : '—';
+  const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1);
+  return `<div class="efila${s[2] ? ' ok' : ''}" data-pos="${it.pos}" data-n="${n}"><span class="en">${n + 1}</span><span class="eant">${esc(ant)}</span>
+    ${sinKg ? '' : `<input inputmode="decimal" enterkeyhint="next" data-ekg="${it.pos}" data-n="${n}" value="${esc(valTxt(s[0]))}" placeholder="${pk != null ? esc(pk) : 'kg'}">`}
+    <input inputmode="numeric" enterkeyhint="done" data-erep="${it.pos}" data-n="${n}" value="${esc(valTxt(s[1]))}" placeholder="${pr != null ? esc(pr) : esc(String(it.r).split(/[- ]/)[0])}">
+    <button class="eok" data-eok="${it.pos}" data-n="${n}" aria-label="Serie hecha">✓</button></div>`;
+}
+function htmlEj(e, it) {
+  const [nom, gif, , , aprox] = EJ[it.k], prev = ultimaVez(it.k), sinKg = sinKgDe(e, it.k);
+  const letra = it.par ? `${it.b + 1}${'ab'[it.i]}` : `${it.b + 1}`;
+  const desc = e.plan === 'C' ? 'en circuito' : it.par && it.i === 0 ? 'sin descanso' : `descanso ${it.d >= 120 ? it.d / 60 + ' min' : it.d + ' s'}`;
+  const filas = Array.from({ length: it.s }, (_, n) => htmlFila(e, it, prev, n)).join('');
+  return `<div class="eej" data-pos="${it.pos}">
+    <div class="eejcab"><button class="emini" data-egif="${it.pos}" aria-label="Ver cómo se hace">${gif ? `<img loading="lazy" src="${gifEj(it.k)}" alt="">` : '<span>?</span>'}<i>${letra}</i></button>
+      <div class="eejtit"><b>${esc(nom)}</b><span>${it.s} × ${esc(it.r)} · ${desc}${it.nota ? ` · ${esc(it.nota)}` : ''}${it.cambiado ? ' · cambiado' : ''}</span></div>
+      <button class="ecamb" data-ecambiar="${it.pos}" aria-label="Cambiar ejercicio"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button></div>
+    <div class="egrande" hidden>${gif ? `<img data-src="${gifEj(it.k)}" alt="${esc(nom)}">${aprox ? '<div class="chico">La imagen es de un ejercicio parecido</div>' : ''}` : '<div class="chico">Sin imagen: sigue la nota de Angel.</div>'}</div>
+    <div class="ealtbox" hidden></div>
+    <div class="etabla${sinKg ? ' sinkg' : ''}"><div class="ethead"><span>Serie</span><span>Anterior</span>${sinKg ? '' : '<span>kg</span>'}<span>${tiempoEj(it.k) ? 'Seg' : 'Reps'}</span><span></span></div>${filas}</div>
+    <div class="erpe"><span>Esfuerzo</span>${[6, 7, 8, 9, 10].map((r) => `<button class="${it.x.r === r ? 'on' : ''}" data-erpe="${it.pos}" data-v="${r}">${r}</button>`).join('')}</div>
+  </div>`;
+}
 function pintarEnt() {
   const el = document.getElementById('entreno'); if (!el) return;
   const e = entDe() || entNuevo(), items = entItems(e), F = FASES[e.fase], { sem } = faseDe(D.cliente), primeraSem = [1, 5, 9].includes(sem);
   const opc = (campo, lista) => `<div class="seg" style="margin:8px 0 0">${lista.map(([v, t]) => `<button data-eset="${campo}" data-v="${v}" class="${e[campo] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-  const hechas = items.reduce((n, it) => n + (it.x.s || []).filter((s) => s[2]).length, 0), total = items.reduce((n, it) => n + it.s, 0);
-  const tarjetas = items.map((it) => {
-    const [nom, gif, , , aprox] = EJ[it.k], prev = ultimaVez(it.k), filas = [];
-    const sinKg = e.plan === 'C' || e.plan === 'B2' || EJ[it.k][3] === 'nada' || tiempoEj(it.k);
-    for (let n = 0; n < it.s; n++) {
-      const s = (it.x.s || [])[n] || [], pv = prev && prev.s[Math.min(n, prev.s.length - 1)], antes = (it.x.s || []).slice(0, n).reverse(), dato = (i) => { const a = antes.find((q) => q && q[i] != null); return a ? a[i] : pv ? pv[i] : null; }, p = [dato(0), dato(1)];
-      filas.push(`<div class="eserie${s[2] ? ' ok' : ''}"><span class="en">${n + 1}</span>
-        ${sinKg ? '' : `<label><input inputmode="decimal" data-ekg="${it.pos}" data-n="${n}" value="${s[0] != null ? esc(s[0]) : ''}" placeholder="${p && p[0] != null ? esc(p[0]) : '—'}"><small>kg</small></label>`}
-        <label><input inputmode="numeric" data-erep="${it.pos}" data-n="${n}" value="${s[1] != null ? esc(s[1]) : ''}" placeholder="${p && p[1] != null ? esc(p[1]) : esc(String(it.r).split(/[- ]/)[0])}"><small>${tiempoEj(it.k) ? 'seg' : 'reps'}</small></label>
-        <button class="eok" data-eok="${it.pos}" data-n="${n}" aria-label="Serie hecha">✓</button></div>`);
-    }
-    const letra = it.par ? `${it.b + 1}${'ab'[it.i]}` : `${it.b + 1}`;
-    const descanso = e.plan === 'C' ? 'en circuito' : it.par && it.i === 0 ? 'sin descanso, pasa al siguiente' : `descanso ${it.d >= 120 ? it.d / 60 + ' min' : it.d + ' s'}`;
-    const alt = ENT.cambiar === it.pos ? entAlternativas(e.plan, it) : '';
-    return `<div class="card ecard"><div class="ecab"><span class="eletra">${letra}</span><div><b>${esc(nom)}</b><div class="chico">${it.s} × ${esc(it.r)} · ${descanso}${it.nota ? ` · ${esc(it.nota)}` : ''}</div></div></div>
-      ${gif ? `<div class="egif"><img loading="lazy" src="${gifEj(it.k)}" alt="${esc(nom)}" onerror="this.parentNode.innerHTML='<span class=chico>Sin imagen por ahora</span>'"></div>${aprox ? '<div class="chico" style="text-align:center;margin-top:4px">La imagen es de un ejercicio parecido</div>' : ''}` : '<div class="egif"><span class="chico">Sin imagen: sigue la nota de Angel</span></div>'}
-      ${prev ? `<div class="chico" style="margin-top:8px">La vez pasada (${fechaCorta(prev.f)}): <b style="color:var(--texto)">${prev.s.map((s) => (s[0] != null && s[0] !== '' ? s[0] + ' kg × ' : '') + (s[1] || '—')).join(' · ')}</b></div>` : ''}
-      ${filas.join('')}
-      <div class="chico" style="margin-top:10px">Esfuerzo de este ejercicio (1 a 10)</div>
-      <div class="chips" style="margin-top:6px">${[6, 7, 8, 9, 10].map((r) => `<button class="chip${it.x.r === r ? ' on' : ''}" data-erpe="${it.pos}" data-v="${r}" style="padding:8px 14px">${r}</button>`).join('')}</div>
-      <button class="chip" data-ecambiar="${it.pos}" style="margin-top:10px;width:100%">${ENT.cambiar === it.pos ? 'Cerrar' : it.cambiado ? 'Cambiado ✓ · Cambiar otra vez' : 'Cambiar ejercicio'}</button>${alt}</div>`;
-  });
-  // Encabezado de cada bloque
-  let html = '', bAnt = -1;
-  items.forEach((it, n) => {
-    if (it.b !== bAnt) { bAnt = it.b; html += e.plan === 'C' ? (it.b === 0 ? `<div class="grupo">Circuito · ${FASES[e.fase].c[0]} vueltas</div>` : '') : `<div class="grupo">${ it.b === 0 ? '1 · Básico' : it.b === 3 ? `4 · Final${it.par ? ' (superserie)' : ''}` : `${it.b + 1} · Superserie: haz ${it.b + 1}a y ${it.b + 1}b seguidos, luego descansa`}</div>`; }
-    html += tarjetas[n];
-  });
+  const hechas = items.reduce((n, it) => n + (it.x.s || []).filter((s) => s[2]).length, 0);
+  // Bloques: el básico solo, las superseries juntas con su etiqueta (Plan C: todo es un circuito)
+  const bloques = [];
+  items.forEach((it) => { (bloques[it.b] = bloques[it.b] || []).push(it); });
+  const cuerpo = e.plan === 'C'
+    ? `<div class="ebloque sup"><div class="esup">Circuito · ${FASES[e.fase].c[0]} vueltas · ${FASES[e.fase].c[2]} s de descanso entre vueltas</div>${items.map((it) => htmlEj(e, it)).join('')}</div>`
+    : bloques.map((bl) => `<div class="ebloque${bl.length > 1 ? ' sup' : ''}">${bl.length > 1 ? '<div class="esup">Superserie · haz los dos seguidos y luego descansa</div>' : ''}${bl.map((it) => htmlEj(e, it)).join('')}</div>`).join('');
   const vol = items.reduce((v, it) => v + (it.x.s || []).filter((s) => s[2]).reduce((a, s) => a + (Number(s[0]) || 0) * (Number(s[1]) || 0), 0), 0);
-  el.innerHTML = `<div class="ecabeza"><button class="chip" data-ecerrar="1">← Salir</button><span class="chico">${hechas} de ${total} series</span></div>
-    <div style="padding:0 16px 120px">
-    ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
-    <div class="card hero"><div class="etq">${esc(e.fase)} · ${esc(F.nom)} · semana ${sem}</div><div class="grande">${esc(SES_NOM[e.ses])}</div><div class="sub">${esc(PLAN_NOM[e.plan])}${e.plan === 'C' ? ` · circuito: los ${items.length} ejercicios seguidos, ${FASES[e.fase].c[0]} vueltas, ${FASES[e.fase].c[2]} s entre vueltas` : ''}</div>
-      <div class="chico" style="margin-top:8px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''} Si sacas el máximo del rango en todas las series, sube un poco el peso la siguiente vez.</div>
-      ${hechas ? '' : `${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}${opc('fase', [['F1', 'Fase 1'], ['F2', 'Fase 2'], ['F3', 'Fase 3']])}`}
+  el.innerHTML = `<div class="ecabeza"><button class="ebtn" data-ecerrar="1" aria-label="Salir">←</button>
+      <div class="emedio"><b>${esc(SES_NOM[e.ses])} · ${esc(PLAN_NOM[e.plan])}</b><span><span id="ereloj">0:00</span> · <span id="econteo"></span></span></div>
+      ${e.fin ? '<span class="ehecha">Hecha ✓</span>' : '<button class="ebtn lima" data-eterminar="1">Terminar</button>'}</div>
+    <div class="ecuerpo" id="ecuerpo">
+      ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
+      <div class="einfo"><div class="etq">${esc(e.fase)} · ${esc(F.nom)} · semana ${sem}</div>
+        <div class="chico" style="margin-top:4px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''}</div>
+        ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión, equipo o fase</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}${opc('fase', [['F1', 'Fase 1'], ['F2', 'Fase 2'], ['F3', 'Fase 3']])}</details>`}</div>
+      ${cuerpo}
+      ${e.fin ? '' : '<button class="btn lima" data-eterminar="1">Terminar sesión</button><div class="chico" style="text-align:center;margin-top:8px">Si no te dio tiempo de todo, termínala igual: lo que hiciste cuenta.</div>'}
     </div>
-    ${html}
-    ${e.fin ? '' : `<button class="btn lima" data-eterminar="1">Terminar sesión</button><div class="chico" style="text-align:center;margin-top:8px">Si no te dio tiempo de todo, termínala igual: lo que hiciste cuenta.</div>`}
-    </div><div id="edescanso" class="edescanso"></div>`;
-  pintarDescanso();
+    <div id="edescanso" class="edescanso"></div>`;
+  pintarReloj(); pintarConteo(); pintarDescanso();
 }
 // Otros ejercicios del mismo patrón que se pueden hacer con el equipo del plan.
 function entAlternativas(plan, it) {
   const pat = EJ[it.k][2], eq = PLAN_EQ[plan];
   const l = Object.keys(EJ).filter((k) => k !== it.k && EJ[k][2] === pat && eq.includes(EJ[k][3]));
-  if (!l.length) return '<div class="chico" style="margin-top:8px">No hay otro ejercicio del mismo tipo para este equipo.</div>';
-  return `<div class="ealt">${l.map((k) => `<button data-eusar="${it.pos}" data-k="${k}">${EJ[k][1] ? `<img loading="lazy" src="${gifEj(k)}" alt="">` : '<span class="esin">—</span>'}<span>${esc(EJ[k][0])}</span></button>`).join('')}</div>`;
+  if (!l.length) return '<div class="chico">No hay otro ejercicio del mismo tipo para este equipo.</div>';
+  return `<div class="chico" style="margin-bottom:6px">Cámbialo por:</div>${l.map((k) => `<button data-eusar="${it.pos}" data-k="${k}">${EJ[k][1] ? `<img loading="lazy" src="${gifEj(k)}" alt="">` : '<span class="esin">?</span>'}<span>${esc(EJ[k][0])}</span></button>`).join('')}`;
 }
 function paraDescanso() { clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; pintarDescanso(); }
-function empiezaDescanso(seg) { if (!seg) return paraDescanso(); ENT.fin = Date.now() + seg * 1000; clearInterval(ENT.timer); ENT.timer = setInterval(pintarDescanso, 500); pintarDescanso(); }
+function empiezaDescanso(seg) { if (!seg) return paraDescanso(); ENT.fin = Date.now() + seg * 1000; clearInterval(ENT.timer); ENT.timer = setInterval(pintarDescanso, 250); pintarDescanso(); }
 function pintarDescanso() {
   const el = document.getElementById('edescanso'); if (!el) return;
-  if (!ENT.fin) { el.classList.remove('on'); return; }
+  if (!ENT.fin) { if (!el.dataset.aviso) el.classList.remove('on'); return; }
   const r = Math.max(0, Math.ceil((ENT.fin - Date.now()) / 1000));
-  if (!r) { clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} el.innerHTML = '<b>A la siguiente serie 💪</b>'; el.classList.add('on'); setTimeout(() => { if (!ENT.fin) el.classList.remove('on'); }, 2500); return; }
-  el.innerHTML = `<b>Descansa ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}</b><button class="chip" data-esaltar="1">Saltar</button>`; el.classList.add('on');
+  if (!r) {
+    clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
+    el.innerHTML = '<b>A la siguiente serie 💪</b>'; el.dataset.aviso = '1'; el.classList.add('on');
+    setTimeout(() => { delete el.dataset.aviso; if (!ENT.fin) el.classList.remove('on'); }, 2500); return;
+  }
+  const txt = `Descansa ${mmss(r)}`, b = el.querySelector('b');
+  if (b && el.querySelector('[data-esaltar]')) b.textContent = txt; // solo cambia el número: nada se mueve
+  else el.innerHTML = `<b>${txt}</b><span style="display:flex;gap:6px"><button class="chip" data-emas="15">+15 s</button><button class="chip" data-esaltar="1">Saltar</button></span>`;
+  delete el.dataset.aviso; el.classList.add('on');
 }
 function conectarEnt(el) {
-  const editar = (fn) => { const e = entDe() || entNuevo(); if (!e.ini) e.ini = Date.now(); fn(e); entGuardar(e); };
+  const editar = (fn) => { const e = entDe() || entNuevo(); if (!e.ini) e.ini = Date.now(); fn(e); entGuardar(e); return e; };
   // Cada ejercicio registrado guarda su clave, para encontrar "la vez pasada" aunque la rutina cambie de fase.
   const fila = (e, pos) => { const x = (e.x[pos] = e.x[pos] || {}); if (!x.k) { const it = entItems(e).find((q) => q.pos === pos); if (it) x.k = it.k; } return x; };
+  const tarjeta = (pos) => el.querySelector(`.eej[data-pos="${pos}"]`);
+  // Las series vacías de abajo proponen lo que acaba de escribir.
+  const proponer = (pos) => {
+    const e = entDe(); if (!e) return; const it = entItems(e).find((q) => q.pos === pos), prev = ultimaVez(it.k);
+    tarjeta(pos).querySelectorAll('.efila').forEach((f) => {
+      const n = +f.dataset.n, kg = f.querySelector('[data-ekg]'), rp = f.querySelector('[data-erep]');
+      const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1);
+      if (kg && pk != null) kg.placeholder = pk; if (rp && pr != null) rp.placeholder = pr;
+    });
+  };
   el.addEventListener('change', (ev) => {
     const t = ev.target, pos = t.dataset.ekg || t.dataset.erep; if (!pos) return;
-    editar((e) => { const x = fila(e, pos), n = +t.dataset.n; x.s = x.s || []; x.s[n] = x.s[n] || [null, null, 0]; const v = t.value.trim().replace(',', '.'); x.s[n][t.dataset.ekg ? 0 : 1] = v === '' ? null : Number(v); });
+    editar((e) => { const x = fila(e, pos), n = +t.dataset.n; x.s = x.s || []; x.s[n] = x.s[n] || [null, null, 0]; const v = t.value.trim().replace(',', '.'); x.s[n][t.dataset.ekg ? 0 : 1] = /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; });
+    proponer(pos);
+  });
+  // "Siguiente" en el teclado: de kg pasa a reps.
+  el.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || !ev.target.matches('input')) return;
+    ev.preventDefault(); const f = ev.target.closest('.efila'), l = [...f.querySelectorAll('input')], i = l.indexOf(ev.target);
+    if (l[i + 1]) l[i + 1].focus(); else ev.target.blur();
   });
   el.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.ecerrar) return cerrarEnt();
     if (b.dataset.esaltar) return paraDescanso();
+    if (b.dataset.emas) { ENT.fin += 15000; return pintarDescanso(); }
     if (b.dataset.eset) {
       const e = entDe() || entNuevo(); if (e[b.dataset.eset] === b.dataset.v) return;
-      e[b.dataset.eset] = b.dataset.v; e.x = {}; entGuardar(e); ENT.cambiar = null; return pintarEnt();
+      e[b.dataset.eset] = b.dataset.v; e.x = {}; entGuardar(e); pintarEnt();
+      const d = el.querySelector('.eajustes'); if (d) d.open = true; return;
     }
     if (b.dataset.eok) {
-      const pos = b.dataset.eok, n = +b.dataset.n, card = b.closest('.eserie');
-      let descanso = 0;
-      editar((e) => {
+      const pos = b.dataset.eok, n = +b.dataset.n, row = b.closest('.efila');
+      const kg = row.querySelector('[data-ekg]'), rp = row.querySelector('[data-erep]');
+      const num = (i) => { const v = (i.value || i.placeholder || '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; };
+      let descanso = 0, hecho = false;
+      const e = editar((e) => {
         const x = fila(e, pos); x.s = x.s || []; const s = x.s[n] = x.s[n] || [null, null, 0];
-        const kg = card.querySelector('[data-ekg]'), rp = card.querySelector('[data-erep]'), num = (i) => { const v = (i.value || i.placeholder || '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; };
         if (!s[2]) { if (kg && s[0] == null) s[0] = num(kg); if (rp && s[1] == null) s[1] = num(rp); }
-        s[2] = s[2] ? 0 : 1;
-        if (s[2]) { const it = entItems(e).find((q) => q.pos === pos); descanso = it && !(it.par && it.i === 0) && e.plan !== 'C' ? it.d : 0; }
+        s[2] = s[2] ? 0 : 1; hecho = !!s[2];
+        if (hecho) { const it = entItems(e).find((q) => q.pos === pos); descanso = it && !(it.par && it.i === 0) && e.plan !== 'C' ? it.d : 0; }
       });
-      const y = el.scrollTop; pintarEnt(); el.scrollTop = y;
-      if (descanso) empiezaDescanso(descanso);
+      const s = e.x[pos].s[n];
+      if (kg) kg.value = valTxt(s[0]); if (rp) rp.value = valTxt(s[1]);
+      if (document.activeElement && row.contains(document.activeElement)) document.activeElement.blur();
+      row.classList.toggle('ok', hecho); proponer(pos); pintarConteo(); pintarReloj();
+      if (hecho) { try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} empiezaDescanso(descanso); }
       return;
     }
-    if (b.dataset.erpe) { editar((e) => { const x = fila(e, b.dataset.erpe); x.r = x.r === +b.dataset.v ? null : +b.dataset.v; }); const y = el.scrollTop; pintarEnt(); el.scrollTop = y; return; }
-    if (b.dataset.ecambiar) { ENT.cambiar = ENT.cambiar === b.dataset.ecambiar ? null : b.dataset.ecambiar; const y = el.scrollTop; pintarEnt(); el.scrollTop = y; return; }
-    if (b.dataset.eusar) { editar((e) => { e.x[b.dataset.eusar] = { k: b.dataset.k }; }); ENT.cambiar = null; const y = el.scrollTop; pintarEnt(); el.scrollTop = y; return; }
-    if (b.dataset.eterminar) { editar((e) => { e.fin = Date.now(); }); paraDescanso(); pintarEnt(); el.scrollTop = 0; return; }
+    if (b.dataset.erpe) {
+      const v = +b.dataset.v; let r = null;
+      editar((e) => { const x = fila(e, b.dataset.erpe); x.r = r = x.r === v ? null : v; });
+      b.parentNode.querySelectorAll('[data-erpe]').forEach((q) => q.classList.toggle('on', +q.dataset.v === r)); return;
+    }
+    if (b.dataset.egif) {
+      const g = tarjeta(b.dataset.egif).querySelector('.egrande'), img = g.querySelector('img[data-src]');
+      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+      g.hidden = !g.hidden; return;
+    }
+    if (b.dataset.ecambiar) {
+      const box = tarjeta(b.dataset.ecambiar).querySelector('.ealtbox');
+      if (box.hidden) { const e = entDe() || entNuevo(); box.innerHTML = entAlternativas(e.plan, entItems(e).find((q) => q.pos === b.dataset.ecambiar)); }
+      box.hidden = !box.hidden; return;
+    }
+    if (b.dataset.eusar) {
+      const pos = b.dataset.eusar, e = editar((e) => { e.x[pos] = { k: b.dataset.k }; });
+      tarjeta(pos).outerHTML = htmlEj(e, entItems(e).find((q) => q.pos === pos)); pintarConteo(); return;
+    }
+    if (b.dataset.eterminar) { editar((e) => { e.fin = Date.now(); }); paraDescanso(); pintarEnt(); return; }
     if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
   });
 }
