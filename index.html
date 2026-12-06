@@ -246,6 +246,36 @@ body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
 .erpes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .erpes button { height: 40px; border-radius: 10px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--texto); font: 600 15px Poppins, sans-serif; cursor: pointer; touch-action: manipulation; }
 .erpes button.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); }
+/* Esfuerzo de la sesión, kg y reps más claros (5 dic 2026, Angel) */
+#rpeCapa { display: none; position: absolute; inset: 0; z-index: 5; }
+#rpeCapa.on { display: block; }
+.rpefondo { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+.rpehoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tarjeta); border-top: 1px solid var(--linea); border-radius: 24px 24px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); text-align: center; animation: rpesube .22s ease; }
+@keyframes rpesube { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.rpeetq { font-size: 12px; font-weight: 700; color: var(--lima); text-transform: uppercase; letter-spacing: .06em; }
+.rpetit { font-size: 20px; font-weight: 700; margin-top: 4px; }
+.rpenum { font-size: 72px; font-weight: 800; line-height: 1; color: var(--lima); margin-top: 14px; font-variant-numeric: tabular-nums; }
+.rpenom { font-size: 18px; font-weight: 700; margin-top: 6px; }
+.rpedesc { font-size: 14px; color: var(--tenue); min-height: 40px; margin-top: 4px; }
+.rpebarra { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 14px; align-items: end; }
+.rpebarra button { border: 0; background: transparent; padding: 0; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column; align-items: stretch; gap: 6px; color: var(--tenue); font: 600 12px Poppins, sans-serif; }
+.rpebarra button::before { content: ''; display: block; height: 28px; border-radius: 6px; background: var(--tarjeta2); border: 1px solid var(--linea); transition: background-color .12s ease; }
+.rpebarra button.on::before { background: var(--lima); border-color: var(--lima); }
+.rpebarra button.on { color: var(--texto); }
+#rpeRango { width: 100%; margin: 14px 0 2px; accent-color: var(--lima); height: 28px; }
+.rpeextremos { display: flex; justify-content: space-between; font-size: 12px; color: var(--tenue); margin-bottom: 14px; }
+.rpeomitir { margin-top: 10px; background: none; border: 0; color: var(--tenue); font: 500 14px Poppins, sans-serif; text-decoration: underline; cursor: pointer; }
+.rpechip { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 14px; color: var(--texto); font: 500 14px Poppins, sans-serif; text-align: left; cursor: pointer; }
+.rpechip b { font-size: 26px; color: var(--lima); line-height: 1; } .rpechip span { flex: 1; } .rpechip i { font-style: normal; color: var(--lima); font-weight: 600; }
+.ethead { font-size: 11px; color: var(--suave); padding-bottom: 6px; letter-spacing: .02em; }
+.ethead, .efila { grid-template-columns: 40px 1fr 76px 64px 46px; gap: 6px; }
+.etabla.sinkg .ethead, .etabla.sinkg .efila { grid-template-columns: 40px 1fr 84px 46px; gap: 6px; }
+.efila input { height: 48px; font-size: 19px; font-weight: 700; background: #1d211b; border: 1.5px solid #3a4035; border-radius: 12px; }
+.efila input::placeholder { color: #6f7669; font-weight: 500; }
+.efila input:focus { border-color: var(--lima); box-shadow: 0 0 0 3px rgba(168,255,62,.18); background: #232820; }
+.eok { width: 46px; height: 48px; border-radius: 12px; }
+.efila.ok input { color: var(--texto); }
+.eant { font-size: 12px !important; }
 </style>
 </head>
 <body>
@@ -304,7 +334,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '3e07a7c1663c', VERSION_TXT = '5 dic, 22:08'; // los pone publicar-app.js
+const VERSION = 'a3f1a037ad50', VERSION_TXT = '5 dic, 22:24'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -726,7 +756,7 @@ function htmlEj(e, it) {
       <button class="ecamb" data-ecambiar="${it.pos}" aria-label="Cambiar ejercicio"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button></div>
     <div class="egrande" hidden>${gif ? `<img data-src="${gifEj(it.k)}" alt="${esc(nom)}">${aprox ? '<div class="chico">La imagen es de un ejercicio parecido</div>' : ''}` : '<div class="chico">Sin imagen: sigue la nota de Angel.</div>'}</div>
     <div class="ealtbox" hidden></div>
-    <div class="etabla${sinKg ? ' sinkg' : ''}"><div class="ethead"><span>Serie</span><span>Anterior</span>${sinKg ? '' : '<span>kg</span>'}<span>${tiempoEj(it.k) ? 'Seg' : 'Reps'}</span><span></span></div>${filas}</div>
+    <div class="etabla${sinKg ? ' sinkg' : ''}"><div class="ethead"><span>Serie</span><span>Anterior</span>${sinKg ? '' : '<span>Peso (kg)</span>'}<span>${tiempoEj(it.k) ? 'Segundos' : 'Reps'}</span><span>✓</span></div>${filas}</div>
     <div class="erpe"><span>Esfuerzo</span>${[6, 7, 8, 9, 10].map((r) => `<button class="${it.x.r === r ? 'on' : ''}" data-erpe="${it.pos}" data-v="${r}">${r}</button>`).join('')}</div>
   </div>`;
 }
@@ -746,7 +776,7 @@ function pintarEnt() {
       <div class="emedio"><b>${esc(SES_NOM[e.ses])} · ${esc(PLAN_NOM[e.plan])}</b><span><span id="ereloj">0:00</span> · <span id="econteo"></span></span></div>
       ${e.fin ? '<span class="ehecha">Hecha ✓</span>' : '<button class="ebtn lima" data-eterminar="1">Terminar</button>'}</div>
     <div class="ecuerpo" id="ecuerpo">
-      ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><div style="margin-top:14px"><b style="font-size:16px">¿Qué tan pesada estuvo tu sesión?</b><div class="chico" style="margin:2px 0 8px">1 muy ligera · 10 no podía más</div><div class="erpes">${[1,2,3,4,5,6,7,8,9,10].map((r) => `<button class="${e.rpe === r ? 'on' : ''}" data-erpes="${r}">${r}</button>`).join('')}</div><div class="chico" id="erpesOk" style="color:var(--lima);margin-top:6px;min-height:18px">${e.rpe ? 'Guardado ✓' : ''}</div></div><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
+      ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="rpechip" data-erpescambiar="1">${e.rpe ? `<b>${e.rpe}</b><span>Esfuerzo · ${RPE_TXT[e.rpe][0]}</span><i>Cambiar</i>` : '<span>¿Qué tan pesada estuvo? Califícala</span><i>›</i>'}</button><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
       <div class="einfo"><div class="etq">${esc(e.fase)} · ${esc(F.nom)} · semana ${sem}</div>
         <div class="chico" style="margin-top:4px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''}</div>
         ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión, equipo o fase</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}${opc('fase', [['F1', 'Fase 1'], ['F2', 'Fase 2'], ['F3', 'Fase 3']])}</details>`}</div>
@@ -763,6 +793,65 @@ function entAlternativas(plan, it) {
   if (!l.length) return '<div class="chico">No hay otro ejercicio del mismo tipo para este equipo.</div>';
   return `<div class="chico" style="margin-bottom:6px">Cámbialo por:</div>${l.map((k) => `<button data-eusar="${it.pos}" data-k="${k}">${EJ[k][1] ? `<img loading="lazy" src="${gifEj(k)}" alt="">` : '<span class="esin">?</span>'}<span>${esc(EJ[k][0])}</span></button>`).join('')}`;
 }
+// Esfuerzo de la sesión (5 dic 2026, Angel: "igual al de Trainerize, con mi color y en español"): al tocar Terminar sale una hoja
+// con el número grande, su nombre, una barra de 10 y un deslizador; se guarda en d.ent.rpe.
+const RPE_TXT = [null,
+  ['Muy, muy ligera', 'Casi sin esfuerzo. Podrías haber seguido mucho más.'],
+  ['Muy ligera', 'Te movilizaste sin cansarte.'],
+  ['Ligera', 'Cómoda. Respiración tranquila.'],
+  ['Moderada', 'Trabajaste, pero te sobró bastante.'],
+  ['Algo pesada', 'Ya se sintió. Podías platicar con pausas.'],
+  ['Pesada', 'Exigente. Te quedaban varias reps en las series.'],
+  ['Muy pesada', 'Dura. Te quedaban 2 o 3 reps por serie.'],
+  ['Muy, muy pesada', 'Al límite en varias series: 1 o 2 reps en el tanque.'],
+  ['Casi al máximo', 'Muy poco margen en casi todo.'],
+  ['Máximo esfuerzo', 'No podías hacer ni una rep más.']];
+function htmlRpeHoja(v) {
+  v = v || 5;
+  return `<div class="rpefondo" data-rpecerrar="1"></div><div class="rpehoja" role="dialog" aria-label="Esfuerzo de la sesión">
+    <div class="rpeetq">Esfuerzo de la sesión</div><div class="rpetit">¿Qué tan pesada estuvo?</div>
+    <div class="rpenum" id="rpeNum">${v}</div><div class="rpenom" id="rpeNom">${RPE_TXT[v][0]}</div><div class="rpedesc" id="rpeDesc">${RPE_TXT[v][1]}</div>
+    <div class="rpebarra">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<button data-rpev="${r}" class="${r <= v ? 'on' : ''}" aria-label="${r}"><span>${r}</span></button>`).join('')}</div>
+    <input type="range" min="1" max="10" step="1" value="${v}" id="rpeRango" aria-label="Esfuerzo del 1 al 10">
+    <div class="rpeextremos"><span>Muy ligera</span><span>Máximo</span></div>
+    <button class="btn lima" data-rpeok="1">Guardar y terminar</button>
+    <button class="rpeomitir" data-rpeomitir="1">Terminar sin calificar</button></div>`;
+}
+function abrirRpe() {
+  const el = document.getElementById('entreno'); let s = document.getElementById('rpeCapa');
+  if (!s) { s = document.createElement('div'); s.id = 'rpeCapa'; el.appendChild(s); }
+  const e = entDe(); s.innerHTML = htmlRpeHoja(e && e.rpe); s.classList.add('on'); s.dataset.v = (e && e.rpe) || 5;
+  s.querySelector('#rpeRango').addEventListener('input', (x) => ponerRpe(+x.target.value));
+}
+function ponerRpe(v) {
+  const s = document.getElementById('rpeCapa'); if (!s) return; s.dataset.v = v;
+  s.querySelector('#rpeNum').textContent = v; s.querySelector('#rpeNom').textContent = RPE_TXT[v][0]; s.querySelector('#rpeDesc').textContent = RPE_TXT[v][1];
+  s.querySelectorAll('[data-rpev]').forEach((b) => b.classList.toggle('on', +b.dataset.rpev <= v));
+  const r = s.querySelector('#rpeRango'); if (+r.value !== v) r.value = v;
+  try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+}
+function cerrarRpe() { const s = document.getElementById('rpeCapa'); if (s) s.classList.remove('on'); }
+// Sonido al terminar el descanso. iPhone solo deja sonar si el audio se "despierta" con un toque: se hace al palomear la serie.
+// (Con el celular en silencio, el iPhone no lo suena; la vibración sigue.)
+let AUDIO = null;
+function despertarAudio() {
+  try {
+    AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    if (AUDIO.state === 'suspended') AUDIO.resume();
+    const b = AUDIO.createBuffer(1, 1, 22050), s = AUDIO.createBufferSource(); s.buffer = b; s.connect(AUDIO.destination); s.start(0);
+  } catch (e) {}
+}
+function sonarDescanso() {
+  try {
+    if (!AUDIO) return; if (AUDIO.state === 'suspended') AUDIO.resume();
+    const t0 = AUDIO.currentTime + 0.02;
+    [[0, 880, 0.12], [0.18, 880, 0.12], [0.36, 1320, 0.32]].forEach(([d, f, dur]) => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.5, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + dur);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t0 + d); o.stop(t0 + d + dur + 0.05);
+    });
+  } catch (e) {}
+}
 function paraDescanso() { clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; pintarDescanso(); }
 function empiezaDescanso(seg) { if (!seg) return paraDescanso(); ENT.fin = Date.now() + seg * 1000; clearInterval(ENT.timer); ENT.timer = setInterval(pintarDescanso, 250); pintarDescanso(); }
 function pintarDescanso() {
@@ -770,7 +859,7 @@ function pintarDescanso() {
   if (!ENT.fin) { if (!el.dataset.aviso) el.classList.remove('on'); return; }
   const r = Math.max(0, Math.ceil((ENT.fin - Date.now()) / 1000));
   if (!r) {
-    clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
+    clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; sonarDescanso(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
     el.innerHTML = '<b>A la siguiente serie 💪</b>'; el.dataset.aviso = '1'; el.classList.add('on');
     setTimeout(() => { delete el.dataset.aviso; if (!ENT.fin) el.classList.remove('on'); }, 2500); return;
   }
@@ -815,6 +904,7 @@ function conectarEnt(el) {
       const d = el.querySelector('.eajustes'); if (d) d.open = true; return;
     }
     if (b.dataset.eok) {
+      despertarAudio();
       const pos = b.dataset.eok, n = +b.dataset.n, row = b.closest('.efila');
       const kg = row.querySelector('[data-ekg]'), rp = row.querySelector('[data-erep]');
       const num = (i) => { const v = (i.value || i.placeholder || '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; };
@@ -851,14 +941,16 @@ function conectarEnt(el) {
       const pos = b.dataset.eusar, e = editar((e) => { e.x[pos] = { k: b.dataset.k }; });
       tarjeta(pos).outerHTML = htmlEj(e, entItems(e).find((q) => q.pos === pos)); pintarConteo(); return;
     }
-    if (b.dataset.eterminar) { editar((e) => { e.fin = Date.now(); }); paraDescanso(); pintarEnt(); return; }
-    if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
-    if (b.dataset.erpes) {
-      const v = +b.dataset.erpes; let r = null;
-      editar((e) => { e.rpe = r = e.rpe === v ? null : v; });
-      b.parentNode.querySelectorAll('[data-erpes]').forEach((q) => q.classList.toggle('on', +q.dataset.erpes === r));
-      const ok = document.getElementById('erpesOk'); if (ok) ok.textContent = r ? 'Guardado ✓' : ''; return;
+    if (b.dataset.eterminar) { despertarAudio(); return abrirRpe(); }
+    if (b.dataset.rpev) return ponerRpe(+b.dataset.rpev);
+    if (b.dataset.rpecerrar) return cerrarRpe();
+    if (b.dataset.rpeok || b.dataset.rpeomitir) {
+      const v = b.dataset.rpeok ? +document.getElementById('rpeCapa').dataset.v : null;
+      editar((e) => { if (!e.fin) e.fin = Date.now(); if (b.dataset.rpeok) e.rpe = v; });
+      cerrarRpe(); paraDescanso(); pintarEnt(); return;
     }
+    if (b.dataset.erpescambiar) return abrirRpe();
+    if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
   });
 }
 
