@@ -229,6 +229,23 @@ body.yo input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1);
 .erpe button.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); }
 .edescanso { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: none; justify-content: space-between; align-items: center; gap: 10px; background: var(--lima); color: #0B0D0A; border-radius: 16px; padding: 10px 12px 10px 16px; font-size: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font-variant-numeric: tabular-nums; z-index: 3; }
 .edescanso.on { display: flex; } .edescanso .chip { background: #0B0D0A; color: var(--lima); border-color: #0B0D0A; padding: 8px 12px; }
+/* Menú minimalista (5 dic 2026; solo la cuenta Prueba) */
+.ayudabtn { display: none; margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--suave); font: 700 18px Poppins, sans-serif; cursor: pointer; }
+.ayudabtn.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); }
+body.menu2 .ayudabtn { display: block; }
+body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
+.hoyfila { width: 100%; display: flex; align-items: center; gap: 12px; background: transparent; border: 0; color: var(--texto); text-align: left; padding: 12px 2px; font: inherit; cursor: pointer; }
+.hoyfila[disabled] { cursor: default; opacity: 1; }
+.hoyfila .hoytxt { flex: 1; min-width: 0; } .hoyfila .hoytxt b { display: block; font-size: 16px; } .hoyfila .hoytxt span { font-size: 13px; color: var(--tenue); }
+.hoyfila i { font-style: normal; font-size: 22px; color: var(--tenue); flex: none; }
+.hoylista .barra { margin-top: 10px; height: 8px; background: var(--tarjeta2); border-radius: 99px; overflow: hidden; } .hoylista .barra i { display: block; height: 100%; background: var(--lima); border-radius: 99px; transition: width .3s ease; }
+.histfila { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; margin-bottom: 8px; font-size: 14px; }
+.histfila .hn { flex: 1; min-width: 0; }
+.hf { color: var(--tenue); font-size: 13px; margin-right: 4px; }
+#entTodo .seg button.on { background: var(--lima); color: #0B0D0A; }
+.erpes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.erpes button { height: 40px; border-radius: 10px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--texto); font: 600 15px Poppins, sans-serif; cursor: pointer; touch-action: manipulation; }
+.erpes button.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); }
 </style>
 </head>
 <body>
@@ -287,7 +304,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'b7d18a920bec', VERSION_TXT = '5 dic, 21:54'; // los pone publicar-app.js
+const VERSION = '3e07a7c1663c', VERSION_TXT = '5 dic, 22:08'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -377,14 +394,16 @@ async function cargar() {
 function pintar() {
   const c = D.cliente;
   document.body.classList.toggle('yo', diaNuevo()); // lo nuevo se prueba primero solo en la cuenta de Angel
+  cabeceraMenu(menuNuevo());
   TR = leerJ(claveTR(), null);
   ((TR && TR.filas) || []).forEach((x) => { if (x[2] && trPeso(x[1]) && !c.peso.some((p) => p[0] === x[0])) c.peso.push([x[0], parseFloat(x[1].replace(',', '.'))]); });
   c.peso.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const h = new Date().getHours();
   document.getElementById('saludo').textContent = h < 12 ? 'Buen día' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   document.getElementById('nombre').textContent = c.nombre;
-  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? '👤 Tu app' : `👀 App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
+  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? '👤 Tu app' : `👀 App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
+  if (menuNuevo()) { reacomodar(); pintarEntrenar(); }
   activar(tabActual);
   conectar();
   sincronizar();
@@ -425,7 +444,7 @@ function trSemana(cual) { let n = 0; for (let f = lunesDe(D.hoy); f <= D.hoy; f 
 function refrescarHoy() {
   const t = document.createElement('div'); t.innerHTML = vistaHoy(D.cliente);
   ['heroHoy', 'semHoy'].forEach((id) => { const a = document.getElementById(id), b = t.querySelector('#' + id); if (a && b) a.innerHTML = b.innerHTML; });
-  pintarLista();
+  pintarLista(); if (menuNuevo()) pintarEntrenar();
 }
 
 function sesionesDeHoy(c) {
@@ -536,7 +555,8 @@ function vistaHoy(c) {
 // La sesión del día con el GIF de cada ejercicio (ExerciseDB, compartido/avance/ejercicios/), series con peso y reps, esfuerzo (RPE),
 // descanso con cronómetro y "Cambiar" por otro ejercicio del mismo patrón. Rutinas: producto/rutinas/metodo-v2.md (secciones 6, 7 y 15).
 // Lo registrado va dentro del día (d.ent) y sube a la nube con él. Solo se enciende con entrenoNuevo() (cuenta de Angel).
-const entrenoNuevo = () => diaNuevo();
+const menuNuevo = () => !!(D && D.cliente && D.cliente.id === 'prueba');
+const entrenoNuevo = () => menuNuevo();
 // clave: [nombre, GIF de ExerciseDB, patrón, equipo, 1 = la imagen es de un ejercicio parecido]
 const EJ = {
   bp_db: ['Press de banca con mancuernas', 'SpYC0Kp', 'emp-h', 'mancuernas'], lat_ab: ['Jalón al pecho agarre abierto', 'eYnzaCm', 'jal-v', 'gym'],
@@ -726,7 +746,7 @@ function pintarEnt() {
       <div class="emedio"><b>${esc(SES_NOM[e.ses])} · ${esc(PLAN_NOM[e.plan])}</b><span><span id="ereloj">0:00</span> · <span id="econteo"></span></span></div>
       ${e.fin ? '<span class="ehecha">Hecha ✓</span>' : '<button class="ebtn lima" data-eterminar="1">Terminar</button>'}</div>
     <div class="ecuerpo" id="ecuerpo">
-      ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
+      ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><div style="margin-top:14px"><b style="font-size:16px">¿Qué tan pesada estuvo tu sesión?</b><div class="chico" style="margin:2px 0 8px">1 muy ligera · 10 no podía más</div><div class="erpes">${[1,2,3,4,5,6,7,8,9,10].map((r) => `<button class="${e.rpe === r ? 'on' : ''}" data-erpes="${r}">${r}</button>`).join('')}</div><div class="chico" id="erpesOk" style="color:var(--lima);margin-top:6px;min-height:18px">${e.rpe ? 'Guardado ✓' : ''}</div></div><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
       <div class="einfo"><div class="etq">${esc(e.fase)} · ${esc(F.nom)} · semana ${sem}</div>
         <div class="chico" style="margin-top:4px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''}</div>
         ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión, equipo o fase</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}${opc('fase', [['F1', 'Fase 1'], ['F2', 'Fase 2'], ['F3', 'Fase 3']])}</details>`}</div>
@@ -833,7 +853,144 @@ function conectarEnt(el) {
     }
     if (b.dataset.eterminar) { editar((e) => { e.fin = Date.now(); }); paraDescanso(); pintarEnt(); return; }
     if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
+    if (b.dataset.erpes) {
+      const v = +b.dataset.erpes; let r = null;
+      editar((e) => { e.rpe = r = e.rpe === v ? null : v; });
+      b.parentNode.querySelectorAll('[data-erpes]').forEach((q) => q.classList.toggle('on', +q.dataset.erpes === r));
+      const ok = document.getElementById('erpesOk'); if (ok) ok.textContent = r ? 'Guardado ✓' : ''; return;
+    }
   });
+}
+
+// ---------- MENÚ MINIMALISTA (5 dic 2026, pedido de Angel; por ahora solo en su cuenta Prueba) ----------
+// 4 pestañas, cada una responde una pregunta: Hoy (¿qué me toca?), Entrenar (¿qué puedo hacer y qué he hecho?), Comida (¿cómo voy?;
+// Mi día + Nutrición) y Avance. Ayuda y Recursos van juntos en el botón "?" de arriba. No se borra contenido: solo cambia de lugar
+// (reacomodar). Los clientes siguen con el menú de 6 pestañas hasta que Angel dé el ok.
+const NAV0 = document.getElementById('nav').innerHTML;
+const NAV2 = `<button data-t="hoy"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Hoy</button>
+  <button data-t="entrenar"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Entrenar</button>
+  <button data-t="comida"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>Comida</button>
+  <button data-t="avance"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M20 16V5"/></svg>Avance</button>`;
+function cabeceraMenu(m2) {
+  document.body.classList.toggle('menu2', m2);
+  const nav = document.getElementById('nav'), html = m2 ? NAV2 : NAV0;
+  if (nav.dataset.m !== String(m2)) { nav.innerHTML = html; nav.dataset.m = String(m2); }
+  let b = document.getElementById('ayudaBtn');
+  if (!b) { b = document.createElement('button'); b.id = 'ayudaBtn'; b.className = 'ayudabtn'; b.setAttribute('aria-label', 'Ayuda y recursos'); b.textContent = '?'; b.onclick = () => activar('ayuda'); document.querySelector('header').appendChild(b); }
+}
+function vistaEntrenar() {
+  return `<section data-v="entrenar"><div id="entHoy"></div><div id="entSemana"></div>
+    <h2>Todo lo que puedes hacer</h2><div class="card" id="entTodo"></div>
+    <h2>Tus entrenamientos</h2><div id="entHist"></div>
+    <div id="entContingencia"></div></section>`;
+}
+// Mueve lo que ya existe a su nuevo lugar (los ids no cambian, así todo lo demás sigue funcionando).
+function reacomodar() {
+  const q = (s) => document.querySelector(s);
+  const hoy = q('section[data-v="hoy"]'), ent = q('section[data-v="entrenar"]'), dia = q('section[data-v="dia"]'), com = q('section[data-v="comida"]'), ay = q('section[data-v="ayuda"]'), rec = q('section[data-v="recursos"]');
+  if (!hoy || !ent || !dia || !com || !ay || !rec) return;
+  // Hoy: solo la lista. "¿Se complicó tu día?" y lo que sigue se van a Entrenar; la semana de fuerza y cardio también.
+  const h2 = [...hoy.querySelectorAll(':scope > h2')].find((x) => /complic/i.test(x.textContent));
+  if (h2) { const mover = []; for (let n = h2; n; n = n.nextElementSibling) mover.push(n); mover.forEach((x) => ent.querySelector('#entContingencia').appendChild(x)); }
+  const sem = hoy.querySelector('#semHoy'); if (sem) ent.querySelector('#entSemana').appendChild(sem);
+  hoy.querySelectorAll(':scope > .card').forEach((x) => x.remove()); // "Mañana" (ya está en Entrenar)
+  const av = hoy.querySelector('#avisoCel'); if (av) ay.prepend(av);
+  // Comida = Mi día arriba y el plan abajo
+  const reg = com.querySelector('[data-ir="dia"]'); if (reg) reg.closest('.card').remove();
+  const sn = com.querySelector('#semanaNutri'); if (sn) sn.style.display = 'none';
+  const t = document.createElement('h2'); t.textContent = 'Tu plan de comidas'; com.prepend(t);
+  com.prepend(...[...dia.childNodes]); dia.remove();
+  // Ayuda = contacto y guías arriba, preguntas abajo
+  const tp = document.createElement('h2'); tp.textContent = 'Preguntas frecuentes'; ay.prepend(tp);
+  ay.prepend(...[...rec.childNodes]); rec.remove();
+}
+function pintarEntrenar() {
+  const hoyEl = document.getElementById('entHoy'); if (!hoyEl) return;
+  const c = D.cliente, ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
+  const e = entDe(), hecho = entHecho(), sd = fz ? sesionDe(fz.t) : null;
+  const nom = e && (e.ini || hecho) ? `${SES_NOM[e.ses]} · ${PLAN_NOM[e.plan]}` : sd ? `${sd.nombre} · ${PLAN_NOM[sd.plan] || 'Gimnasio'}` : null;
+  hoyEl.innerHTML = `<div class="card hero"><div class="etq">Hoy · ${DIAS[new Date(D.hoy + 'T12:00').getDay()]}</div>
+    <div class="grande">${nom ? esc(nom.split(' · ')[0]) : ca ? (/^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio') : 'Descanso'}</div>
+    <div class="sub">${nom ? esc(nom.split(' · ')[1]) + ' · 45 min' + (ca ? ` · ${/^Running/.test(ca.t) ? 'running' : 'cardio'} aparte` : '') : ca ? (ca.hecha ? 'Hecho ✓' : 'A un ritmo en el que puedas platicar. Se marca solo con lo que registras en Trainerize.') : 'Si tienes tiempo, sal a caminar.'}</div>
+    ${hecho || (fz && fz.hecha) ? '<span class="estado ok">✓ Hecha</span>' : ''}
+    <button class="btn ${nom || hecho ? 'lima' : 'borde'}" data-entrenar="1">${hecho ? 'Ver mi sesión' : e && e.ini ? 'Seguir mi sesión' : nom ? 'Empezar mi sesión' : 'Entrenar fuerza hoy'}</button></div>`;
+  // Todo lo que puede hacer: la misma sesión con cualquier equipo, más Express, Salvavidas y cardio sin correr.
+  const plan = ENT.eqTodo || (e && e.plan) || (sd && ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A'), fase = faseDe(c).fase;
+  document.getElementById('entTodo').innerHTML = `<div class="seg" style="margin:0 0 10px">${[['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']].map(([v, t]) => `<button data-teq="${v}" class="${plan === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <ul class="lista">${['S1', 'TI', 'S2'].map((s) => `<li style="padding:0"><button class="hoyfila" data-eabrir="${s}" data-plan="${plan}"><span class="icob">🏋️</span><span class="hoytxt"><b>${SES_NOM[s]}</b><span>${PROG[plan][s][fase].length === 4 ? (plan === 'C' ? 'Circuito de 30 min' : '45 min') : ''} · ${fase === 'F1' ? 'Fase 1' : fase === 'F2' ? 'Fase 2' : 'Fase 3'}</span></span><i>›</i></button></li>`).join('')}</ul>
+    <details class="bloque" style="margin-top:10px"><summary><span>⚡ Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
+    <details class="bloque"><summary><span>⏱️ Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>
+    <details class="bloque"><summary><span>🏃 Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
+      <li><span><b>Caminadora inclinada</b><br><span class="chico">30 min, inclinación de 8 a 12%</span></span></li>
+      <li><span><b>Escaladora, bici o elíptica</b><br><span class="chico">30 min a un ritmo en el que puedas platicar</span></span></li>
+      <li><span><b>Cuerda</b><br><span class="chico">30 min: 1 min saltando y 30 s de descanso</span></span></li>
+      <li><span><b>Sin equipo (casa u hotel)</b><br><span class="chico">4 vueltas de rodillas arriba, jumping jacks, escaladores, patinador y sentadilla con salto: 40 s cada uno, 20 s de descanso y 1 min entre vueltas</span></span></li>
+    </ul></div></details>`;
+  pintarHistEnt();
+}
+// Tus entrenamientos: lo registrado en la app (con sus series) y, los días sin registro en la app, lo de Trainerize.
+function pintarHistEnt() {
+  const el = document.getElementById('entHist'); if (!el) return;
+  const l = [];
+  for (let i = 0; i < 35; i++) {
+    const f = mas(D.hoy, -i), e = leerJ(claveDia(f), {}).ent;
+    if (e && Object.values(e.x || {}).some((x) => (x.s || []).some((s) => s[2]))) { l.push({ f, e }); continue; }
+    const tr = (D.cliente.sesiones || []).filter((s) => s.f === f && s.hecha);
+    if (tr.length) l.push({ f, tr });
+  }
+  if (!l.length) { el.innerHTML = '<div class="card"><div class="sub">Aquí van a aparecer tus sesiones en cuanto registres la primera.</div></div>'; return; }
+  el.innerHTML = l.map(({ f, e, tr }) => {
+    const fecha = `${cap(DIAS[new Date(f + 'T12:00').getDay()]).slice(0, 3)} ${fechaCorta(f)}`;
+    if (tr) return `<div class="histfila"><span class="hf">${fecha}</span><span class="hn">${tr.map((s) => esc(s.tipo === 'Cardio' ? s.t : sesionDe(s.t).nombre)).join(' + ')}</span><span class="chico">Trainerize</span></div>`;
+    const its = entItems(e).filter((it) => (it.x.s || []).some((s) => s[2])), series = its.reduce((n, it) => n + it.x.s.filter((s) => s[2]).length, 0);
+    const kg = its.reduce((v, it) => v + it.x.s.filter((s) => s[2]).reduce((a, s) => a + (Number(s[0]) || 0) * (Number(s[1]) || 0), 0), 0);
+    return `<details class="bloque"><summary><span><span class="hf">${fecha}</span> ${esc(SES_NOM[e.ses])} · ${esc(PLAN_NOM[e.plan])}<small>${series} series${kg ? ` · ${Math.round(kg).toLocaleString('es-MX')} kg` : ''}${e.rpe ? ` · esfuerzo ${e.rpe}/10` : ''}</small></span></summary><div class="cuerpo"><ul class="lista">
+      ${its.map((it) => `<li><span>${esc(EJ[it.k][0])}</span><span class="chico" style="text-align:right">${it.x.s.filter((s) => s[2]).map((s) => (s[0] != null ? `${s[0]}×` : '') + (s[1] != null ? s[1] : '—')).join(' · ')}</span></li>`).join('')}</ul></div></details>`;
+  }).join('');
+}
+// Abre una sesión elegida en "Todo lo que puedes hacer". Si hoy ya registró otra, pregunta antes de reemplazarla.
+function abrirSesion(plan, ses) {
+  let e = entDe();
+  const conSeries = e && Object.values(e.x || {}).some((x) => (x.s || []).some((s) => s[2]));
+  if (e && (e.plan !== plan || e.ses !== ses)) {
+    if (conSeries && !confirm('Hoy ya registraste otra sesión. ¿Empezar esta en su lugar? Lo de hoy se borra.')) return;
+    e = { ...entNuevo(), plan, ses, x: {} };
+  } else if (!e) e = { ...entNuevo(), plan, ses };
+  entGuardar(e); abrirEnt();
+}
+// Hoy: una sola lista de lo que toca, y cada renglón abre lo que hay que hacer.
+function pintarListaHoy(el) {
+  const c = D.cliente, d = leerDia(D.hoy), t = trDia(D.hoy), filas = [], oks = [];
+  const fila = (ico, ok, nombre, sub, accion, cuenta = true) => { if (cuenta) oks.push(ok); filas.push(`<li style="padding:0"><button class="hoyfila" ${accion ? `data-hoy="${accion}"` : 'disabled'}><span class="icob ${ok ? 'ok' : ''}">${ok ? '✓' : ico}</span><span class="hoytxt"><b>${esc(nombre)}</b><span>${esc(sub)}</span></span>${accion ? '<i>›</i>' : ''}</button></li>`); };
+  const ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
+  if (fz) { const ok = !!fz.hecha || entHecho(); fila('🏋️', ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
+  else if (entHecho()) fila('🏋️', true, 'Entrenaste fuerza', 'Hecho', 'entrenar');
+  if (ca) fila('🏃', !!ca.hecha, /^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio', ca.hecha ? 'Hecho' : 'A un ritmo en el que puedas platicar', 'cardio');
+  if (!fz && !ca && !entHecho()) fila('🚶', false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
+  const nc = comidasPlan().filter((n) => d.c[n] && d.c[n].estado).length, np = comidasPlan().length;
+  fila('🍽️', nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
+  const pesoOk = t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
+  fila('⚖️', pesoOk, 'Pésate', pesoOk ? (t.peso != null ? `${t.peso} kg` : 'Hecho') : 'Al despertar, en ayunas, en Trainerize', '');
+  const ft = fotoPendiente(c);
+  if (ft && ft.hoy) fila('📷', ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan, en Trainerize' : 'Te tocaban ayer', '');
+  if (c.inicio) {
+    const m = metasCorrer(leerCorrer()), ultima = m.p.length ? m.p[m.p.length - 1].fecha : null, cortes = [c.fases[0], c.fases[0] + c.fases[1], c.duracion];
+    const toca = cortes.some((x) => c.dia >= x - 5 && c.dia <= x + 2) && ultima && ultima < mas(D.hoy, -10);
+    if (!m.p.length) fila('⏱️', false, 'Tu prueba de running', 'Esta semana: corre 5 km y registra tu tiempo', 'prueba', false);
+    else if (toca) fila('⏱️', false, 'Repite tu prueba de running', 'Cierre de fase: mide cuánto has avanzado', 'prueba', false);
+  }
+  if (!(NUBE_MENU && NUBE_MENU.menu)) fila('📋', false, 'Arma tu menú', 'Con tus números y tus gustos', 'menu', false);
+  const n = oks.filter(Boolean).length;
+  el.innerHTML = `<div class="card hoylista"><div class="etq">${cap(DIAS[new Date(D.hoy + 'T12:00').getDay()])} · Día ${c.dia} de ${c.duracion}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><b style="font-size:22px">Hoy te toca</b><span style="font-size:16px;font-weight:700;color:var(--lima)">${n} de ${oks.length}</span></div>
+    <div class="barra"><i style="width:${oks.length ? n / oks.length * 100 : 0}%"></i></div><ul class="lista" style="margin-top:6px">${filas.join('')}</ul></div>`;
+}
+function accionHoy(a) {
+  if (a === 'entrenar') return abrirEnt();
+  if (a === 'cardio') return activar('entrenar');
+  if (a === 'comida') { verDia(null); return activar('comida'); }
+  if (a === 'menu') { activar('comida'); const m = document.getElementById('menuArmar'); if (m) m.scrollIntoView({ block: 'start' }); return; }
+  if (a === 'prueba') { const b = document.querySelector('#correrAviso [data-cr="ir-prueba"]'); if (b) b.click(); else activar('avance'); }
 }
 
 // ---------- LISTA DIARIA (22 nov 2026, pedido de Angel) ----------
@@ -851,6 +1008,7 @@ function pintarLista() {
   const el = document.getElementById('listaHoy'); if (!el) return;
   const c = D.cliente;
   if (D.hoy < c.inicio || D.hoy > finPrograma()) { el.innerHTML = ''; return; }
+  if (menuNuevo()) return pintarListaHoy(el);
   const d = leerDia(D.hoy), t = trDia(D.hoy);
   const fila = (icono, ok, nombre, sub, der) => `<li style="align-items:center"><span style="display:flex;align-items:center;gap:10px"><span class="icob ${ok ? 'ok' : ''}">${ok ? '✓' : icono}</span><span><b style="font-size:16px">${esc(nombre)}</b><br><span class="chico">${esc(sub)}</span></span></span>${der}</li>`;
   const ir = (tab, txt, on) => `<button class="chip${on ? ' on' : ''}" data-lir="${tab}" style="flex:none;padding:8px 12px">${txt}</button>`;
@@ -2470,7 +2628,9 @@ function vistaRecursos() {
 // ---------- NAVEGACIÓN ----------
 let tabActual = 'hoy';
 function activar(t) {
+  if (document.body.classList.contains('menu2')) t = t === 'dia' ? 'comida' : t === 'recursos' ? 'ayuda' : t;
   tabActual = t;
+  const ab = document.getElementById('ayudaBtn'); if (ab) ab.classList.toggle('on', t === 'ayuda');
   document.querySelectorAll('section[data-v]').forEach((s) => s.classList.toggle('on', s.dataset.v === t));
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   const sc = document.querySelector('.scroll'); sc.scrollTop = 0; window.scrollTo(0, 0);
@@ -2479,7 +2639,12 @@ document.getElementById('nav').addEventListener('click', (e) => { const b = e.ta
 
 let entConectado = false;
 function conectar() {
-  if (!entConectado) { entConectado = true; document.getElementById('main').addEventListener('click', (e) => { if (e.target.closest('[data-entrenar]')) abrirEnt(); }); }
+  if (!entConectado) { entConectado = true; document.getElementById('main').addEventListener('click', (e) => {
+    if (e.target.closest('[data-entrenar]')) return abrirEnt();
+    const hb = e.target.closest('[data-hoy]'); if (hb) return accionHoy(hb.dataset.hoy);
+    const tq = e.target.closest('[data-teq]'); if (tq) { ENT.eqTodo = tq.dataset.teq; return pintarEntrenar(); }
+    const ab = e.target.closest('[data-eabrir]'); if (ab) return abrirSesion(ab.dataset.plan, ab.dataset.eabrir);
+  }); }
   document.querySelectorAll('#arbol .chips').forEach((g) => g.addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
     g.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
