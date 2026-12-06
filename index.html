@@ -334,7 +334,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'a3f1a037ad50', VERSION_TXT = '5 dic, 22:24'; // los pone publicar-app.js
+const VERSION = '73109486b883', VERSION_TXT = '5 dic, 22:33'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -736,13 +736,14 @@ function propuesta(it, prev, n, i) {
   const p = prev && prev.s[Math.min(n, prev.s.length - 1)];
   return p && p[i] != null ? p[i] : null;
 }
+const repsMin = (it) => { const m = /^\d+/.exec(String(it.r)); return m ? Number(m[0]) : null; };
 function htmlFila(e, it, prev, n) {
   const s = (it.x.s || [])[n] || [], sinKg = sinKgDe(e, it.k), p = prev && prev.s[n];
   const ant = p ? (p[0] != null && p[0] !== '' && !sinKg ? `${p[0]} × ${p[1] != null ? p[1] : '—'}` : `${p[1] != null ? p[1] : '—'}`) : '—';
-  const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1);
+  const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1) ?? repsMin(it), ak = s[0] == null, ar = s[1] == null;
   return `<div class="efila${s[2] ? ' ok' : ''}" data-pos="${it.pos}" data-n="${n}"><span class="en">${n + 1}</span><span class="eant">${esc(ant)}</span>
-    ${sinKg ? '' : `<input inputmode="decimal" enterkeyhint="next" data-ekg="${it.pos}" data-n="${n}" value="${esc(valTxt(s[0]))}" placeholder="${pk != null ? esc(pk) : 'kg'}">`}
-    <input inputmode="numeric" enterkeyhint="done" data-erep="${it.pos}" data-n="${n}" value="${esc(valTxt(s[1]))}" placeholder="${pr != null ? esc(pr) : esc(String(it.r).split(/[- ]/)[0])}">
+    ${sinKg ? '' : `<input inputmode="decimal" enterkeyhint="next" data-ekg="${it.pos}" data-n="${n}"${ak ? ' data-auto="1"' : ''} value="${esc(valTxt(ak ? pk : s[0]))}" placeholder="—">`}
+    <input inputmode="numeric" enterkeyhint="done" data-erep="${it.pos}" data-n="${n}"${ar ? ' data-auto="1"' : ''} value="${esc(valTxt(ar ? pr : s[1]))}" placeholder="—">
     <button class="eok" data-eok="${it.pos}" data-n="${n}" aria-label="Serie hecha">✓</button></div>`;
 }
 function htmlEj(e, it) {
@@ -843,8 +844,10 @@ function despertarAudio() {
 }
 function sonarDescanso() {
   try {
-    if (!AUDIO) return; if (AUDIO.state === 'suspended') AUDIO.resume();
-    const t0 = AUDIO.currentTime + 0.02;
+    if (!AUDIO) return;
+    const ses = navigator.audioSession; if (ses) { try { ses.type = 'playback'; } catch (x) {} setTimeout(() => { try { ses.type = 'ambient'; } catch (x) {} }, 1500); }
+    if (AUDIO.state !== 'running') AUDIO.resume();
+    const t0 = AUDIO.currentTime + 0.05;
     [[0, 880, 0.12], [0.18, 880, 0.12], [0.36, 1320, 0.32]].forEach(([d, f, dur]) => {
       const o = AUDIO.createOscillator(), g = AUDIO.createGain(); o.type = 'sine'; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.5, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + dur);
@@ -878,15 +881,18 @@ function conectarEnt(el) {
     const e = entDe(); if (!e) return; const it = entItems(e).find((q) => q.pos === pos), prev = ultimaVez(it.k);
     tarjeta(pos).querySelectorAll('.efila').forEach((f) => {
       const n = +f.dataset.n, kg = f.querySelector('[data-ekg]'), rp = f.querySelector('[data-erep]');
-      const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1);
-      if (kg && pk != null) kg.placeholder = pk; if (rp && pr != null) rp.placeholder = pr;
+      if (f.classList.contains('ok')) return;
+      const pk = propuesta(it, prev, n, 0), pr = propuesta(it, prev, n, 1) ?? repsMin(it);
+      if (kg && kg.dataset.auto && pk != null && kg !== document.activeElement) kg.value = pk; if (rp && rp.dataset.auto && pr != null && rp !== document.activeElement) rp.value = pr;
     });
   };
   el.addEventListener('change', (ev) => {
     const t = ev.target, pos = t.dataset.ekg || t.dataset.erep; if (!pos) return;
+    delete t.dataset.auto;
     editar((e) => { const x = fila(e, pos), n = +t.dataset.n; x.s = x.s || []; x.s[n] = x.s[n] || [null, null, 0]; const v = t.value.trim().replace(',', '.'); x.s[n][t.dataset.ekg ? 0 : 1] = /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; });
     proponer(pos);
   });
+  el.addEventListener('focusin', (ev) => { if (ev.target.matches('.efila input')) setTimeout(() => { try { ev.target.select(); } catch (x) {} }, 0); });
   // "Siguiente" en el teclado: de kg pasa a reps.
   el.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Enter' || !ev.target.matches('input')) return;
@@ -896,6 +902,7 @@ function conectarEnt(el) {
   el.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.ecerrar) return cerrarEnt();
+    if (b.dataset.esaltar || b.dataset.emas) despertarAudio();
     if (b.dataset.esaltar) return paraDescanso();
     if (b.dataset.emas) { ENT.fin += 15000; return pintarDescanso(); }
     if (b.dataset.eset) {
@@ -912,6 +919,7 @@ function conectarEnt(el) {
       const e = editar((e) => {
         const x = fila(e, pos); x.s = x.s || []; const s = x.s[n] = x.s[n] || [null, null, 0];
         if (!s[2]) { if (kg && s[0] == null) s[0] = num(kg); if (rp && s[1] == null) s[1] = num(rp); }
+        if (kg) delete kg.dataset.auto; if (rp) delete rp.dataset.auto;
         s[2] = s[2] ? 0 : 1; hecho = !!s[2];
         if (hecho) { const it = entItems(e).find((q) => q.pos === pos); descanso = it && !(it.par && it.i === 0) && e.plan !== 'C' ? it.d : 0; }
       });
