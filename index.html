@@ -434,6 +434,11 @@ body.menu2 .ayudabtn.on::before { content: '✕'; font-size: 16px; }
 .pconsejos { margin: 8px 0 14px; padding-left: 18px; color: var(--suave); font-size: 14px; line-height: 1.5; }
 .pconsejos li + li { margin-top: 4px; }
 .pguia, .pconsejos { text-align: left; }
+/* Fotos agendadas y aviso (6 dic 2026) */
+body.menu2 .hoyfila.aviso .icob { background: var(--ambar); color: #0B0D0A; }
+body.menu2 .hoyfila.aviso .hoytxt > span { color: var(--ambar); }
+.paviso { border: 1px solid var(--ambar); background: rgba(255, 184, 0, .08); color: var(--ambar); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
+.paviso.hoy { border-color: var(--lima); color: var(--lima); background: rgba(168, 255, 62, .07); }
 </style>
 </head>
 <body>
@@ -492,7 +497,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'e7871f759aa1', VERSION_TXT = '6 dic, 00:15'; // los pone publicar-app.js
+const VERSION = 'fad985bf3656', VERSION_TXT = '6 dic, 00:19'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1501,7 +1506,7 @@ function htmlStrava() {
 // Hoy: una sola lista de lo que toca, y cada renglón abre lo que hay que hacer.
 function pintarListaHoy(el) {
   const c = D.cliente, d = leerDia(D.hoy), t = trDia(D.hoy), filas = [], oks = [];
-  const fila = (ico, ok, nombre, sub, accion, cuenta = true) => { if (cuenta) oks.push(ok); filas.push(`<li style="padding:0"><button class="hoyfila" ${accion ? `data-hoy="${accion}"` : 'disabled'}><span class="icob ${ok ? 'ok' : ''}">${ok ? '✓' : ico}</span><span class="hoytxt"><b>${esc(nombre)}</b><span>${esc(sub)}</span></span>${accion ? '<i>›</i>' : ''}</button></li>`); };
+  const fila = (ico, ok, nombre, sub, accion, cuenta = true, aviso = false) => { if (cuenta) oks.push(ok); filas.push(`<li style="padding:0"><button class="hoyfila${aviso && !ok ? ' aviso' : ''}" ${accion ? `data-hoy="${accion}"` : 'disabled'}><span class="icob ${ok ? 'ok' : ''}">${ok ? '✓' : ico}</span><span class="hoytxt"><b>${esc(nombre)}</b><span>${esc(sub)}</span></span>${accion ? '<i>›</i>' : ''}</button></li>`); };
   const ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
   if (fz) { const ok = !!fz.hecha || entHecho(); fila(SI('pesa', '🏋️'), ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
   else if (entHecho()) fila(SI('pesa', '🏋️'), true, 'Entrenaste fuerza', 'Hecho', 'entrenar');
@@ -1512,8 +1517,9 @@ function pintarListaHoy(el) {
   fila(SI('plato', '🍽️'), nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
   const pesoHoy = d.peso != null ? d.peso : t.peso, pesoOk = d.peso != null || t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
   fila(SI('bascula', '⚖️'), pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
-  const ft = fotoPendiente(c);
-  if (ft && ft.hoy) fila(SI('camara', '📷'), ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)) || (FOTOSP || []).some((x) => x.fecha >= ft.f && x.fecha <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan: frente, lado y espalda' : 'Te tocaban ayer', 'fotos');
+  const ef = estadoFotos(c);
+  if (ef && ef.due && (!ef.hecho || ef.hechoHoy)) fila(SI('camara', '📷'), ef.hecho, ef.atrasada ? 'Te faltan tus fotos de avance' : 'Tus fotos de avance', ef.hecho ? 'Listas' : ef.atrasada ? `Te tocaban el ${fechaCorta(ef.due)} · faltan ${ef.faltan.join(', ')}` : ef.faltan.length < 3 ? `Te faltan: ${ef.faltan.join(', ')}` : 'Hoy te tocan: frente, lado y espalda', 'fotos', true, ef.atrasada);
+  else if (ef && ef.manana) fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', 'Frente, lado y espalda, antes de tu sesión con Angel', 'fotos', false);
   if (c.inicio) {
     const m = metasCorrer(leerCorrer()), ultima = m.p.length ? m.p[m.p.length - 1].fecha : null, cortes = [c.fases[0], c.fases[0] + c.fases[1], c.duracion];
     const toca = cortes.some((x) => c.dia >= x - 5 && c.dia <= x + 2) && ultima && ultima < mas(D.hoy, -10);
@@ -1573,9 +1579,12 @@ function pintarProgreso() {
       <div class="pcomp">${lado(a)}${lado(b)}</div>`;
   }
   const hist = fechas.filter((f) => f !== hoyF).reverse().map((f) => `<div class="pfecha"><span class="chico">${fechaCorta(f)}</span><div class="ptiles chicos">${POSES.map(([p, n]) => tile(f, p, n, false)).join('')}</div></div>`).join('');
-  el.innerHTML = `<h2>Fotos de avance</h2><div class="card">
+  const ef = estadoFotos(D.cliente);
+  const aviso = ef && ef.due && !ef.hecho ? `<div class="paviso${ef.atrasada ? '' : ' hoy'}">${ef.atrasada ? `Te faltan tus fotos del ${fechaCorta(ef.due)}: ${ef.faltan.join(', ')}. Tómalas hoy para tu sesión con Angel.` : `Hoy te tocan tus fotos: ${ef.faltan.join(', ')}.`}</div>` : '';
+  const prox = ef && ef.prox.length ? `<div class="chico" style="margin-top:8px">Próximas fotos: ${ef.prox.slice(0, 3).map(fechaCorta).join(' · ')}</div>` : '';
+  el.innerHTML = `<h2>Fotos de avance</h2><div class="card">${aviso}
     <div class="etq">${hoyTiene ? 'Tus fotos de hoy' : 'Tómate tus fotos'}</div>
-    <div class="ptiles">${POSES.map(([p, n]) => tile(hoyF, p, n, true)).join('')}</div>
+    <div class="ptiles">${POSES.map(([p, n]) => tile(hoyF, p, n, true)).join('')}</div>${prox}
     ${conNube ? `<details class="bloque" style="margin-top:10px"><summary><span>${SI('camara', '📷')}Cómo tomarlas<small>Tómalas un día antes de cada sesión con Angel. Solo las ven tú y Angel.</small></span></summary><div class="cuerpo"><ul class="pconsejos">${GUIA_FOTOS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${POSES.map(([p, n]) => `<div class="pguia chica">${siluetaSvg(p)}<div><b>${n}</b><p>${esc(POSE_TIP[p])}</p></div></div>`).join('')}</div></details>` : '<div class="chico" style="margin-top:8px">Las fotos se suben desde la app de tu celular.</div>'}
     ${comp}${hist ? `<details class="bloque" style="margin-top:14px"><summary><span>${SI('camara', '📷')}Fotos anteriores<small>${fechas.length - (hoyTiene ? 1 : 0)} ${fechas.length - (hoyTiene ? 1 : 0) === 1 ? 'fecha' : 'fechas'}</small></span></summary><div class="cuerpo">${hist}</div></details>` : ''}
   </div><input type="file" id="progIn" accept="image/*" hidden>`;
@@ -1633,6 +1642,19 @@ function guiaFoto(pose) {
     <button class="btn lima" data-pir="${pose}">Tomar foto de ${nom.toLowerCase()}</button>`, (hj) => {
     hj.addEventListener('click', (ev) => { const b = ev.target.closest('[data-pir]'); if (b) { pedirFotoProg(b.dataset.pir); cerrarHoja(); } });
   });
+}
+function estadoFotos(c) {
+  if (!c || !c.inicio) return null;
+  const fechas = [c.inicio].concat((c.hitos || []).map(([n]) => mas(c.inicio, n - 1))).filter((f) => f && f <= finPrograma()).sort();
+  const pasadas = fechas.filter((f) => f <= D.hoy), prox = fechas.filter((f) => f > D.hoy);
+  const r = { fechas, prox, manana: prox[0] === mas(D.hoy, 1) ? prox[0] : null };
+  const due = pasadas[pasadas.length - 1]; if (!due) return r;
+  const desde = mas(due, -2); // se valen hasta 2 días antes
+  const tiene = new Set((FOTOSP || []).filter((x) => x.fecha >= desde && x.fecha <= D.hoy).map((x) => x.pose));
+  const tr = ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= desde);
+  const faltan = tr ? [] : POSES.filter(([p]) => !tiene.has(p)).map(([, n]) => n.toLowerCase());
+  const hecho = !faltan.length;
+  return { ...r, due, faltan, hecho, atrasada: !hecho && due < D.hoy, hechoHoy: hecho && (FOTOSP || []).some((x) => x.fecha === D.hoy) };
 }
 function pedirFotoProg(pose) {
   const inp = document.getElementById('progIn'); if (!inp) return;
