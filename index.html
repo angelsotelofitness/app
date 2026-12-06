@@ -501,7 +501,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '3cd1ad2680e9', VERSION_TXT = '6 dic, 00:26'; // los pone publicar-app.js
+const VERSION = '721dde652811', VERSION_TXT = '6 dic, 12:42'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2974,7 +2974,7 @@ function pintarMenu() {
       <div class="sub" style="margin-top:6px">La app arma tu menú con tus números y con esto. Lo puedes cambiar cuando quieras.</div>
       <div class="campo">Qué te gusta comer</div><textarea id="pfGusta" rows="2" style="${campo}" placeholder="Ej. pollo, huevo, arroz, tacos, fruta">${esc(p.gusta || '')}</textarea>
       <div class="campo">Qué no comes o te cae mal (alergias)</div><textarea id="pfNo" rows="2" style="${campo}" placeholder="Ej. no como pescado; intolerante a la lactosa">${esc(p.noCome || '')}</textarea>
-      <div class="campo">Comidas al día</div>${planCom ? `<div class="sub" style="margin-top:6px">${planCom}, las de tu plan: ${esc(comidasPlan().join(', '))}. Si quieres otro número, pídeselo a Angel.</div>` : `<div class="chips" id="pfComidas" style="margin-top:6px">${[2, 3, 4, 5].map((n) => `<button class="chip${n === nCom ? ' on' : ''}" data-pfc="${n}">${n}</button>`).join('')}</div>`}
+      <div class="campo">Comidas al día</div>${planCom ? `<div class="sub" style="margin-top:6px">${planCom}, las de tu plan: ${esc(comidasPlan().join(', '))}. Si quieres otro número, pídeselo a Angel.</div>` : `<div class="chips" id="pfComidas" style="margin-top:6px">${[3, 4, 5].map((n) => `<button class="chip${n === nCom ? ' on' : ''}" data-pfc="${n}">${n}</button>`).join('')}</div>`}
       <div class="campo">Con qué cocinas</div><div class="chips" id="pfCocina" style="margin-top:6px">${COCINA.map((x) => `<button class="chip${coc.includes(x) ? ' on' : ''}" data-pfk="${x}">${x}</button>`).join('')}</div>
       <button class="btn lima" data-pfguardar="armar">Guardar y armar ${NUBE_MENU ? 'otro' : 'mi'} menú</button>
       ${NUBE_PREFS ? '<button class="btn borde" data-pfguardar="solo">Solo guardar mis gustos</button><button class="chip" data-pfcancelar="1" style="margin-top:10px">Cancelar</button>' : ''}</div>`;
