@@ -252,6 +252,9 @@ body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
 .rpefondo { position: absolute; inset: 0; width: 100%; background: rgba(0,0,0,.6); border: 0; padding: 0; cursor: pointer; }
 .rpex { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--suave); font-size: 16px; cursor: pointer; }
 .rpehoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tarjeta); border-top: 1px solid var(--linea); border-radius: 24px 24px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); text-align: center; animation: rpesube .22s ease; }
+#rpeCapa.baja .rpehoja { animation: rpebaja .24s ease forwards; } #rpeCapa .rpefondo { animation: rpefondo .22s ease; } #rpeCapa.baja .rpefondo { animation: rpefondo .24s ease reverse forwards; }
+@keyframes rpebaja { from { transform: none; } to { transform: translateY(105%); } }
+@keyframes rpefondo { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rpesube { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .rpeetq { font-size: 12px; font-weight: 700; color: var(--lima); text-transform: uppercase; letter-spacing: .06em; }
 .rpetit { font-size: 20px; font-weight: 700; margin-top: 4px; }
@@ -358,7 +361,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '9bd4e2c8b804', VERSION_TXT = '5 dic, 22:54'; // los pone publicar-app.js
+const VERSION = '0cc840ab16d9', VERSION_TXT = '5 dic, 22:56'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -856,7 +859,11 @@ function ponerRpe(v) {
   const r = s.querySelector('#rpeRango'); if (+r.value !== v) r.value = v;
   try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
 }
-function cerrarRpe() { const s = document.getElementById('rpeCapa'); if (s) s.classList.remove('on'); }
+function cerrarRpe(animar) {
+  const s = document.getElementById('rpeCapa'); if (!s || !s.classList.contains('on')) return;
+  if (!animar) { s.classList.remove('on', 'baja'); return; }
+  s.classList.add('baja'); setTimeout(() => s.classList.remove('on', 'baja'), 240);
+}
 // Sonido al terminar el descanso. iPhone solo deja sonar si el audio se "despierta" con un toque: se hace al palomear la serie.
 // (Con el celular en silencio, el iPhone no lo suena; la vibración sigue.)
 let AUDIO = null;
@@ -1024,7 +1031,7 @@ function conectarEnt(el) {
     }
     if (b.dataset.eterminar) { despertarAudio(); return abrirRpe(); }
     if (b.dataset.rpev) return ponerRpe(+b.dataset.rpev);
-    if (b.dataset.rpecerrar) return cerrarRpe();
+    if (b.dataset.rpecerrar) return cerrarRpe(true);
     if (b.dataset.rpeok || b.dataset.rpeomitir) {
       despertarAudio();
       const v = b.dataset.rpeok ? +document.getElementById('rpeCapa').dataset.v : null;
