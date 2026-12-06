@@ -347,6 +347,63 @@ input.mal { border-color: var(--rojo) !important; }
 .cdatos input { width: 100%; height: 52px; text-align: center; font: 700 22px Poppins, sans-serif; color: var(--texto); background: #1d211b; border: 1.5px solid #3a4035; border-radius: 12px; outline: none; }
 .cdatos input:focus { border-color: var(--lima); } .cdatos input::placeholder { color: #7d8577; font-weight: 500; }
 .cesf { margin: 14px 0 4px; }
+/* Strava (5 dic 2026) */
+.hoyfila.strava{margin:6px 0}
+.hoyfila.strava .icob{background:#fc4c02;color:#fff}
+.hoyfila.strava.on .icob{background:var(--lima);color:#0B0D0A}
+/* Íconos de línea (5 dic 2026, Angel: "los emojis no se ven premium"). Solo en la cuenta nueva (body.menu2); los demás ven el emoji. */
+.si { font-style: normal; }
+.si::before { content: attr(data-e); }
+body.menu2 .si { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.22em; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+body.menu2 .si::before { content: none; }
+body.menu2 summary .si { margin-right: 8px; color: var(--lima); }
+body.menu2 .icob { color: var(--lima); }
+body.menu2 .icob .si { width: 20px; height: 20px; vertical-align: middle; }
+body.menu2 .icob.ok { color: #0B0D0A; }
+body.menu2 .recurso .ic { color: var(--lima); }
+body.menu2 .recurso .ic .si { width: 22px; height: 22px; }
+body.menu2 .ico .si { width: 22px; height: 22px; color: var(--lima); }
+body.menu2 .sit { display: none; }
+.si-pesa { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M6.5%206.5v11M17.5%206.5v11M3.5%209v6M20.5%209v6M6.5%2012h11'%2F%3E%3C%2Fsvg%3E"); }
+.si-pulso { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M22%2012h-4l-3%209L9%203l-3%209H2'%2F%3E%3C%2Fsvg%3E"); }
+.si-plato { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%202v7a2%202%200%200%200%202%202h4a2%202%200%200%200%202-2V2M7%202v20M21%2015V2a5%205%200%200%200-5%205v6a2%202%200%200%200%202%202h3zm0%200v7'%2F%3E%3C%2Fsvg%3E"); }
+.si-bascula { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M5%203h14a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2zM7.5%209.5a6%206%200%200%201%209%200M12%2012l1.6-3'%2F%3E%3C%2Fsvg%3E"); }
+.si-camara { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M14.5%204h-5L7%207H4a2%202%200%200%200-2%202v9a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2V9a2%202%200%200%200-2-2h-3zM12%2016.5a3.5%203.5%200%201%200%200-7%203.5%203.5%200%200%200%200%207z'%2F%3E%3C%2Fsvg%3E"); }
+.si-reloj { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M10%202h4M12%2014l3-3M12%2022a8%208%200%201%200%200-16%208%208%200%200%200%200%2016z'%2F%3E%3C%2Fsvg%3E"); }
+.si-lista { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M9%202h6v4H9zM16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2M9%2012h6M9%2016h4'%2F%3E%3C%2Fsvg%3E"); }
+.si-sol { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%2017a5%205%200%201%200%200-10%205%205%200%200%200%200%2010zM12%201v2M12%2021v2M4.2%204.2l1.4%201.4M18.4%2018.4l1.4%201.4M1%2012h2M21%2012h2M4.2%2019.8l1.4-1.4M18.4%205.6l1.4-1.4'%2F%3E%3C%2Fsvg%3E"); }
+.si-enlace { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M10%2013a5%205%200%200%200%207.5.5l3-3a5%205%200%200%200-7-7l-1.7%201.7M14%2011a5%205%200%200%200-7.5-.5l-3%203a5%205%200%200%200%207%207l1.7-1.7'%2F%3E%3C%2Fsvg%3E"); }
+.si-rayo { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M13%202L3%2014h9l-1%208%2010-12h-9z'%2F%3E%3C%2Fsvg%3E"); }
+.si-casa { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%2010l9-7%209%207v10a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2zM9%2022V12h6v10'%2F%3E%3C%2Fsvg%3E"); }
+.si-chat { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M21%2015a2%202%200%200%201-2%202H7l-4%204V5a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202z'%2F%3E%3C%2Fsvg%3E"); }
+.si-ia { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203l1.9%205.1L19%2010l-5.1%201.9L12%2017l-1.9-5.1L5%2010l5.1-1.9zM19%2015l.8%202.2%202.2.8-2.2.8-.8%202.2-.8-2.2-2.2-.8%202.2-.8z'%2F%3E%3C%2Fsvg%3E"); }
+.si-mano { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M18%2011V6a2%202%200%200%200-4%200v5M14%2010V4a2%202%200%200%200-4%200v6M10%2010.5V6a2%202%200%200%200-4%200v8M18%208a2%202%200%201%201%204%200v6a8%208%200%200%201-8%208h-2c-2.8%200-4.5-.9-6-2.4l-3.6-3.6a2%202%200%200%201%202.8-2.8L7%2015'%2F%3E%3C%2Fsvg%3E"); }
+.si-puno { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018z'%2F%3E%3C%2Fsvg%3E"); }
+.si-hoja { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M11%2020A7%207%200%200%201%209.8%206.1C15.5%205%2017%204.5%2019%202c1%202%202%204.2%202%208%200%205.5-4.8%2010-10%2010zM2%2021c0-3%201.9-5.4%205.2-6'%2F%3E%3C%2Fsvg%3E"); }
+.si-gota { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202.7l5.7%205.6a8%208%200%201%201-11.4%200z'%2F%3E%3C%2Fsvg%3E"); }
+.si-huevo { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%2022c4%200%207-3%207-8S15.5%202%2012%202%205%209%205%2014s3%208%207%208z'%2F%3E%3C%2Fsvg%3E"); }
+.si-cambiar { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M21%2012a9%209%200%200%201-15%206.7L3%2016M3%2012a9%209%200%200%201%2015-6.7L21%208M21%203v5h-5M3%2021v-5h5'%2F%3E%3C%2Fsvg%3E"); }
+.si-edificio { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2022V4a2%202%200%200%201%202-2h8a2%202%200%200%201%202%202v18M16%208h2a2%202%200%200%201%202%202v12M2%2022h20M8%206h4M8%2010h4M8%2014h4'%2F%3E%3C%2Fsvg%3E"); }
+.si-copa { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M8%2022h8M12%2015v7M5%203h14l-1%207a6%206%200%200%201-12%200z'%2F%3E%3C%2Fsvg%3E"); }
+.si-fuego { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M8.5%2014.5A2.5%202.5%200%200%200%2011%2012c0-1.4-.5-2-1-3-1.1-2.1-.2-4%202-6%20.5%202.5%202%204.9%204%206.5%202%201.6%203%203.5%203%205.5a7%207%200%201%201-14%200c0-1.2.4-2.3%201-3.3.4%201.6%201.6%202.8%202.5%202.8z'%2F%3E%3C%2Fsvg%3E"); }
+.si-taza { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M17%208h1a4%204%200%201%201%200%208h-1M3%208h14v9a4%204%200%200%201-4%204H7a4%204%200%200%201-4-4zM6%202v2M10%202v2M14%202v2'%2F%3E%3C%2Fsvg%3E"); }
+.si-luna { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203a6%206%200%200%200%209%209%209%209%200%201%201-9-9z'%2F%3E%3C%2Fsvg%3E"); }
+.si-carrito { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%203h2l2.4%2012.4a2%202%200%200%200%202%201.6h8.7a2%202%200%200%200%202-1.6L21%207H6M9%2021h.01M18%2021h.01'%2F%3E%3C%2Fsvg%3E"); }
+.si-caja { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M21%208l-9-5-9%205v8l9%205%209-5zM3%208l9%205%209-5M12%2013v8'%2F%3E%3C%2Fsvg%3E"); }
+.si-frio { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%202v20M4.9%204.9l14.2%2014.2M2%2012h20M4.9%2019.1L19.1%204.9'%2F%3E%3C%2Fsvg%3E"); }
+.si-brujula { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%2022a10%2010%200%201%200%200-20%2010%2010%200%200%200%200%2020zM16.2%207.8l-2.1%206.3-6.3%202.1%202.1-6.3z'%2F%3E%3C%2Fsvg%3E"); }
+.si-libro { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2019.5A2.5%202.5%200%200%201%206.5%2017H20V2H6.5A2.5%202.5%200%200%200%204%204.5zM4%2019.5A2.5%202.5%200%200%200%206.5%2022H20v-5'%2F%3E%3C%2Fsvg%3E"); }
+.si-tel { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M22%2016.9v3a2%202%200%200%201-2.2%202%2019.8%2019.8%200%200%201-8.6-3.1%2019.5%2019.5%200%200%201-6-6A19.8%2019.8%200%200%201%202.1%204.2%202%202%200%200%201%204.1%202h3a2%202%200%200%201%202%201.7c.1.9.4%201.8.7%202.7a2%202%200%200%201-.5%202.1L8%209.8a16%2016%200%200%200%206%206l1.3-1.3a2%202%200%200%201%202.1-.4c.9.3%201.8.6%202.7.7a2%202%200%200%201%201.7%202z'%2F%3E%3C%2Fsvg%3E"); }
+.si-usuario { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M20%2021v-2a4%204%200%200%200-4-4H8a4%204%200%200%200-4%204v2M12%2011a4%204%200%201%200%200-8%204%204%200%200%200%200%208z'%2F%3E%3C%2Fsvg%3E"); }
+.si-ojo { --m: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M2%2012s3.5-7%2010-7%2010%207%2010%207-3.5%207-10%207S2%2012%202%2012zM12%2015a3%203%200%201%200%200-6%203%203%200%200%200%200%206z'%2F%3E%3C%2Fsvg%3E"); }
+/* Ayuda desplegable (5 dic 2026) */
+body.menu2 section[data-v="ayuda"].on { animation: ayudaBaja .26s ease; transform-origin: top right; }
+body.menu2 section[data-v="ayuda"].sube { animation: ayudaSube .2s ease forwards; }
+@keyframes ayudaBaja { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ayudaSube { to { opacity: 0; transform: translateY(-14px) scale(.98); } }
+body.menu2 .ayudabtn.on { font-size: 0; }
+body.menu2 .ayudabtn.on::before { content: '✕'; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { body.menu2 section[data-v="ayuda"].on, body.menu2 section[data-v="ayuda"].sube { animation: none; } }
 </style>
 </head>
 <body>
@@ -405,7 +462,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '182bf85b2590', VERSION_TXT = '5 dic, 23:07'; // los pone publicar-app.js
+const VERSION = '3a9059e046b2', VERSION_TXT = '5 dic, 23:35'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -503,7 +560,7 @@ function pintar() {
   const h = new Date().getHours();
   document.getElementById('saludo').textContent = h < 12 ? 'Buen día' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   document.getElementById('nombre').textContent = c.nombre;
-  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? '👤 Tu app' : `👀 App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
+  document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? SI('usuario', '👤') + ' Tu app' : `${SI('ojo', '👀')} App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   if (menuNuevo()) { reacomodar(); pintarEntrenar(); }
   activar(tabActual);
@@ -642,7 +699,7 @@ function vistaHoy(c) {
       </div></div>
       <div class="resultado" id="res"></div>
     </div>
-    <details class="bloque"><summary><span>🏠 Todo tu plan se puede hacer en casa</span></summary><div class="cuerpo">
+    <details class="bloque"><summary><span>${SI('casa', '🏠')}Todo tu plan se puede hacer en casa</span></summary><div class="cuerpo">
       <ul class="lista" style="margin-top:6px">
         <li><span>Con bandas</span><span class="chico">Plan B2</span></li>
         <li><span>Con mancuernas</span><span class="chico">Plan B1</span></li>
@@ -1044,7 +1101,7 @@ function festejar(e) {
     <div class="ftit">¡Sesión completada!</div>
     <div class="fsub">${esc(SES_NOM[e.ses])} · ${esc(PLAN_NOM[e.plan])}</div>
     <div class="fdatos">${[[series, 'series'], kg ? [Math.round(kg).toLocaleString('es-MX'), 'kg movidos'] : null, min ? [min, 'min'] : null, e.rpe ? [e.rpe + '/10', 'esfuerzo'] : null].filter(Boolean).map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</div>
-    <div class="ffrase">Así se construye: una sesión a la vez 💪</div>`;
+    <div class="ffrase">Así se construye: una sesión a la vez</div>`;
   el.appendChild(f);
   try { navigator.vibrate && navigator.vibrate([60, 60, 120]); } catch (x) {}
   sonarFin();
@@ -1073,7 +1130,7 @@ function pintarDescanso() {
   const r = Math.max(0, Math.ceil((ENT.fin - Date.now()) / 1000));
   if (!r) {
     clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; sonarDescanso(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
-    el.innerHTML = '<b>A la siguiente serie 💪</b>'; el.dataset.aviso = '1'; el.classList.add('on');
+    el.innerHTML = '<b>A la siguiente serie</b>'; el.dataset.aviso = '1'; el.classList.add('on');
     setTimeout(() => { delete el.dataset.aviso; if (!ENT.fin) el.classList.remove('on'); }, 2500); return;
   }
   const txt = `Descansa ${mmss(r)}`, b = el.querySelector('b');
@@ -1210,7 +1267,7 @@ function cabeceraMenu(m2) {
   const nav = document.getElementById('nav'), html = m2 ? NAV2 : NAV0;
   if (nav.dataset.m !== String(m2)) { nav.innerHTML = html; nav.dataset.m = String(m2); }
   let b = document.getElementById('ayudaBtn');
-  if (!b) { b = document.createElement('button'); b.id = 'ayudaBtn'; b.className = 'ayudabtn'; b.setAttribute('aria-label', 'Ayuda y recursos'); b.textContent = '?'; b.onclick = () => activar('ayuda'); document.querySelector('header').appendChild(b); }
+  if (!b) { b = document.createElement('button'); b.id = 'ayudaBtn'; b.className = 'ayudabtn'; b.setAttribute('aria-label', 'Ayuda y recursos'); b.textContent = '?'; b.onclick = () => (tabActual === 'ayuda' ? cerrarAyuda() : activar('ayuda')); document.querySelector('header').appendChild(b); }
 }
 function vistaEntrenar() {
   return `<section data-v="entrenar"><div id="entHoy"></div><div id="entSemana"></div>
@@ -1241,7 +1298,7 @@ function reacomodar() {
 function pintarEntrenar() {
   const hoyEl = document.getElementById('entHoy'); if (!hoyEl) return;
   const c = D.cliente, ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
-  const e = entDe(), hecho = entHecho(), sd = fz ? sesionDe(fz.t) : null, dc = leerDia(D.hoy).cardio;
+  const e = entDe(), hecho = entHecho(), sd = fz ? sesionDe(fz.t) : null, dc = leerDia(D.hoy).cardio || cardioStrava(D.hoy);
   const nom = e && (e.ini || hecho) ? `${SES_NOM[e.ses]} · ${PLAN_NOM[e.plan]}` : sd ? `${sd.nombre} · ${PLAN_NOM[sd.plan] || 'Gimnasio'}` : null;
   hoyEl.innerHTML = `<div class="card hero"><div class="etq">Hoy · ${DIAS[new Date(D.hoy + 'T12:00').getDay()]}</div>
     <div class="grande">${nom ? esc(nom.split(' · ')[0]) : ca ? (/^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio') : 'Descanso'}</div>
@@ -1253,11 +1310,12 @@ function pintarEntrenar() {
   // Todo lo que puede hacer: la misma sesión con cualquier equipo, más Express, Salvavidas y cardio sin correr.
   const plan = ENT.eqTodo || (e && e.plan) || (sd && ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A'), fase = faseDe(c).fase;
   document.getElementById('entTodo').innerHTML = `<div class="seg" style="margin:0 0 10px">${[['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']].map(([v, t]) => `<button data-teq="${v}" class="${plan === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <ul class="lista">${['S1', 'TI', 'S2'].map((s) => `<li style="padding:0"><button class="hoyfila" data-eabrir="${s}" data-plan="${plan}"><span class="icob">🏋️</span><span class="hoytxt"><b>${SES_NOM[s]}</b><span>${PROG[plan][s][fase].length === 4 ? (plan === 'C' ? 'Circuito de 30 min' : '45 min') : ''} · ${fase === 'F1' ? 'Fase 1' : fase === 'F2' ? 'Fase 2' : 'Fase 3'}</span></span><i>›</i></button></li>`).join('')}</ul>
-    <details class="bloque" style="margin-top:10px"><summary><span>⚡ Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
-    <details class="bloque"><summary><span>⏱️ Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>
-    <button class="hoyfila" data-hoy="cardio" style="margin:6px 0"><span class="icob">🏃</span><span class="hoytxt"><b>Registrar cardio</b><span>Running, caminadora, bici, elíptica…</span></span><i>›</i></button>
-    <details class="bloque"><summary><span>🏃 Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
+    <ul class="lista">${['S1', 'TI', 'S2'].map((s) => `<li style="padding:0"><button class="hoyfila" data-eabrir="${s}" data-plan="${plan}"><span class="icob">${SI('pesa', '🏋️')}</span><span class="hoytxt"><b>${SES_NOM[s]}</b><span>${PROG[plan][s][fase].length === 4 ? (plan === 'C' ? 'Circuito de 30 min' : '45 min') : ''} · ${fase === 'F1' ? 'Fase 1' : fase === 'F2' ? 'Fase 2' : 'Fase 3'}</span></span><i>›</i></button></li>`).join('')}</ul>
+    <details class="bloque" style="margin-top:10px"><summary><span>${SI('rayo', '⚡')}Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
+    <details class="bloque"><summary><span>${SI('reloj', '⏱️')}Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>
+    <button class="hoyfila" data-hoy="cardio" style="margin:6px 0"><span class="icob">${SI('pulso', '🏃')}</span><span class="hoytxt"><b>Registrar cardio</b><span>Running, caminadora, bici, elíptica…</span></span><i>›</i></button>
+    ${htmlStrava()}
+    <details class="bloque"><summary><span>${SI('pulso', '🏃')}Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
       <li><span><b>Caminadora inclinada</b><br><span class="chico">30 min, inclinación de 8 a 12%</span></span></li>
       <li><span><b>Escaladora, bici o elíptica</b><br><span class="chico">30 min a un ritmo en el que puedas platicar</span></span></li>
       <li><span><b>Cuerda</b><br><span class="chico">30 min: 1 min saltando y 30 s de descanso</span></span></li>
@@ -1274,14 +1332,15 @@ function pintarHistEnt() {
     const enApp = e && Object.values(e.x || {}).some((x) => (x.s || []).some((s) => s[2]));
     if (enApp) l.push({ f, e });
     if (dia.cardio) l.push({ f, cardio: dia.cardio });
-    if (enApp || dia.cardio) continue;
+    const sv = actStrava(f); sv.forEach((a) => l.push({ f, cardio: a }));
+    if (enApp || dia.cardio || sv.length) continue;
     const tr = (D.cliente.sesiones || []).filter((s) => s.f === f && s.hecha);
     if (tr.length) l.push({ f, tr });
   }
   if (!l.length) { el.innerHTML = '<div class="card"><div class="sub">Aquí van a aparecer tus sesiones en cuanto registres la primera.</div></div>'; return; }
   el.innerHTML = l.map(({ f, e, tr, cardio }) => {
     const fecha = `${cap(DIAS[new Date(f + 'T12:00').getDay()]).slice(0, 3)} ${fechaCorta(f)}`;
-    if (cardio) return `<div class="histfila"><span class="hf">${fecha}</span><span class="hn">🏃 ${esc(cardioTxt(cardio))}</span>${cardio.rpe ? `<span class="chico">esfuerzo ${cardio.rpe}/10</span>` : ''}</div>`;
+    if (cardio) return `<div class="histfila"><span class="hf">${fecha}</span><span class="hn">${cardio.t === 'Fuerza' ? SI('pesa', '🏋️') : SI('pulso', '🏃')} ${esc(cardioTxt(cardio))}</span>${cardio.rpe ? `<span class="chico">esfuerzo ${cardio.rpe}/10</span>` : cardio.fc ? `<span class="chico">${cardio.fc} ppm</span>` : ''}</div>`;
     if (tr) return `<div class="histfila"><span class="hf">${fecha}</span><span class="hn">${tr.map((s) => esc(s.tipo === 'Cardio' ? s.t : sesionDe(s.t).nombre)).join(' + ')}</span><span class="chico">Trainerize</span></div>`;
     const its = entItems(e).filter((it) => (it.x.s || []).some((s) => s[2])), series = its.reduce((n, it) => n + it.x.s.filter((s) => s[2]).length, 0);
     const kg = its.reduce((v, it) => v + it.x.s.filter((s) => s[2]).reduce((a, s) => a + (Number(s[0]) || 0) * (Number(s[1]) || 0), 0), 0);
@@ -1366,29 +1425,71 @@ function hojaCardio(sugerido) {
     });
   });
 }
-const cardioTxt = (x) => `${x.t} · ${x.min} min${x.km ? ` · ${x.km} km` : ''}`;
+const SI = (k, e) => `<i class="si si-${k}" data-e="${e}" aria-hidden="true"></i>`;
+const EMT = (e) => `<i class="sit">${e}</i>`;
+const cardioTxt = (x) => `${x.t} · ${x.min} min${x.km ? ` · ${x.km} km` : ''}${x.sv ? ' · Strava' : ''}`;
+// Strava (5 dic 2026, pedido de Angel: "que se vinculen sus actividades sin que las registre"; solo su cuenta por ahora).
+// El cliente toca "Conectar Strava" una vez; la puerta (Strava.gs) guarda sus llaves y la app pide sus actividades de 35 días (app_strava).
+// Lo que entra de Strava marca el cardio de Hoy y sale en Tus entrenamientos; no se guarda en el día (vive en la cuenta de Strava).
+let STRAVA = null;
+const claveStrava = () => `asf-strava-${D.cliente.id}`;
+const TIPO_STRAVA = { Run: 'Running', TrailRun: 'Running', VirtualRun: 'Running', Walk: 'Caminata', Hike: 'Caminata', Ride: 'Bici', VirtualRide: 'Bici', MountainBikeRide: 'Bici', GravelRide: 'Bici', EBikeRide: 'Bici', Swim: 'Natación', Elliptical: 'Elíptica', StairStepper: 'Escaladora', Rowing: 'Remo', VirtualRow: 'Remo', WeightTraining: 'Fuerza', Crossfit: 'Fuerza', Workout: 'Entrenamiento', HighIntensityIntervalTraining: 'HIIT', Yoga: 'Yoga', Soccer: 'Futbol', Tennis: 'Tenis', Padel: 'Pádel' };
+const actStrava = (f) => ((STRAVA && STRAVA.conectado && STRAVA.act) || []).filter((a) => a.f === f).map((a) => ({ t: TIPO_STRAVA[a.tipo] || a.tipo || 'Actividad', min: a.min, km: a.km >= 0.5 ? Math.round(a.km * 10) / 10 : null, nom: a.nom, h: a.h, fc: a.fc, sv: 1 }));
+// Cardio del día que vino de Strava: cualquier actividad de 10 min o más que no sea fuerza.
+const cardioStrava = (f) => actStrava(f).filter((a) => a.t !== 'Fuerza' && a.min >= 10).sort((a, z) => z.min - a.min)[0] || null;
+async function cargarStrava(fresco) {
+  if (!menuNuevo() || !hayNube()) return;
+  try {
+    const r = await nube('app_strava', fresco ? { fresco: 1 } : {});
+    if (r.act === null && STRAVA && STRAVA.act) r.act = STRAVA.act; // Strava no contestó: se queda lo de antes
+    STRAVA = r; guardarJ(claveStrava(), r, true);
+    refrescarRegistro();
+  } catch (e) {}
+}
+async function conectarStrava() {
+  const b = new Uint8Array(16); crypto.getRandomValues(b);
+  const nonce = Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join('');
+  let r; try { r = await nube('app_strava', { nonce }); } catch (e) { alert('No se pudo conectar. Revisa tu internet e inténtalo otra vez.'); return; }
+  if (!r.listo) { alert('Strava todavía no está disponible. Avísale a Angel.'); return; }
+  const url = 'https://www.strava.com/oauth/authorize?client_id=' + encodeURIComponent(r.id) + '&response_type=code&approval_prompt=auto&scope=activity:read_all'
+    + '&redirect_uri=' + encodeURIComponent(D.nube) + '&state=' + nonce;
+  sessionStorage.setItem('asf-strava-esperando', '1');
+  if (!window.open(url, '_blank')) location.href = url;
+}
+async function desconectarStrava() {
+  if (!confirm('¿Desconectar Strava? Tus actividades ya no van a entrar solas.')) return;
+  try { STRAVA = await nube('app_strava', { desconectar: 1 }); guardarJ(claveStrava(), STRAVA, true); } catch (e) { alert('No se pudo desconectar. Inténtalo otra vez.'); }
+  refrescarRegistro();
+}
+function htmlStrava() {
+  if (!menuNuevo() || !STRAVA || !STRAVA.listo) return '';
+  if (!STRAVA.conectado) return `<button class="hoyfila strava" data-hoy="strava"><span class="icob">${SI('enlace', '🔗')}</span><span class="hoytxt"><b>Conectar Strava</b><span>Lo que registre tu reloj o tu celular entra solo a tu app</span></span><i>›</i></button>`;
+  const n = (STRAVA.act || []).length;
+  return `<div class="hoyfila strava on"><span class="icob ok">✓</span><span class="hoytxt"><b>Strava conectado${STRAVA.atleta ? ' · ' + esc(STRAVA.atleta) : ''}</b><span>${n ? n + (n === 1 ? ' actividad' : ' actividades') + ' en 35 días' : 'Todavía no hay actividades'}${STRAVA.error ? ' · ' + esc(STRAVA.error) : ''}</span></span><button class="rpeomitir" data-hoy="stravaoff" style="margin:0;width:auto;padding:6px 8px">Quitar</button></div>`;
+}
 // Hoy: una sola lista de lo que toca, y cada renglón abre lo que hay que hacer.
 function pintarListaHoy(el) {
   const c = D.cliente, d = leerDia(D.hoy), t = trDia(D.hoy), filas = [], oks = [];
   const fila = (ico, ok, nombre, sub, accion, cuenta = true) => { if (cuenta) oks.push(ok); filas.push(`<li style="padding:0"><button class="hoyfila" ${accion ? `data-hoy="${accion}"` : 'disabled'}><span class="icob ${ok ? 'ok' : ''}">${ok ? '✓' : ico}</span><span class="hoytxt"><b>${esc(nombre)}</b><span>${esc(sub)}</span></span>${accion ? '<i>›</i>' : ''}</button></li>`); };
   const ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
-  if (fz) { const ok = !!fz.hecha || entHecho(); fila('🏋️', ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
-  else if (entHecho()) fila('🏋️', true, 'Entrenaste fuerza', 'Hecho', 'entrenar');
-  if (ca || d.cardio) fila('🏃', !!(d.cardio || (ca && ca.hecha)), d.cardio ? 'Cardio' : /^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio', d.cardio ? cardioTxt(d.cardio) : ca.hecha ? 'Hecho' : 'Toca para registrarlo', 'cardio');
-  if (!fz && !ca && !d.cardio && !entHecho()) fila('🚶', false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
+  if (fz) { const ok = !!fz.hecha || entHecho(); fila(SI('pesa', '🏋️'), ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
+  else if (entHecho()) fila(SI('pesa', '🏋️'), true, 'Entrenaste fuerza', 'Hecho', 'entrenar');
+  const dca = d.cardio || cardioStrava(D.hoy);
+  if (ca || dca) fila(SI('pulso', '🏃'), !!(dca || (ca && ca.hecha)), dca ? 'Cardio' : /^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio', dca ? cardioTxt(dca) : ca.hecha ? 'Hecho' : 'Toca para registrarlo', 'cardio');
+  if (!fz && !ca && !dca && !entHecho()) fila(SI('sol', '🚶'), false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
   const nc = comidasPlan().filter((n) => d.c[n] && d.c[n].estado).length, np = comidasPlan().length;
-  fila('🍽️', nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
+  fila(SI('plato', '🍽️'), nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
   const pesoHoy = d.peso != null ? d.peso : t.peso, pesoOk = d.peso != null || t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
-  fila('⚖️', pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
+  fila(SI('bascula', '⚖️'), pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
   const ft = fotoPendiente(c);
-  if (ft && ft.hoy) fila('📷', ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan, en Trainerize' : 'Te tocaban ayer', '');
+  if (ft && ft.hoy) fila(SI('camara', '📷'), ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan, en Trainerize' : 'Te tocaban ayer', '');
   if (c.inicio) {
     const m = metasCorrer(leerCorrer()), ultima = m.p.length ? m.p[m.p.length - 1].fecha : null, cortes = [c.fases[0], c.fases[0] + c.fases[1], c.duracion];
     const toca = cortes.some((x) => c.dia >= x - 5 && c.dia <= x + 2) && ultima && ultima < mas(D.hoy, -10);
-    if (!m.p.length) fila('⏱️', false, 'Tu prueba de running', 'Esta semana: corre 5 km y registra tu tiempo', 'prueba', false);
-    else if (toca) fila('⏱️', false, 'Repite tu prueba de running', 'Cierre de fase: mide cuánto has avanzado', 'prueba', false);
+    if (!m.p.length) fila(SI('reloj', '⏱️'), false, 'Tu prueba de running', 'Esta semana: corre 5 km y registra tu tiempo', 'prueba', false);
+    else if (toca) fila(SI('reloj', '⏱️'), false, 'Repite tu prueba de running', 'Cierre de fase: mide cuánto has avanzado', 'prueba', false);
   }
-  if (!(NUBE_MENU && NUBE_MENU.menu)) fila('📋', false, 'Arma tu menú', 'Con tus números y tus gustos', 'menu', false);
+  if (!(NUBE_MENU && NUBE_MENU.menu)) fila(SI('lista', '📋'), false, 'Arma tu menú', 'Con tus números y tus gustos', 'menu', false);
   const n = oks.filter(Boolean).length;
   el.innerHTML = `<div class="card hoylista"><div class="etq">${cap(DIAS[new Date(D.hoy + 'T12:00').getDay()])} · Día ${c.dia} de ${c.duracion}</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><b style="font-size:22px">Hoy te toca</b><span style="font-size:16px;font-weight:700;color:var(--lima)">${n} de ${oks.length}</span></div>
@@ -1398,6 +1499,8 @@ function accionHoy(a) {
   if (a === 'entrenar') return abrirEnt();
   if (a === 'cardio') return hojaCardio();
   if (a === 'peso') return hojaPeso();
+  if (a === 'strava') return conectarStrava();
+  if (a === 'stravaoff') return desconectarStrava();
   if (a === 'comida') { verDia(null); return activar('comida'); }
   if (a === 'menu') { activar('comida'); const m = document.getElementById('menuArmar'); if (m) m.scrollIntoView({ block: 'start' }); return; }
   if (a === 'prueba') { const b = document.querySelector('#correrAviso [data-cr="ir-prueba"]'); if (b) b.click(); else activar('avance'); }
@@ -1429,21 +1532,21 @@ function pintarLista() {
   const hayMenu = !!(NUBE_MENU && NUBE_MENU.menu);
   const mias = [
     // Comidas y bebidas en una sola fila (Angel, 3 dic 2026): las dos se registran en Mi día.
-    fila('🍽️', nc === np, 'Registra tus comidas y bebidas', (nc === np ? 'Listas las comidas de hoy' : `${nc} de ${np} comidas hoy`) + (r.tragos ? ` · ${r.tragos} ${r.tragos === 1 ? 'trago' : 'tragos'}` : ''), ir('dia', nc === np ? 'Ver' : 'Registrar', nc < np)),
-    fila('📋', false, 'Tu menú', hayMenu ? 'Revisa qué te toca comer' : 'Ármalo con tus números y tus gustos', ir('menu', hayMenu ? 'Ver' : 'Armar')),
+    fila(SI('plato', '🍽️'), nc === np, 'Registra tus comidas y bebidas', (nc === np ? 'Listas las comidas de hoy' : `${nc} de ${np} comidas hoy`) + (r.tragos ? ` · ${r.tragos} ${r.tragos === 1 ? 'trago' : 'tragos'}` : ''), ir('dia', nc === np ? 'Ver' : 'Registrar', nc < np)),
+    fila(SI('lista', '📋'), false, 'Tu menú', hayMenu ? 'Revisa qué te toca comer' : 'Ármalo con tus números y tus gustos', ir('menu', hayMenu ? 'Ver' : 'Armar')),
   ];
 
   // Lo que se marca solo
   const solas = [], pesoOk = t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
-  solas.push(fila('⚖️', pesoOk, 'Pésate', pesoOk && t.peso != null ? `${t.peso} kg hoy` : 'Al despertar, en ayunas', est(pesoOk)));
+  solas.push(fila(SI('bascula', '⚖️'), pesoOk, 'Pésate', pesoOk && t.peso != null ? `${t.peso} kg hoy` : 'Al despertar, en ayunas', est(pesoOk)));
   const ft = fotoPendiente(c);
   if (ft && ft.hoy) {
     const ok = ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1));
-    solas.push(fila('📷', ok, ft.cual === 'iniciales' ? 'Tus fotos iniciales' : 'Tus fotos', ft.f === D.hoy ? 'Hoy te tocan' : 'Te tocaban ayer', est(ok)));
-  } else if (ft) solas.push(fila('📷', false, 'Mañana te tocan tus fotos', 'Antes de tu sesión con Angel', ''));
+    solas.push(fila(SI('camara', '📷'), ok, ft.cual === 'iniciales' ? 'Tus fotos iniciales' : 'Tus fotos', ft.f === D.hoy ? 'Hoy te tocan' : 'Te tocaban ayer', est(ok)));
+  } else if (ft) solas.push(fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', 'Antes de tu sesión con Angel', ''));
   const ses = sesionesDeHoy(c).lista;
-  if (!ses.length) solas.push(fila('🚶', false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', ''));
-  ses.forEach((s) => { const ok = !!s.hecha || (s.tipo !== 'Cardio' && entHecho()); solas.push(fila(s.tipo === 'Cardio' ? '🏃' : '🏋️', ok, s.tipo === 'Cardio' ? (/^Running/.test(s.t) ? 'Running' : 'Cardio') : sesionDe(s.t).nombre, 'Tu sesión de hoy', est(ok))); });
+  if (!ses.length) solas.push(fila(SI('sol', '🚶'), false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', ''));
+  ses.forEach((s) => { const ok = !!s.hecha || (s.tipo !== 'Cardio' && entHecho()); solas.push(fila(s.tipo === 'Cardio' ? SI('pulso', '🏃') : SI('pesa', '🏋️'), ok, s.tipo === 'Cardio' ? (/^Running/.test(s.t) ? 'Running' : 'Cardio') : sesionDe(s.t).nombre, 'Tu sesión de hoy', est(ok))); });
   const rev = TR && TR.leido ? `Última revisión: ${TR.leido.slice(0, 10) === D.hoy ? 'hoy' : fechaCorta(TR.leido.slice(0, 10))}, ${TR.leido.slice(11, 16)}.` : '';
 
   el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">Lo que tú marcas</b><span style="font-size:16px;font-weight:700;color:var(--lima)">${nc} de ${np} comidas</span></div><div class="barra"><i style="width:${nc / np * 100}%"></i></div><ul class="lista" style="margin-top:4px">${mias.join('')}</ul></div>
@@ -1597,7 +1700,7 @@ function vistaAvance(c) {
       <div class="mini"><span class="chico">Sesiones de fuerza</span><b>${nFuerza}</b></div>
       <div class="mini"><span class="chico">Salidas de cardio</span><b>${nCardio}</b></div>
       <div class="mini"><span class="chico">Km corridos</span><b>${c.total.km || 0}</b></div></div>
-      <div class="sub" style="margin-top:10px">${racha >= 1 ? `🔥 ${racha} ${racha === 1 ? 'semana' : 'semanas seguidas'} con tus 3 sesiones de fuerza.` : 'Esta semana, ve por tus 3 sesiones de fuerza.'}</div></div>`;
+      <div class="sub" style="margin-top:10px">${racha >= 1 ? `${SI('fuego', '🔥')} ${racha} ${racha === 1 ? 'semana' : 'semanas seguidas'} con tus 3 sesiones de fuerza.` : 'Esta semana, ve por tus 3 sesiones de fuerza.'}</div></div>`;
   return `<section data-v="avance">
     <div class="card"><div class="etq">Tu programa</div><div class="grande">Día ${c.dia} <span style="font-size:16px;color:var(--suave);font-weight:500">de ${c.duracion}</span></div>
       <div class="sub">${fase}</div><div class="barra"><i style="width:${pctDia}%"></i></div></div>
@@ -1642,35 +1745,35 @@ function vistaComida() {
     ${reparto}${importante}
     <div class="card"><div class="etq">Registra tu día</div><div class="sub" style="margin-top:6px">Marca tus comidas y tus tragos en la pestaña <b style="color:var(--texto)">Mi día</b>: la app te dice cuánto te queda y cómo ajustar el resto del día.</div><button class="btn borde" data-ir="dia">Ir a Mi día</button></div>
     <h2>Guías rápidas</h2>
-    <details class="bloque"><summary><span>🤖 Cómo usar la IA de Nutrición</span></summary><div class="cuerpo"><ol class="pasos">
+    <details class="bloque"><summary><span>${SI('ia', '🤖')}Cómo usar la IA de Nutrición</span></summary><div class="cuerpo"><ol class="pasos">
       <li><b>Comparte tus números:</b> envía una captura de tu PDF de Números Base y la IA arma tu plan de la semana.</li>
       <li><b>Antes de comer fuera:</b> envía una foto del platillo y te indica qué porción cabe en esa comida.</li>
       <li><b>Para variar tu menú:</b> pide otras opciones con los mismos números o tu meal prep de la semana.</li>
     </ol></div></details>
-    <details class="bloque"><summary><span>💬 Mensajes listos para la IA</span></summary><div class="cuerpo"><div class="sub">Toca un mensaje para copiarlo y pégalo en el chat, junto con tu foto o tus números.</div>
+    <details class="bloque"><summary><span>${SI('chat', '💬')}Mensajes listos para la IA</span></summary><div class="cuerpo"><div class="sub">Toca un mensaje para copiarlo y pégalo en el chat, junto con tu foto o tus números.</div>
       ${frases.map((f) => `<button class="copiar" data-copiar="${esc(f)}">${esc(f)}<em>Copiar</em></button>`).join('')}</div></details>
-    <details class="bloque"><summary><span>🍽️ Regla del plato</span></summary><div class="cuerpo"><div class="sub">Para cuando no tienes foto ni báscula.</div>
+    <details class="bloque"><summary><span>${SI('plato', '🍽️')}Regla del plato</span></summary><div class="cuerpo"><div class="sub">Para cuando no tienes foto ni báscula.</div>
       <div class="plato">
-        <div><span class="ico">🍗</span><b>Proteína primero</b>Del tamaño de tu palma; dos si es tu comida fuerte.</div>
-        <div><span class="ico">🥦</span><b>Verdura libre</b>Casi no tiene calorías: come la que quieras.</div>
-        <div><span class="ico">🍚</span><b>Carbohidrato</b>Una porción del tamaño de tu puño.</div>
-        <div><span class="ico">💧</span><b>Lo mínimo</b>Aceites y aderezos al mínimo. Bebida sin calorías.</div>
+        <div><span class="ico">${SI('huevo', '🍗')}</span><b>Proteína primero</b>Del tamaño de tu palma; dos si es tu comida fuerte.</div>
+        <div><span class="ico">${SI('hoja', '🥦')}</span><b>Verdura libre</b>Casi no tiene calorías: come la que quieras.</div>
+        <div><span class="ico">${SI('puno', '🍚')}</span><b>Carbohidrato</b>Una porción del tamaño de tu puño.</div>
+        <div><span class="ico">${SI('gota', '💧')}</span><b>Lo mínimo</b>Aceites y aderezos al mínimo. Bebida sin calorías.</div>
       </div></div></details>
-    <details class="bloque"><summary><span>✋ Porciones sin báscula</span></summary><div class="cuerpo"><div class="sub">Tu mano es tu medida y siempre la llevas contigo.</div>
+    <details class="bloque"><summary><span>${SI('mano', '✋')}Porciones sin báscula</span></summary><div class="cuerpo"><div class="sub">Tu mano es tu medida y siempre la llevas contigo.</div>
       <ul class="lista" style="margin-top:6px">
-        <li><span>✋ <b>Palma</b></span><span class="chico" style="text-align:right">Proteína: pollo, carne, pescado, huevo, panela</span></li>
-        <li><span>✊ <b>Puño</b></span><span class="chico" style="text-align:right">Carbohidrato: arroz, pasta, papa, tortillas, fruta</span></li>
-        <li><span>🤲 <b>Libre</b></span><span class="chico" style="text-align:right">Verdura</span></li>
-        <li><span>👍 <b>Pulgar</b></span><span class="chico" style="text-align:right">Grasa: aceite, aguacate, crema, nueces</span></li>
+        <li><span>${SI('mano', '✋')} <b>Palma</b></span><span class="chico" style="text-align:right">Proteína: pollo, carne, pescado, huevo, panela</span></li>
+        <li><span>${SI('puno', '✊')} <b>Puño</b></span><span class="chico" style="text-align:right">Carbohidrato: arroz, pasta, papa, tortillas, fruta</span></li>
+        <li><span>${SI('hoja', '🤲')} <b>Libre</b></span><span class="chico" style="text-align:right">Verdura</span></li>
+        <li><span>${SI('gota', '👍')} <b>Pulgar</b></span><span class="chico" style="text-align:right">Grasa: aceite, aguacate, crema, nueces</span></li>
       </ul><div class="chico">Con báscula de cocina es más exacto: pesa tu comida unas semanas y después podrás calcularla a ojo.</div></div></details>
-    <details class="bloque"><summary><span>🔄 ¿No tienes un alimento del plan?</span></summary><div class="cuerpo"><div class="sub">Cámbialo por otro <b style="color:var(--texto)">del mismo grupo</b> y en la misma porción.</div>
+    <details class="bloque"><summary><span>${SI('cambiar', '🔄')}¿No tienes un alimento del plan?</span></summary><div class="cuerpo"><div class="sub">Cámbialo por otro <b style="color:var(--texto)">del mismo grupo</b> y en la misma porción.</div>
       <ul class="lista" style="margin-top:6px">
         <li><span><b>Proteína</b><br><span class="chico">Pollo · atún · huevo · carne magra · pescado · panela · yogur griego natural</span></span></li>
         <li><span><b>Carbohidrato</b><br><span class="chico">Arroz · pasta · papa · tortilla · avena · pan integral · fruta</span></span></li>
         <li><span><b>Grasa</b><br><span class="chico">Aguacate · aceite de oliva · nueces · cacahuates · queso</span></span></li>
       </ul>
       <button class="copiar" data-copiar="No tengo este alimento de mi plan. Dame 3 alternativas que tengan la misma proteína y calorías, con la porción exacta.">Dame 3 alternativas con la misma proteína y calorías.<em>Copiar</em></button></div></details>
-    <details class="bloque"><summary><span>🏢 Comer fuera, eventos o juntas</span></summary><div class="cuerpo"><div class="sub">Cambia la comida, no tu objetivo.</div>
+    <details class="bloque"><summary><span>${SI('edificio', '🏢')}Comer fuera, eventos o juntas</span></summary><div class="cuerpo"><div class="sub">Cambia la comida, no tu objetivo.</div>
       <ol class="pasos">
         <li><b>Traes tu comida del plan:</b> cómela normalmente.</li>
         <li><b>No la traes, pero puedes elegir:</b> pide algo con proteína y verdura, y envía una foto a la IA antes de comer.</li>
@@ -1693,7 +1796,7 @@ const BEBIDAS = [
   ['mezclador', 'Refresco normal o jugo', 'Como mezclador, por vaso', 100],
 ];
 function vistaAlcohol() {
-  return `<details class="bloque"><summary><span>🥃 Alcohol en eventos y comidas de trabajo</span></summary><div class="cuerpo">
+  return `<details class="bloque"><summary><span>${SI('copa', '🥃')}Alcohol en eventos y comidas de trabajo</span></summary><div class="cuerpo">
     <div class="card hero"><div class="etq">La regla</div>
       <div class="sub" style="color:var(--texto);margin-top:6px">Lo mejor es no tomar. Si vas a tomar: <b>máximo 2 tragos de destilado</b> con agua mineral o refresco sin calorías. Sin cerveza ni cocteles.</div>
       <div class="sub" style="margin-top:8px">Ninguna bebida ayuda a bajar de peso: elige la que menos frene tu avance.</div></div>
@@ -1979,7 +2082,7 @@ function htmlComida(nombre, c) {
       ${enPlan(nombre) ? `<button class="chip${est === 'plan' ? ' on' : ''}" data-estado="plan" data-c="${nombre}">Del plan</button>` : ''}
       <button class="chip${est === 'fuera' ? ' on' : ''}" data-estado="fuera" data-c="${nombre}">${enPlan(nombre) ? 'Fuera del plan' : 'Registrar'}</button>
       ${enPlan(nombre) ? `<button class="chip${est === 'no' ? ' on' : ''}" data-estado="no" data-c="${nombre}">No la hice</button>` : ''}
-      ${hayNube() ? `<button class="chip" data-foto="${nombre}">📷 Foto</button>` : ''}</div>${htmlFoto(nombre)}`;
+      ${hayNube() ? `<button class="chip" data-foto="${nombre}">${SI('camara', '📷')} Foto</button>` : ''}</div>${htmlFoto(nombre)}`;
   let detalle = '';
   if (est === 'plan' || (esExtra(nombre) && !est)) {
     const l = est === 'plan' ? (c.extras || []) : [], aj = est === 'plan' && diaNuevo() ? (c.ajuste || []) : [];
@@ -2141,7 +2244,7 @@ function consejoDia(meta, metaP, kcal, prot, faltan) {
   if (!kcal) return `<h3>Día en cero</h3><p>Tienes ${meta.toLocaleString('es-MX')} kcal${metaP ? ` y ${metaP} g de proteína` : ''} para hoy. Empieza con proteína en tu primera comida.</p>`;
   if (resta < 0) return `<h3>Te pasaste ${(-resta).toLocaleString('es-MX')} kcal</h3><p>No pasa nada: un día no cambia tu avance, lo que cuenta es el promedio de la semana.</p>
     <ul><li>${faltan ? 'Lo que comas hoy, que sea proteína magra con verdura: pollo, atún, pescado o claras, sin tortilla, pan ni aceite extra.' : 'Por hoy ya cerraste. Toma agua y descansa.'}</li><li>Mañana retoma tu plan normal y haz tu sesión.</li><li>No compenses: nada de ayunos, de saltarte comidas ni de hacer cardio extra para "quemarlo".</li></ul>`;
-  if (!faltan) return `<h3>Cerraste el día ${resta <= meta * 0.1 ? 'en tu número 💪' : `con ${resta.toLocaleString('es-MX')} kcal de margen`}</h3><p>${metaP && faltaP > 20 ? `Te faltaron ${faltaP} g de proteína: si aún tienes hambre, un yogur griego o un licuado de proteína es la mejor opción.` : 'Excelente trabajo hoy.'}</p>`;
+  if (!faltan) return `<h3>Cerraste el día ${resta <= meta * 0.1 ? 'en tu número' + EMT(' 💪') : `con ${resta.toLocaleString('es-MX')} kcal de margen`}</h3><p>${metaP && faltaP > 20 ? `Te faltaron ${faltaP} g de proteína: si aún tienes hambre, un yogur griego o un licuado de proteína es la mejor opción.` : 'Excelente trabajo hoy.'}</p>`;
   const kc = Math.round(resta / faltan);
   const MAXP = 2.5, pcIdeal = faltaP / faltan;
   let palmas = metaP ? Math.min(MAXP, Math.max(0.5, Math.round(pcIdeal / 35 * 2) / 2)) : 1;
@@ -2252,7 +2355,7 @@ function pintarAlcohol() {
   const el = document.getElementById('totalAlcohol'); if (!el) return;
   let kcal = 0, n = 0, malos = 0;
   BEBIDAS.forEach(([k, , , c]) => { const v = tragos[k] || 0; kcal += v * c; if (k !== 'mezclador') n += v; if (['cerveza', 'coctel', 'mezclador'].includes(k)) malos += v; const b = document.querySelector(`[data-n="${k}"]`); if (b) b.textContent = v; });
-  if (!kcal) { el.innerHTML = '<p>Sin bebidas registradas. Agua mineral con limón: 0 kcal 💪</p>'; el.style.background = ''; return; }
+  if (!kcal) { el.innerHTML = '<p>Sin bebidas registradas. Agua mineral con limón: 0 kcal' + EMT(' 💪') + '</p>'; el.style.background = ''; return; }
   const consejo = n > 2 ? 'Superaste los 2 tragos: a partir de aquí, solo agua mineral. Mañana retomas tu plan normal.'
     : malos ? 'Para la siguiente, mejor un destilado con agua mineral.' : n === 2 ? 'Llegaste a tu máximo: a partir de aquí, agua mineral.' : 'Vas bien. Toma un vaso de agua antes de la siguiente.';
   el.innerHTML = `<h3>${kcal} kcal</h3><p>${n} ${n === 1 ? 'bebida' : 'bebidas'} · ${esc(consejo)}</p><p class="chico">Al cerrar el día, resta esas ${kcal} kcal de tus carbohidratos o grasas, nunca de tu proteína.</p>`;
@@ -2363,6 +2466,7 @@ async function sincronizar() {
     estadoNube(true);
     subirPendientes();
     subirCorrer();
+    if (menuNuevo()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); }
   } catch (e) { if (NUBE_OK) estadoNube(false); }
 }
 // Versión nueva (23 nov 2026): el celular guardaba la versión vieja de la página y no se actualizaba sola. Al abrir o volver a la app se compara
@@ -2382,6 +2486,7 @@ async function revisarVersion() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !D || !D.cliente) return;
   revisarVersion();
   subirPendientes();
+  if (menuNuevo() && hayNube()) { const esp = sessionStorage.getItem('asf-strava-esperando'); if (esp) sessionStorage.removeItem('asf-strava-esperando'); if (esp || !STRAVA || !STRAVA.conectado || STRAVA.listo === false) cargarStrava(!!esp); else cargarStrava(); }
   // Cambió el día con la app abierta en segundo plano: la lista y la sesión arrancan de nuevo.
   if (!LOCAL && hoyCDMX() !== D.hoy) { D.hoy = hoyCDMX(); diaReg = null; semanaOff = 0; pintar(); }
 });
@@ -2403,7 +2508,7 @@ function veredictoSemana(s) {
   const porDia = Math.abs(s.pk - s.meta), tot = Math.abs(s.dif).toLocaleString('es-MX'), dias = `${s.n} ${s.n === 1 ? 'día completo' : 'días completos'}`;
   if (s.pk > s.meta * 1.05) return { ok: false, t: `Vas ${tot} kcal por arriba de tu objetivo`, d: `En ${dias}. Son ${porDia.toLocaleString('es-MX')} kcal al día: ajusta una comida al día.` };
   if (s.pk < s.meta * 0.8) return { ok: false, t: `Vas ${tot} kcal por debajo de tu objetivo`, d: `En ${dias}. Revisa si te faltó registrar algo; si no, come lo que marca tu plan.` };
-  return { ok: true, t: s.dif > 0 ? `Vas en tu objetivo, ${tot} kcal arriba` : s.dif < 0 ? `Vas en tu objetivo, ${tot} kcal por debajo` : 'Vas justo en tu objetivo', d: `En ${dias}. Bien ahí 💪` };
+  return { ok: true, t: s.dif > 0 ? `Vas en tu objetivo, ${tot} kcal arriba` : s.dif < 0 ? `Vas en tu objetivo, ${tot} kcal por debajo` : 'Vas justo en tu objetivo', d: `En ${dias}. Bien ahí${EMT(' 💪')}` };
 }
 const nombreSemana = (s) => semanaOff === 0 ? 'Esta semana' : semanaOff === 1 ? 'Semana pasada' : `${fechaCorta(s.lun)} al ${fechaCorta(mas(s.lun, 6))}`;
 const hayAntes = (s) => semanaOff < 4 && s.lun > D.cliente.inicio;
@@ -2540,7 +2645,7 @@ const VECES = [4, 3]; // en 7 días: Día A lun, mié, vie, dom · Día B mar, j
 const DIAS_MENU = ['lunes, miércoles, viernes y domingo', 'martes, jueves y sábado'];
 // La IA a veces repite los días en el nombre ("Día A (lunes...)"): aquí se quita, los días ya salen aparte.
 const nomDiaMenu = (d, i) => String(d.nombre || '').replace(/\s*[(:·-].*$/, '').trim() || `Día ${'AB'[i] || i + 1}`;
-const ICO_COMIDA =(n) => (/desayuno/i.test(n) ? '🍳' : /colaci|snack/i.test(n) ? '🍎' : /cena/i.test(n) ? '🌙' : '🍽️');
+const ICO_COMIDA =(n) => (/desayuno/i.test(n) ? SI('taza', '🍳') : /colaci|snack/i.test(n) ? SI('hoja', '🍎') : /cena/i.test(n) ? SI('luna', '🌙') : SI('plato', '🍽️'));
 const numTxt = (n) => (Math.round(n * 100) / 100).toLocaleString('es-MX');
 function cantTxt(n, u) {
   if (u === 'al gusto' || !(n > 0)) return 'al gusto';
@@ -2645,7 +2750,7 @@ const kcalMenu = (x) => { const l = ((x && x.menu && x.menu.dias) || []).map((d)
 const nomMenu = (x, k) => `${x.fecha ? 'Menú del ' + fechaCorta(x.fecha) : k === 0 ? 'Menú más nuevo' : 'Menú anterior ' + k}${kcalMenu(x) ? ' · ' + kcalMenu(x).toLocaleString('es-MX') + ' kcal' : ''}`;
 function menuSelector() {
   const k = Math.max(0, NUBE_MENUS.findIndex((x) => mismoMenu(x, NUBE_MENU)));
-  return `<details class="bloque" style="margin-bottom:12px"><summary><span>📋 ${esc(nomMenu(NUBE_MENUS[k], k))}<small>Toca para ver tus ${NUBE_MENUS.length} menús</small></span></summary><div class="cuerpo"><ul class="lista">${NUBE_MENUS.map((x, j) => `<li style="align-items:center"><span>${esc(nomMenu(x, j))}${j === 0 ? '<br><span class="chico">El más nuevo</span>' : ''}</span>${j === k ? '<span class="chico ok" style="flex:none">Viendo</span>' : `<button class="chip" data-vermenu="${j}" style="flex:none">Ver</button>`}</li>`).join('')}</ul></div></details>`;
+  return `<details class="bloque" style="margin-bottom:12px"><summary><span>${SI('lista', '📋')}${esc(nomMenu(NUBE_MENUS[k], k))}<small>Toca para ver tus ${NUBE_MENUS.length} menús</small></span></summary><div class="cuerpo"><ul class="lista">${NUBE_MENUS.map((x, j) => `<li style="align-items:center"><span>${esc(nomMenu(x, j))}${j === 0 ? '<br><span class="chico">El más nuevo</span>' : ''}</span>${j === k ? '<span class="chico ok" style="flex:none">Viendo</span>' : `<button class="chip" data-vermenu="${j}" style="flex:none">Ver</button>`}</li>`).join('')}</ul></div></details>`;
 }
 function pintarMenu() {
   pintarLista();
@@ -2686,12 +2791,12 @@ function pintarMenu() {
     ${d.comidas.map((c) => `<div class="card comida"><div class="cab"><span class="ico">${ICO_COMIDA(c.comida)}</span><div><span class="chico">${esc(c.comida)}</span><b>${esc(c.platillo)}</b></div></div>
       <div class="tags"><span class="tag">${esc(c.kcal)} kcal</span><span class="tag prot">${esc(c.proteina)} g proteína</span></div>
       <ul class="ingr">${(c.ingredientes || []).map((x) => (x.unidad ? `<li><span>${esc(x.alimento)}</span><b>${esc(cantTxt(x.cantidad, x.unidad))}</b></li>` : `<li><span>${esc(x.alimento)}</span><b>${esc(x.cantidad)}</b></li>`)).join('')}</ul></div>`).join('')}
-    <details class="bloque"><summary><span>🛒 Lista del súper<small>Para 1 semana</small></span></summary><div class="cuerpo">
+    <details class="bloque"><summary><span>${SI('carrito', '🛒')}Lista del súper<small>Para 1 semana</small></span></summary><div class="cuerpo">
       <div class="nota">${esc(paraTxt(m))}</div>
       <ul class="ingr">${lista.map((x) => (x.t ? `<li><span>${esc(x.t)}</span></li>` : `<li><span>${esc(x.n)}${x.d ? `<small>${esc(x.d)}</small>` : ''}</span><b>${esc(x.c)}</b></li>`)).join('')}</ul>
       <button class="btn borde" data-copialista="1">Copiar la lista</button></div></details>
-    <details class="bloque"><summary><span>🍱 Meal prep<small>Unas 2 horas a la semana</small></span></summary><div class="cuerpo"><ol class="pasos">${(m.meal_prep || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></details>
-    <details class="bloque"><summary><span>🧊 Cómo guardarlo</span></summary><div class="cuerpo"><ul class="ingr">${(m.guardar || []).map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul></div></details>
+    <details class="bloque"><summary><span>${SI('caja', '🍱')}Meal prep<small>Unas 2 horas a la semana</small></span></summary><div class="cuerpo"><ol class="pasos">${(m.meal_prep || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></details>
+    <details class="bloque"><summary><span>${SI('frio', '🧊')}Cómo guardarlo</span></summary><div class="cuerpo"><ul class="ingr">${(m.guardar || []).map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul></div></details>
     <div class="fila" style="margin-bottom:12px"><button class="btn borde" data-descarga="1">Descargar PDF</button><button class="btn borde" data-copiamenu="1">Copiar menú</button></div>`;
 }
 
@@ -2833,7 +2938,7 @@ const CACO = `<details style="margin-top:4px"><summary class="sub" style="cursor
     <li><b>Etapa 3:</b> 3 min trotando + 1 min caminando.</li>
     <li><b>Etapa 4:</b> 5 min trotando + 1 min caminando.</li>
     <li><b>Etapa 5:</b> 8 min trotando + 1 min caminando.</li>
-    <li><b>Etapa 6:</b> corres toda la distancia sin parar 💪</li>
+    <li><b>Etapa 6:</b> corres toda la distancia sin parar${EMT(' 💪')}</li>
   </ol>
   <ul class="lista" style="margin-top:6px">
     <li><span>✓ Trota a un ritmo en el que puedas platicar.</span></li>
@@ -2883,7 +2988,7 @@ function pintarCorrer() {
         <div class="barra"><i style="width:${Math.min(100, m.maxKm / 5 * 100)}%"></i></div><div class="chico" style="margin-top:6px">${m.maxKm} de 5 km</div>`;
     } else {
       const baja = m.primer5.seg - aDist(m.mejor5, m.dist), falta = aDist(m.mejor5, m.dist) - m.metaSeg;
-      texto = `<div class="sub">${baja >= 5 ? `Ya bajaste <b style="color:var(--texto)">${tiempoTxt(baja)}</b> desde tu primera prueba de ${kmTxt(m.dist)}. ` : ''}${falta > 0 ? `Te faltan ${tiempoTxt(falta)} para tu meta: corre 1 o 2 veces por semana a ritmo cómodo y repite la prueba al cerrar cada fase.` : 'Ya llegaste a tu meta de tiempo 💪 Ahora a sostenerla y disfrutar tu carrera.'}</div>
+      texto = `<div class="sub">${baja >= 5 ? `Ya bajaste <b style="color:var(--texto)">${tiempoTxt(baja)}</b> desde tu primera prueba de ${kmTxt(m.dist)}. ` : ''}${falta > 0 ? `Te faltan ${tiempoTxt(falta)} para tu meta: corre 1 o 2 veces por semana a ritmo cómodo y repite la prueba al cerrar cada fase.` : 'Ya llegaste a tu meta de tiempo.' + EMT(' 💪') + ' Ahora a sostenerla y disfrutar tu carrera.'}</div>
         ${m.pct ? `<div class="chico" style="margin-top:6px">Meta calculada: ${Math.round(m.pct * 100)}% menos que tu primera prueba, lo esperado para quien corre con constancia hasta el final del programa.</div>` : ''}`;
     }
     prueba = `<div class="card"><div class="etq run">Tu running</div><div style="margin-top:8px">${texto}</div><ul class="lista" style="margin-top:8px">${filas.join('')}</ul>
@@ -2913,7 +3018,7 @@ function pintarCorrer() {
     const dias = Math.round((new Date(k.fecha + 'T12:00') - new Date(D.hoy + 'T12:00')) / 864e5), cal = linksCalendario(k);
     carrera = `<div class="card run"><div class="etq run">Tu carrera final</div><div class="grande" style="font-size:22px">${esc(k.nombre)}</div>
       <div class="sub">${esc(cap(fechaLarga(k.fecha)))} · ${esc(k.distancia)}${k.ciudad ? ' · ' + esc(k.ciudad) : ''}</div>
-      <div class="sub" style="margin-top:6px;color:var(--texto)">${dias > 0 ? `Faltan <b>${dias} días</b>` : dias === 0 ? '<b>Es hoy. A disfrutarla 💪</b>' : 'Ya pasó. Bien ahí ✅'}</div>
+      <div class="sub" style="margin-top:6px;color:var(--texto)">${dias > 0 ? `Faltan <b>${dias} días</b>` : dias === 0 ? '<b>Es hoy. A disfrutarla' + EMT(' 💪') + '</b>' : 'Ya pasó. Bien ahí' + EMT(' ✅')}</div>
       ${k.propia ? '<div class="chico" style="margin-top:6px">Por tu cuenta: corre tu distancia ese día, con reloj o Strava, como si fuera carrera oficial.</div>' : ''}
       ${dias >= 0 ? `<div class="chico" style="margin-top:12px">Agéndala en tu calendario</div>
       <a class="btn borde" href="${cal.g}" target="_blank" rel="noopener">Google Calendar</a>
@@ -3026,24 +3131,31 @@ function vistaAyuda() {
 function vistaRecursos() {
   const wa = D.whatsapp ? `https://wa.me/${D.whatsapp}` : 'https://wa.me/';
   return `<section data-v="recursos">
-    <a class="recurso" href="recursos/protocolo.pdf" target="_blank"><div class="ic">🧭</div><div><b>Protocolo de Contingencia</b><span>Qué hacer cuando tu día se complica</span></div></a>
-    <a class="recurso" href="recursos/guia.pdf" target="_blank"><div class="ic">📘</div><div><b>Guía del Cliente</b><span>Cómo funciona tu programa</span></div></a>
-    <a class="recurso" href="recursos/meal-prep.pdf" target="_blank"><div class="ic">🥗</div><div><b>Guía de Meal Prep</b><span>Tu comida de la semana en una tarde</span></div></a>
-    <a class="recurso" href="${TRAINERIZE}" target="_blank" rel="noopener"><div class="ic">💪</div><div><b>Trainerize</b><span>Tus rutinas, peso y fotos</span></div></a>
-    <a class="recurso" href="${GPT}" target="_blank" rel="noopener"><div class="ic">🤖</div><div><b>IA de Nutrición ASF</b><span>Tu plan de comidas y porciones por foto</span></div></a>
-    <a class="recurso" href="${wa}" target="_blank" rel="noopener"><div class="ic">💬</div><div><b>WhatsApp con Angel</b><span>Dudas, salud y ajustes</span></div></a>
+    <a class="recurso" href="recursos/protocolo.pdf" target="_blank"><div class="ic">${SI('brujula', '🧭')}</div><div><b>Protocolo de Contingencia</b><span>Qué hacer cuando tu día se complica</span></div></a>
+    <a class="recurso" href="recursos/guia.pdf" target="_blank"><div class="ic">${SI('libro', '📘')}</div><div><b>Guía del Cliente</b><span>Cómo funciona tu programa</span></div></a>
+    <a class="recurso" href="recursos/meal-prep.pdf" target="_blank"><div class="ic">${SI('caja', '🥗')}</div><div><b>Guía de Meal Prep</b><span>Tu comida de la semana en una tarde</span></div></a>
+    <a class="recurso" href="${TRAINERIZE}" target="_blank" rel="noopener"><div class="ic">${SI('pesa', '💪')}</div><div><b>Trainerize</b><span>Tus rutinas, peso y fotos</span></div></a>
+    <a class="recurso" href="${GPT}" target="_blank" rel="noopener"><div class="ic">${SI('ia', '🤖')}</div><div><b>IA de Nutrición ASF</b><span>Tu plan de comidas y porciones por foto</span></div></a>
+    <a class="recurso" href="${wa}" target="_blank" rel="noopener"><div class="ic">${SI('chat', '💬')}</div><div><b>WhatsApp con Angel</b><span>Dudas, salud y ajustes</span></div></a>
   </section>`;
 }
 
 // ---------- NAVEGACIÓN ----------
-let tabActual = 'hoy';
+let tabActual = 'hoy', tabAntes = 'hoy';
 function activar(t) {
   if (document.body.classList.contains('menu2')) t = t === 'dia' ? 'comida' : t === 'recursos' ? 'ayuda' : t;
+  if (t === 'ayuda' && tabActual !== 'ayuda') tabAntes = tabActual;
   tabActual = t;
   const ab = document.getElementById('ayudaBtn'); if (ab) ab.classList.toggle('on', t === 'ayuda');
   document.querySelectorAll('section[data-v]').forEach((s) => s.classList.toggle('on', s.dataset.v === t));
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   const sc = document.querySelector('.scroll'); sc.scrollTop = 0; window.scrollTo(0, 0);
+}
+// Cierra la ayuda subiéndola y regresa a la pestaña de antes.
+function cerrarAyuda() {
+  const s = document.querySelector('section[data-v="ayuda"]');
+  if (!s || !document.body.classList.contains('menu2') || matchMedia('(prefers-reduced-motion: reduce)').matches) return activar(tabAntes);
+  s.classList.add('sube'); setTimeout(() => { s.classList.remove('sube'); activar(tabAntes); }, 200);
 }
 document.getElementById('nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) activar(b.dataset.t); });
 
