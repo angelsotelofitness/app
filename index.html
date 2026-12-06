@@ -303,6 +303,28 @@ body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
 .fdatos b { display: block; font-size: 20px; color: var(--lima); font-variant-numeric: tabular-nums; }
 .ffrase { font-size: 14px; color: var(--suave); margin-top: 20px; opacity: 0; animation: fsube .4s ease 1s forwards; }
 @keyframes fsube { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Animaciones de la app (5 dic 2026, Angel: "que se vea profesional todo"); en la app de entrenamiento y en el menú nuevo */
+/* Descanso: sube al empezar y baja al saltarlo o al terminar */
+.edescanso { display: flex !important; transform: translateY(calc(100% + 40px)); opacity: 0; pointer-events: none; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+.edescanso.on { transform: none; opacity: 1; pointer-events: auto; }
+/* Sesión: entra y sale */
+#entreno.on { animation: entsube .26s cubic-bezier(.2,.8,.2,1); }
+#entreno.sale { animation: entbaja .22s ease forwards; }
+@keyframes entsube { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes entbaja { to { transform: translateY(24px); opacity: 0; } }
+/* Serie hecha y chips: rebote corto */
+.efila.pop .eok { animation: okpop .32s cubic-bezier(.2,1.6,.4,1); }
+.pop { animation: okpop .32s cubic-bezier(.2,1.6,.4,1); }
+@keyframes okpop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+/* GIF grande y cambiar ejercicio: se abren suave */
+.egrande:not([hidden]), .ealtbox:not([hidden]) { animation: abre .22s ease; }
+@keyframes abre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* Desplegables: el contenido aparece suave */
+body.menu2 details[open] > .cuerpo, #entreno details[open] > .seg { animation: abre .22s ease; }
+/* Respuesta al toque en botones */
+body.menu2 .btn, body.menu2 .chip, body.menu2 .hoyfila, body.menu2 nav button, body.menu2 .ayudabtn, #entreno .ebtn, #entreno .ecamb, #entreno .eok, #entreno .emini, .rpebarra button, .rpechip { transition: transform .12s ease, background-color .15s ease, color .15s ease; }
+body.menu2 .btn:active, body.menu2 .chip:active, body.menu2 .hoyfila:active, body.menu2 nav button:active, body.menu2 .ayudabtn:active, #entreno .ebtn:active, #entreno .ecamb:active, #entreno .eok:active, #entreno .emini:active, .rpechip:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -361,7 +383,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '0cc840ab16d9', VERSION_TXT = '5 dic, 22:56'; // los pone publicar-app.js
+const VERSION = '83eb73569afa', VERSION_TXT = '5 dic, 22:58'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -749,7 +771,9 @@ function abrirEnt() {
 }
 function cerrarEnt() {
   ENT.abierto = false; clearInterval(ENT.reloj); document.body.style.overflow = '';
-  const el = document.getElementById('entreno'); if (el) el.classList.remove('on'); paraDescanso(); refrescarHoy();
+  const el = document.getElementById('entreno');
+  if (el && el.classList.contains('on')) { el.classList.add('sale'); setTimeout(() => { if (!ENT.abierto) el.classList.remove('on'); el.classList.remove('sale'); }, 220); }
+  paraDescanso(); refrescarHoy();
 }
 function pintarReloj() { const r = document.getElementById('ereloj'); if (!r) return; const e = entDe(); r.textContent = e && e.ini ? mmss(Math.floor(((e.fin || Date.now()) - e.ini) / 1000)) : '0:00'; }
 function pintarConteo() {
@@ -1007,13 +1031,14 @@ function conectarEnt(el) {
       if (kg) kg.value = valTxt(s[0]); if (rp) rp.value = valTxt(s[1]);
       if (document.activeElement && row.contains(document.activeElement)) document.activeElement.blur();
       row.classList.toggle('ok', hecho); proponer(pos); pintarConteo(); pintarReloj();
+      if (hecho) { row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop'); }
       if (hecho) { try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} empiezaDescanso(descanso); }
       return;
     }
     if (b.dataset.erpe) {
       const v = +b.dataset.v; let r = null;
       editar((e) => { const x = fila(e, b.dataset.erpe); x.r = r = x.r === v ? null : v; });
-      b.parentNode.querySelectorAll('[data-erpe]').forEach((q) => q.classList.toggle('on', +q.dataset.v === r)); return;
+      b.parentNode.querySelectorAll('[data-erpe]').forEach((q) => q.classList.toggle('on', +q.dataset.v === r)); if (r) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } return;
     }
     if (b.dataset.egif) {
       const g = tarjeta(b.dataset.egif).querySelector('.egrande'), img = g.querySelector('img[data-src]');
