@@ -357,7 +357,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '496f35479c3c', VERSION_TXT = '5 dic, 22:44'; // los pone publicar-app.js
+const VERSION = 'c8e6ae10320c', VERSION_TXT = '5 dic, 22:48'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -801,11 +801,12 @@ function pintarEnt() {
       ${e.fin ? '<span class="ehecha">Hecha ✓</span>' : '<button class="ebtn lima" data-eterminar="1">Terminar</button>'}</div>
     <div class="ecuerpo" id="ecuerpo">
       ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="rpechip" data-erpescambiar="1">${e.rpe ? `<b>${e.rpe}</b><span>Esfuerzo · ${RPE_TXT[e.rpe][0]}</span><i>Cambiar</i>` : '<span>¿Qué tan pesada estuvo? Califícala</span><i>›</i>'}</button><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
-      <div class="einfo"><div class="etq">${esc(e.fase)} · ${esc(F.nom)} · semana ${sem}</div>
+      <div class="einfo"><div class="etq">Vas en la fase ${esc(e.fase.slice(1))} · ${esc(F.nom)} · semana ${sem}</div>
         <div class="chico" style="margin-top:4px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''}</div>
-        ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión, equipo o fase</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}${opc('fase', [['F1', 'Fase 1'], ['F2', 'Fase 2'], ['F3', 'Fase 3']])}</details>`}</div>
+        ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión o equipo</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}</details>`}</div>
       ${cuerpo}
       ${e.fin ? '' : '<button class="btn lima" data-eterminar="1">Terminar sesión</button><div class="chico" style="text-align:center;margin-top:8px">Si no te dio tiempo de todo, termínala igual: lo que hiciste cuenta.</div>'}
+      <button class="rpeomitir" style="display:block;margin:18px auto 0" data-ecero="1">Borrar lo de hoy y empezar de cero</button>
     </div>
     <div id="edescanso" class="edescanso"></div>`;
   pintarReloj(); pintarConteo(); pintarDescanso();
@@ -1033,6 +1034,11 @@ function conectarEnt(el) {
       pintarEnt(); return;
     }
     if (b.dataset.erpescambiar) return abrirRpe();
+    if (b.dataset.ecero) {
+      if (!confirm('Se borran las series que registraste hoy en esta sesión. ¿Empezar de cero?')) return;
+      const e = entDe() || entNuevo(); paraDescanso(); entGuardar({ plan: e.plan, ses: e.ses, fase: faseDe(D.cliente).fase, x: {} }); pintarEnt();
+      const c = document.getElementById('ecuerpo'); if (c) c.scrollTop = 0; return;
+    }
     if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
   });
 }
