@@ -423,6 +423,17 @@ body.menu2 .ayudabtn.on::before { content: '✕'; font-size: 16px; }
 .pgrande img { width: 100%; height: 100%; object-fit: cover; }
 .pvisor { margin: 10px 0 14px; border-radius: 16px; overflow: hidden; background: #000; max-height: 62vh; display: grid; place-items: center; }
 .pvisor img { max-width: 100%; max-height: 62vh; object-fit: contain; }
+/* Guía de fotos (6 dic 2026) */
+.psil { width: 70px; height: 140px; flex: none; fill: none; stroke: var(--lima); stroke-width: 2.2; stroke-dasharray: 5 4; stroke-linecap: round; }
+.psil.chica { width: 30px; height: 60px; stroke-width: 3; stroke-dasharray: none; opacity: .8; }
+.pguia { display: flex; gap: 16px; align-items: center; margin: 10px 0 6px; }
+.pguia b { font-size: 17px; }
+.pguia p { margin: 4px 0 0; color: var(--suave); font-size: 14px; line-height: 1.45; }
+.pguia.chica .psil { width: 44px; height: 88px; }
+.pguia.chica + .pguia.chica { margin-top: 4px; }
+.pconsejos { margin: 8px 0 14px; padding-left: 18px; color: var(--suave); font-size: 14px; line-height: 1.5; }
+.pconsejos li + li { margin-top: 4px; }
+.pguia, .pconsejos { text-align: left; }
 </style>
 </head>
 <body>
@@ -481,7 +492,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '7a62ad5dec15', VERSION_TXT = '5 dic, 23:52'; // los pone publicar-app.js
+const VERSION = '4f45caab24c6', VERSION_TXT = '6 dic, 00:12'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1547,7 +1558,7 @@ function pintarProgreso() {
   const hoyF = D.hoy, fechas = fechasProg(), conNube = hayNube();
   const tile = (f, pose, nom, editable) => {
     const x = progDe(f, pose), sub = progSubiendo[f + pose];
-    const dentro = sub ? '<span class="chico">Subiendo…</span>' : x && x.mini ? `<img src="data:image/jpeg;base64,${x.mini}" alt="${nom}">` : x ? SI('camara', '📷') : `${SI('camara', '📷')}<span class="chico">Tomar</span>`;
+    const dentro = sub ? '<span class="chico">Subiendo…</span>' : x && x.mini ? `<img src="data:image/jpeg;base64,${x.mini}" alt="${nom}">` : x ? SI('camara', '📷') : editable ? `${siluetaSvg(pose, 'chica')}<span class="chico">Tomar</span>` : '<span class="chico">—</span>';
     return `<button class="ptile${x ? ' lleno' : ''}" ${x ? `data-pver="${esc(x.id)}"` : editable && conNube ? `data-ptomar="${pose}"` : 'disabled'}>${dentro}<b>${nom}</b></button>`;
   };
   const hoyTiene = POSES.some(([p]) => progDe(hoyF, p));
@@ -1565,7 +1576,7 @@ function pintarProgreso() {
   el.innerHTML = `<h2>Fotos de avance</h2><div class="card">
     <div class="etq">${hoyTiene ? 'Tus fotos de hoy' : 'Tómate tus fotos'}</div>
     <div class="ptiles">${POSES.map(([p, n]) => tile(hoyF, p, n, true)).join('')}</div>
-    <div class="chico" style="margin-top:8px">${conNube ? 'Misma luz, mismo lugar y ropa ajustada. Tómalas un día antes de cada sesión con Angel. Solo las ven tú y Angel.' : 'Las fotos se suben desde la app de tu celular.'}</div>
+    ${conNube ? `<details class="bloque" style="margin-top:10px"><summary><span>${SI('camara', '📷')}Cómo tomarlas<small>Tómalas un día antes de cada sesión con Angel. Solo las ven tú y Angel.</small></span></summary><div class="cuerpo"><ul class="pconsejos">${GUIA_FOTOS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${POSES.map(([p, n]) => `<div class="pguia chica">${siluetaSvg(p)}<div><b>${n}</b><p>${esc(POSE_TIP[p])}</p></div></div>`).join('')}</div></details>` : '<div class="chico" style="margin-top:8px">Las fotos se suben desde la app de tu celular.</div>'}
     ${comp}${hist ? `<details class="bloque" style="margin-top:14px"><summary><span>${SI('camara', '📷')}Fotos anteriores<small>${fechas.length - (hoyTiene ? 1 : 0)} ${fechas.length - (hoyTiene ? 1 : 0) === 1 ? 'fecha' : 'fechas'}</small></span></summary><div class="cuerpo">${hist}</div></details>` : ''}
   </div><input type="file" id="progIn" accept="image/*" hidden>`;
   cargarComparadas();
@@ -1593,7 +1604,7 @@ async function verProgreso(id) {
     ${x.fecha === D.hoy ? `<button class="btn borde" data-pcambiar="${x.pose}">Tomar otra</button>` : ''}<button class="rpeomitir" data-pborrar="${esc(id)}">Borrar esta foto</button>`, (hj) => {
     hj.addEventListener('click', async (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.pcambiar) { cerrarHoja(); pedirFotoProg(b.dataset.pcambiar); return; }
+      if (b.dataset.pcambiar) { const p = b.dataset.pcambiar; cerrarHoja(); setTimeout(() => guiaFoto(p), 260); return; }
       if (b.dataset.pborrar) {
         if (!confirm('¿Borrar esta foto? Se va a la papelera.')) return;
         try { const r = await nube('app_progreso', { borrar: b.dataset.pborrar }); FOTOSP = r.fotos || []; guardarJ(claveProg(), FOTOSP); } catch (e) { alert('No se pudo borrar. Inténtalo otra vez.'); return; }
@@ -1603,13 +1614,33 @@ async function verProgreso(id) {
   });
   if (!PROG_FULL[id]) { try { const r = await nube('app_progreso', { ver: id }); PROG_FULL[id] = `data:${r.tipo};base64,${r.imagen}`; const im = document.getElementById('pvisorImg'); if (im) im.src = PROG_FULL[id]; } catch (e) {} }
 }
+const SILUETA = {
+  frente: '<circle cx="50" cy="22" r="12"/><rect x="37" y="40" width="26" height="70" rx="10"/><path d="M37 46 L28 108 M63 46 L72 108 M44 110 L42 190 M56 110 L58 190"/>',
+  lado: '<circle cx="50" cy="22" r="12"/><rect x="41" y="40" width="18" height="70" rx="8"/><path d="M50 48 L53 106 M47 110 L45 190 M53 110 L55 190"/>',
+  espalda: '<circle cx="50" cy="22" r="12"/><rect x="37" y="40" width="26" height="70" rx="10"/><path d="M37 46 L28 108 M63 46 L72 108 M44 110 L42 190 M56 110 L58 190 M50 46 L50 104"/>',
+};
+const POSE_TIP = {
+  frente: 'De frente a la cámara, pies a la altura de los hombros y brazos sueltos a los lados.',
+  lado: 'Gira a tu derecha para quedar de perfil. Brazos sueltos a los lados, sin taparte el abdomen.',
+  espalda: 'De espaldas a la cámara, con la misma postura que la de frente.',
+};
+const GUIA_FOTOS = ['Mismo lugar, misma luz y a la misma hora. Lo ideal: en la mañana, en ayunas.', 'Ropa ajustada o short, y que siempre sea la misma.', 'Celular a la altura del pecho y a unos 2 metros. Pídele a alguien que te la tome o usa el temporizador.', 'De cuerpo completo: de la cabeza a los pies.', 'Postura natural: relajado, sin meter panza ni sacar pecho.'];
+const siluetaSvg = (pose, cls = '') => `<svg class="psil ${cls}" viewBox="0 0 100 200" aria-hidden="true">${SILUETA[pose]}</svg>`;
+function guiaFoto(pose) {
+  const nom = (POSES.find(([p]) => p === pose) || [, ''])[1];
+  abrirHoja(`<div class="rpeetq">Foto de ${nom.toLowerCase()}</div><div class="pguia">${siluetaSvg(pose)}<div><b>${esc(nom)}</b><p>${esc(POSE_TIP[pose])}</p></div></div>
+    <ul class="pconsejos">${GUIA_FOTOS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <button class="btn lima" data-pir="${pose}">Tomar foto de ${nom.toLowerCase()}</button>`, (hj) => {
+    hj.addEventListener('click', (ev) => { const b = ev.target.closest('[data-pir]'); if (b) { pedirFotoProg(b.dataset.pir); cerrarHoja(); } });
+  });
+}
 function pedirFotoProg(pose) {
   const inp = document.getElementById('progIn'); if (!inp) return;
   inp.value = ''; inp.onchange = () => { if (inp.files[0]) subirProgreso(pose, inp.files[0]); }; inp.click();
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('#progBox [data-ptomar], #progBox [data-pver], #progBox [data-ppose]'); if (!t) return;
-  if (t.dataset.ptomar) return pedirFotoProg(t.dataset.ptomar);
+  if (t.dataset.ptomar) return guiaFoto(t.dataset.ptomar);
   if (t.dataset.pver) return verProgreso(t.dataset.pver);
   if (t.dataset.ppose) { progComp.pose = t.dataset.ppose; pintarProgreso(); }
 });
