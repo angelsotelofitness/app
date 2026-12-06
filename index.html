@@ -325,6 +325,28 @@ body.menu2 details[open] > .cuerpo, #entreno details[open] > .seg { animation: a
 body.menu2 .btn, body.menu2 .chip, body.menu2 .hoyfila, body.menu2 nav button, body.menu2 .ayudabtn, #entreno .ebtn, #entreno .ecamb, #entreno .eok, #entreno .emini, .rpebarra button, .rpechip { transition: transform .12s ease, background-color .15s ease, color .15s ease; }
 body.menu2 .btn:active, body.menu2 .chip:active, body.menu2 .hoyfila:active, body.menu2 nav button:active, body.menu2 .ayudabtn:active, #entreno .ebtn:active, #entreno .ecamb:active, #entreno .eok:active, #entreno .emini:active, .rpechip:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Cómo se hace, peso y cardio (5 dic 2026) */
+.ever { display: block; margin-top: 4px; background: none; border: 0; padding: 0; color: var(--lima); font: 600 13px Poppins, sans-serif; cursor: pointer; }
+.ecomo { text-align: left; color: #1a1a1a; padding: 10px 8px 4px; } .ecomo b { font-size: 14px; } .ecomo ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.45; } .ecomo li + li { margin-top: 4px; }
+#hojaCapa { display: none; position: fixed; inset: 0; z-index: 30; max-width: 430px; margin: 0 auto; }
+#hojaCapa.on { display: block; }
+@media (min-width: 600px) { #hojaCapa { position: absolute; } }
+#hojaCapa .rpefondo { animation: rpefondo .22s ease; } #hojaCapa.baja .rpehoja { animation: rpebaja .24s ease forwards; } #hojaCapa.baja .rpefondo { animation: rpefondo .24s ease reverse forwards; }
+.pesobox { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 8px; }
+.pesobox input { width: 140px; height: 64px; text-align: center; font: 800 36px Poppins, sans-serif; color: var(--texto); background: #1d211b; border: 1.5px solid #3a4035; border-radius: 16px; outline: none; }
+.pesobox input::placeholder { color: #7d8577; font-weight: 600; } .pesobox input:focus { border-color: var(--lima); }
+.pesobox span { color: var(--tenue); font-size: 16px; }
+.pesobtn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--texto); font: 600 24px Poppins, sans-serif; cursor: pointer; touch-action: manipulation; }
+.pesobtn:active { transform: scale(.92); }
+input.mal { border-color: var(--rojo) !important; }
+.ctipos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.ctipos button { height: 40px; border-radius: 10px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--texto); font: 500 13px Poppins, sans-serif; cursor: pointer; transition: background-color .15s ease; }
+.ctipos button.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); font-weight: 700; }
+.cdatos { display: flex; gap: 10px; margin-top: 14px; } .cdatos label { flex: 1; text-align: left; } .cdatos label[hidden] { display: none; }
+.cdatos span, .cesf > span { display: block; font-size: 12px; color: var(--tenue); margin-bottom: 4px; text-align: left; } .cdatos i, .cesf i { font-style: normal; opacity: .7; }
+.cdatos input { width: 100%; height: 52px; text-align: center; font: 700 22px Poppins, sans-serif; color: var(--texto); background: #1d211b; border: 1.5px solid #3a4035; border-radius: 12px; outline: none; }
+.cdatos input:focus { border-color: var(--lima); } .cdatos input::placeholder { color: #7d8577; font-weight: 500; }
+.cesf { margin: 14px 0 4px; }
 </style>
 </head>
 <body>
@@ -383,7 +405,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '83eb73569afa', VERSION_TXT = '5 dic, 22:58'; // los pone publicar-app.js
+const VERSION = '182bf85b2590', VERSION_TXT = '5 dic, 23:07'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -476,6 +498,7 @@ function pintar() {
   cabeceraMenu(menuNuevo());
   TR = leerJ(claveTR(), null);
   ((TR && TR.filas) || []).forEach((x) => { if (x[2] && trPeso(x[1]) && !c.peso.some((p) => p[0] === x[0])) c.peso.push([x[0], parseFloat(x[1].replace(',', '.'))]); });
+  if (menuNuevo()) for (let i = 0; i < 35; i++) { const f = mas(D.hoy, -i), p = leerJ(claveDia(f), {}).peso; if (p != null) { c.peso = c.peso.filter((x) => x[0] !== f); c.peso.push([f, p]); } }
   c.peso.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const h = new Date().getHours();
   document.getElementById('saludo').textContent = h < 12 ? 'Buen día' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
@@ -686,6 +709,103 @@ const EJ = {
   fem_toalla: ['Curl femoral con toalla deslizando en el piso', null, 'femoral', 'nada'], pant_escalon: ['Pantorrilla a una pierna en escalón', '6HmFgmx', 'pant', 'nada'],
   piernas_acost: ['Elevación de piernas acostado', 'WhuFnR7', 'core', 'nada'], bicho: ['Bicho muerto', 'iny3m5y', 'core', 'nada'],
 };
+// Cómo se hace cada ejercicio (5 dic 2026, pedido de Angel): 3 o 4 pasos cortos en español; el último suele ser el cuidado principal.
+const INS = {
+  bp_db: ['Acuéstate en el banco con una mancuerna en cada mano a la altura del pecho, pies firmes en el piso.', 'Empuja hacia arriba hasta casi estirar los brazos, sin chocar las mancuernas.', 'Baja lento hasta sentir que el pecho se estira, codos a unos 45° del cuerpo.', 'Escápulas juntas y hacia abajo todo el tiempo; no despegues la cadera.'],
+  lat_ab: ['Siéntate con los muslos bajo el soporte y toma la barra más abierta que tus hombros.', 'Saca el pecho y jala la barra hacia la parte alta del pecho llevando los codos hacia abajo.', 'Sube controlando hasta estirar los brazos.', 'No te eches hacia atrás ni jales con el cuello.'],
+  lat_neu: ['Siéntate con los muslos bajo el soporte y toma el agarre neutro (palmas frente a frente).', 'Jala hacia el pecho llevando los codos pegados hacia las costillas.', 'Sube lento hasta estirar los brazos y sentir la espalda.', 'Pecho arriba; el movimiento sale de la espalda, no de los brazos.'],
+  inc_maq: ['Ajusta el asiento para que las manijas queden a la altura de la parte alta del pecho.', 'Empuja hacia arriba y al frente hasta casi estirar los brazos.', 'Regresa lento hasta sentir el estiramiento del pecho.', 'Espalda y cabeza pegadas al respaldo.'],
+  inc_db: ['Acuéstate en el banco inclinado (30 a 45°) con las mancuernas a los lados del pecho.', 'Empuja hacia arriba hasta casi estirar los brazos.', 'Baja lento hasta la altura del pecho, codos un poco abajo de los hombros.', 'Escápulas juntas; no arquees de más la espalda baja.'],
+  fly_maq: ['Ajusta el asiento para que las manijas queden a la altura del pecho.', 'Con los codos un poco doblados, junta las manijas al frente como si abrazaras un árbol.', 'Abre lento hasta sentir el pecho estirado, sin pasar la línea de los hombros.', 'Los codos no cambian de ángulo durante el movimiento.'],
+  press_maq: ['Ajusta el asiento para que las manijas queden a la altura de la mitad del pecho.', 'Empuja al frente hasta casi estirar los brazos.', 'Regresa lento sin dejar que el peso toque la pila.', 'Espalda pegada al respaldo y hombros abajo.'],
+  remo_maq: ['Siéntate con el pecho contra el soporte y toma el agarre neutro.', 'Jala llevando los codos hacia atrás, pegados al cuerpo, y junta las escápulas.', 'Regresa lento hasta estirar los brazos.', 'No te despegues del soporte ni encojas los hombros.'],
+  remo_polea: ['Siéntate con las rodillas un poco dobladas y la espalda recta.', 'Jala el agarre hacia el ombligo llevando los codos atrás.', 'Regresa lento estirando los brazos, sin redondear la espalda.', 'El torso casi no se mueve: trabaja la espalda, no el balanceo.'],
+  remo_1: ['Apoya una mano y una rodilla en el banco; espalda recta y paralela al piso.', 'Con la otra mano jala la mancuerna hacia la cadera, codo pegado al cuerpo.', 'Baja lento hasta estirar el brazo.', 'No gires el torso para subir más peso.'],
+  remo_inc: ['Acuéstate boca abajo en el banco inclinado con una mancuerna en cada mano.', 'Jala las mancuernas hacia las costillas juntando las escápulas.', 'Baja lento hasta estirar los brazos.', 'Pecho pegado al banco todo el tiempo.'],
+  lat_db: ['De pie, una mancuerna a cada lado, codos un poco doblados.', 'Sube los brazos hacia los lados hasta la altura de los hombros.', 'Baja lento, sin dejar caer las mancuernas.', 'Sin impulso: si tienes que balancearte, baja el peso.'],
+  lat_pol: ['Párate de lado a la polea baja y toma el agarre con la mano de afuera.', 'Sube el brazo hacia el lado hasta la altura del hombro, codo un poco doblado.', 'Baja lento resistiendo la polea.', 'Hombro abajo, lejos de la oreja.'],
+  hom_db: ['Siéntate con la espalda apoyada y las mancuernas a la altura de los hombros.', 'Empuja hacia arriba hasta casi estirar los brazos.', 'Baja lento hasta la altura de las orejas.', 'Abdomen firme; no arquees la espalda baja.'],
+  facepull: ['Pon la polea a la altura de la cara y toma la cuerda con las palmas hacia abajo.', 'Jala hacia la cara separando las manos y llevando los codos altos y atrás.', 'Regresa lento hasta estirar los brazos.', 'Piensa en juntar las escápulas, no en jalar con los brazos.'],
+  pajaros_maq: ['Siéntate de frente al respaldo de la máquina y toma las manijas con los brazos al frente.', 'Abre los brazos hacia atrás hasta la línea de los hombros.', 'Regresa lento al frente.', 'Codos un poco doblados y hombros abajo.'],
+  pullover_pol: ['De frente a la polea alta, toma la cuerda e inclínate un poco al frente.', 'Con los brazos casi rectos, lleva la cuerda hacia los muslos.', 'Regresa lento hasta que los brazos queden arriba de la cabeza.', 'Los codos no se doblan más: el movimiento es de la espalda.'],
+  lagartija: ['Manos un poco más abiertas que los hombros y cuerpo recto de la cabeza a los talones.', 'Baja el pecho hasta casi tocar el piso, codos a unos 45°.', 'Empuja hasta estirar los brazos.', 'Abdomen y glúteos apretados: que no se caiga la cadera.'],
+  fondos_maq: ['Arrodíllate o párate en la plataforma y toma las barras.', 'Baja doblando los codos hacia atrás hasta unos 90°.', 'Empuja hasta estirar los brazos.', 'Más asistencia = más fácil; ajústala para llegar a tus reps.'],
+  fondos_banco: ['Apoya las manos en la orilla del banco o silla, dedos al frente, piernas estiradas o dobladas.', 'Baja doblando los codos hacia atrás hasta unos 90°.', 'Empuja hasta estirar los brazos.', 'Espalda cerca del banco; no bajes de más si molesta el hombro.'],
+  curl_db: ['De pie, una mancuerna en cada mano con las palmas al frente.', 'Sube las mancuernas doblando los codos, sin moverlos de los lados.', 'Baja lento hasta estirar los brazos.', 'Sin balancear el cuerpo.'],
+  martillo: ['De pie, una mancuerna en cada mano con las palmas frente a frente.', 'Sube doblando los codos, manteniendo las palmas así.', 'Baja lento hasta estirar los brazos.', 'Codos quietos a los lados.'],
+  curl_inc: ['Siéntate en un banco inclinado con los brazos colgando a los lados.', 'Sube las mancuernas doblando los codos, palmas al frente.', 'Baja lento hasta estirar completamente.', 'Los codos se quedan atrás: no los adelantes.'],
+  curl_pol: ['De frente a la polea baja, toma la barra o agarre con las palmas hacia arriba.', 'Sube doblando los codos sin moverlos de los lados.', 'Baja lento resistiendo la polea.', 'Cuerpo quieto, sin echarte hacia atrás.'],
+  tri_pol: ['De frente a la polea alta, toma el agarre con los codos pegados al cuerpo.', 'Empuja hacia abajo hasta estirar los brazos.', 'Sube lento hasta que los antebrazos queden paralelos al piso.', 'Solo se mueven los antebrazos; codos fijos.'],
+  tri_cuerda: ['De espaldas a la polea, toma la cuerda por arriba de la cabeza, un pie adelante.', 'Estira los brazos hacia el frente y arriba.', 'Regresa lento doblando los codos detrás de la cabeza.', 'Codos apuntando al frente, cerca de la cabeza.'],
+  patada_pol: ['Inclínate al frente con la polea baja y el codo pegado al cuerpo, doblado a 90°.', 'Estira el brazo hacia atrás.', 'Regresa lento a 90°.', 'El brazo de arriba no se mueve, solo el antebrazo.'],
+  prensa: ['Siéntate con la espalda pegada y los pies a la anchura de la cadera en la plataforma.', 'Quita los seguros y baja doblando las rodillas hacia el pecho.', 'Empuja con todo el pie hasta casi estirar las piernas.', 'No despegues la cadera ni bloquees las rodillas.'],
+  goblet: ['Sostén una mancuerna pegada al pecho, pies a la anchura de los hombros.', 'Baja sentándote entre las piernas, pecho arriba.', 'Sube empujando con todo el pie.', 'Rodillas en la dirección de las puntas de los pies.'],
+  rdl_db: ['De pie, una mancuerna en cada mano frente a los muslos, rodillas un poco dobladas.', 'Lleva la cadera hacia atrás bajando las mancuernas pegadas a las piernas.', 'Baja hasta sentir el estiramiento atrás de los muslos y sube apretando glúteos.', 'Espalda recta siempre; no redondees.'],
+  rdl_bar: ['De pie, con la barra frente a los muslos y las rodillas un poco dobladas.', 'Lleva la cadera hacia atrás bajando la barra pegada a las piernas.', 'Baja hasta sentir el estiramiento atrás de los muslos y sube apretando glúteos.', 'Espalda recta y barra siempre pegada al cuerpo.'],
+  hip_maq: ['Apoya la parte alta de la espalda en el banco con el peso sobre la cadera.', 'Empuja la cadera hacia arriba hasta que el cuerpo quede recto de rodillas a hombros.', 'Aprieta glúteos un segundo arriba y baja lento.', 'Barbilla abajo; no arquees la espalda baja.'],
+  stepup: ['Párate frente al banco con una mancuerna en cada mano.', 'Sube un pie completo al banco y empuja con esa pierna hasta quedar de pie arriba.', 'Baja lento con la misma pierna.', 'Haz todas las reps de un lado y luego cambia.'],
+  bulgara: ['De espaldas al banco, apoya el empeine de un pie atrás; mancuernas a los lados.', 'Baja doblando la rodilla de adelante hasta que el muslo quede casi paralelo al piso.', 'Sube empujando con el pie de adelante.', 'La rodilla de adelante sigue la punta del pie.'],
+  fem_sent: ['Siéntate con el rodillo arriba de los talones y el muslo sujeto por el soporte.', 'Dobla las rodillas llevando los talones hacia abajo y atrás.', 'Regresa lento hasta casi estirar.', 'Cadera pegada al asiento.'],
+  fem_acost: ['Acuéstate boca abajo con el rodillo arriba de los talones.', 'Dobla las rodillas llevando los talones hacia los glúteos.', 'Baja lento hasta casi estirar.', 'No despegues la cadera del banco.'],
+  cuad: ['Siéntate con el rodillo frente a los tobillos y la espalda pegada.', 'Estira las piernas hasta casi bloquear las rodillas.', 'Baja lento.', 'Sostén las manijas para no levantar la cadera.'],
+  pant_pie: ['Coloca los hombros bajo los soportes y la punta de los pies en la orilla.', 'Sube en puntas lo más alto que puedas.', 'Baja lento hasta sentir el estiramiento de la pantorrilla.', 'Rodillas casi rectas; pausa arriba.'],
+  pant_prensa: ['En la prensa, apoya solo la punta de los pies en la orilla de la plataforma.', 'Empuja con las puntas estirando los tobillos.', 'Regresa lento hasta sentir el estiramiento.', 'Rodillas casi rectas y seguros puestos al alcance.'],
+  plancha: ['Apoya antebrazos y puntas de los pies, codos bajo los hombros.', 'Cuerpo recto de la cabeza a los talones.', 'Aprieta abdomen y glúteos y respira normal.', 'Que no se caiga ni suba la cadera.'],
+  plancha_lat: ['Acuéstate de lado apoyado en un antebrazo, codo bajo el hombro.', 'Sube la cadera hasta que el cuerpo quede recto.', 'Sostén el tiempo indicado y cambia de lado.', 'Si es muy difícil, apoya la rodilla de abajo.'],
+  pallof: ['Párate de lado a la polea a la altura del pecho y toma el agarre con las dos manos pegado al pecho.', 'Empuja los brazos al frente sin dejar que la polea te gire.', 'Regresa al pecho lento.', 'Abdomen firme; el reto es no rotar.'],
+  rodillas_par: ['Apóyate en las paralelas con la espalda pegada al respaldo.', 'Sube las rodillas hacia el pecho.', 'Baja lento sin balancearte.', 'Sube con el abdomen, no con impulso.'],
+  colgado: ['Cuélgate de la barra con los brazos estirados.', 'Sube las rodillas (o las piernas rectas) hacia el pecho.', 'Baja lento sin balancearte.', 'Si te balanceas, haz una pausa abajo.'],
+  aperturas_db: ['Acuéstate en el banco con las mancuernas arriba del pecho, codos un poco doblados.', 'Abre los brazos hacia los lados hasta sentir el pecho estirado.', 'Regresa juntando las mancuernas arriba.', 'No bajes de más; usa poco peso.'],
+  pajaros_db: ['Siéntate en la orilla del banco e inclínate hasta que el pecho quede cerca de los muslos.', 'Con las mancuernas abajo, abre los brazos hacia los lados hasta la línea de los hombros.', 'Baja lento.', 'Codos un poco doblados; poco peso y controlado.'],
+  remo_incl_db: ['De pie, inclina el torso al frente con la espalda recta y una mancuerna en cada mano.', 'Jala las mancuernas hacia las costillas juntando las escápulas.', 'Baja lento hasta estirar los brazos.', 'La espalda no se redondea ni sube el torso.'],
+  pullover_db: ['Acuéstate en el banco y sostén una mancuerna con las dos manos arriba del pecho.', 'Con los codos un poco doblados, baja la mancuerna por detrás de la cabeza.', 'Regresa arriba del pecho.', 'Baja solo hasta donde el hombro esté cómodo.'],
+  hip_db: ['Apoya la parte alta de la espalda en el banco con la mancuerna sobre la cadera.', 'Empuja la cadera hacia arriba hasta quedar recto de rodillas a hombros.', 'Aprieta glúteos un segundo y baja lento.', 'Pies firmes y barbilla abajo.'],
+  pm_1p: ['De pie sobre una pierna con una mancuerna en la mano contraria.', 'Inclina el torso al frente mientras la otra pierna se estira hacia atrás.', 'Sube apretando el glúteo de la pierna de apoyo.', 'Cadera derecha; apóyate en algo si pierdes el equilibrio.'],
+  pant_1_db: ['Párate en un escalón sobre la punta de un pie, mancuerna en la mano del mismo lado.', 'Sube en punta lo más alto que puedas.', 'Baja lento hasta sentir el estiramiento.', 'Apóyate con la otra mano para el equilibrio.'],
+  tri_db: ['Sentado o de pie, sostén una mancuerna con las dos manos arriba de la cabeza.', 'Baja la mancuerna detrás de la cabeza doblando los codos.', 'Estira los brazos hacia arriba.', 'Codos apuntando al frente, cerca de la cabeza.'],
+  b_sent: ['Párate sobre la banda con los pies a la anchura de los hombros y pasa la banda por los hombros o sosténla en ellos.', 'Baja como si te sentaras, pecho arriba.', 'Sube empujando con todo el pie.', 'Rodillas en la dirección de las puntas.'],
+  b_pm: ['Párate sobre la banda y tómala con las dos manos, rodillas un poco dobladas.', 'Lleva la cadera atrás bajando las manos pegadas a las piernas.', 'Sube apretando glúteos.', 'Espalda recta todo el tiempo.'],
+  b_press: ['Ancla la banda atrás de ti a la altura del pecho y toma un extremo en cada mano.', 'Empuja al frente hasta estirar los brazos.', 'Regresa lento a la altura del pecho.', 'Un pie adelante para estar estable.'],
+  b_apert: ['Ancla la banda atrás de ti a la altura del pecho, brazos abiertos con codos un poco doblados.', 'Junta las manos al frente como si abrazaras.', 'Regresa lento abriendo los brazos.', 'Los codos no cambian de ángulo.'],
+  b_hom: ['Párate sobre la banda y lleva las manos a la altura de los hombros.', 'Empuja hacia arriba hasta estirar los brazos.', 'Baja lento a los hombros.', 'Abdomen firme y sin arquear la espalda.'],
+  b_remo: ['Sentado con las piernas estiradas, pasa la banda por las plantas de los pies.', 'Jala hacia el ombligo llevando los codos atrás.', 'Regresa lento estirando los brazos.', 'Espalda recta; junta las escápulas.'],
+  b_remo_incl: ['Párate sobre la banda e inclina el torso al frente con la espalda recta.', 'Jala las manos hacia las costillas juntando las escápulas.', 'Baja lento.', 'No redondees la espalda.'],
+  b_remo_1: ['Ancla la banda al frente a la altura del pecho y tómala con una mano.', 'Jala llevando el codo atrás, pegado al cuerpo.', 'Regresa lento.', 'Haz un lado y luego el otro sin girar el torso.'],
+  b_face: ['Ancla la banda a la altura de la cara y tómala con las dos manos.', 'Jala hacia la cara separando las manos y con los codos altos.', 'Regresa lento.', 'Junta las escápulas al final del movimiento.'],
+  b_pajaros: ['Ancla la banda al frente a la altura del pecho y tómala con los brazos estirados.', 'Abre los brazos hacia los lados hasta la línea de los hombros.', 'Regresa lento al frente.', 'Codos casi rectos y hombros abajo.'],
+  b_jalon: ['Ancla la banda arriba (una puerta) y arrodíllate o siéntate de frente.', 'Jala hacia el pecho llevando los codos hacia abajo y a los lados.', 'Sube lento hasta estirar los brazos.', 'Pecho arriba; jala con la espalda.'],
+  b_jalon_rect: ['Ancla la banda arriba y párate de frente, brazos estirados al frente.', 'Con los brazos rectos, lleva las manos hacia los muslos.', 'Regresa lento a la altura de los hombros.', 'No dobles los codos.'],
+  b_lat: ['Párate sobre la banda y toma un extremo en cada mano a los lados.', 'Sube los brazos hacia los lados hasta la altura de los hombros.', 'Baja lento.', 'Codos un poco doblados, sin balancear.'],
+  b_zancada: ['Párate sobre la banda con un pie y sostén los extremos.', 'Da un paso atrás con la otra pierna y baja hasta que las dos rodillas queden a unos 90°.', 'Regresa empujando con la pierna de adelante.', 'Torso derecho; alterna o termina un lado y cambia.'],
+  b_dividida: ['Pon un pie adelante sobre la banda y el otro atrás; sostén los extremos a los lados.', 'Baja doblando las dos rodillas hasta unos 90°.', 'Sube empujando con la pierna de adelante.', 'Termina un lado y cambia.'],
+  b_puente: ['Acuéstate boca arriba con la banda arriba de las rodillas y los pies cerca de la cadera.', 'Sube la cadera hasta quedar recto de rodillas a hombros, abriendo un poco las rodillas.', 'Aprieta glúteos un segundo y baja lento.', 'Empuja con los talones.'],
+  b_buenos: ['Párate sobre la banda y pásala por la nuca o los hombros.', 'Lleva la cadera atrás inclinando el torso con la espalda recta.', 'Sube apretando glúteos.', 'Rodillas un poco dobladas y espalda recta.'],
+  b_pant: ['Sentado con la pierna estirada, pasa la banda por la punta del pie.', 'Empuja con la punta estirando el tobillo.', 'Regresa lento.', 'Haz un lado y luego el otro.'],
+  b_curl: ['Párate sobre la banda y toma un extremo en cada mano, palmas al frente.', 'Sube doblando los codos sin moverlos de los lados.', 'Baja lento.', 'Sin balancear el cuerpo.'],
+  b_curl_1: ['Párate sobre la banda y tómala con una mano, palma al frente.', 'Sube doblando el codo sin moverlo del lado.', 'Baja lento.', 'Termina un brazo y cambia.'],
+  b_tri: ['Párate sobre la banda y sostén el otro extremo con las dos manos detrás de la cabeza.', 'Estira los brazos hacia arriba.', 'Baja lento doblando los codos.', 'Codos apuntando al frente.'],
+  b_patada: ['Párate sobre la banda e inclínate al frente con el codo pegado al cuerpo a 90°.', 'Estira el brazo hacia atrás.', 'Regresa lento a 90°.', 'Solo se mueve el antebrazo.'],
+  lag_rod: ['Apoya manos y rodillas, manos un poco más abiertas que los hombros.', 'Baja el pecho hacia el piso manteniendo recto de rodillas a cabeza.', 'Empuja hasta estirar los brazos.', 'Abdomen apretado.'],
+  lag_elev: ['Apoya las manos en una banca, mesa o pared firme y estira el cuerpo.', 'Baja el pecho hacia el apoyo doblando los codos.', 'Empuja hasta estirar los brazos.', 'Entre más alto el apoyo, más fácil.'],
+  lag_decl: ['Pon los pies en una silla y las manos en el piso, cuerpo recto.', 'Baja el pecho hacia el piso.', 'Empuja hasta estirar los brazos.', 'Que no se caiga la cadera.'],
+  lag_diam: ['Junta las manos bajo el pecho formando un diamante con índices y pulgares.', 'Baja el pecho hacia las manos con los codos pegados.', 'Empuja hasta estirar los brazos.', 'Si es mucho, hazla de rodillas.'],
+  pike: ['Ponte en V invertida: manos y pies en el piso, cadera arriba.', 'Dobla los codos bajando la cabeza hacia el piso entre las manos.', 'Empuja hasta estirar los brazos.', 'Trabaja hombros: la cadera se queda alta.'],
+  pike_elev: ['Pies en una silla, manos en el piso y cadera arriba en V.', 'Baja la cabeza hacia el piso doblando los codos.', 'Empuja hasta estirar los brazos.', 'Solo si la versión normal ya es fácil.'],
+  remo_inv_rod: ['Acuéstate bajo una mesa muy firme y toma la orilla con las dos manos; rodillas dobladas.', 'Jala el pecho hacia la mesa juntando las escápulas.', 'Baja lento hasta estirar los brazos.', 'Revisa que la mesa no se mueva antes de empezar.'],
+  remo_inv: ['Igual que con rodillas dobladas pero con las piernas rectas y apoyando los talones.', 'Jala el pecho hacia la mesa con el cuerpo recto.', 'Baja lento hasta estirar los brazos.', 'Cuerpo como tabla de la cabeza a los talones.'],
+  iyt: ['Acuéstate boca abajo con la frente cerca del piso.', 'Sube los brazos estirados formando una I (al frente), luego una Y (en diagonal) y luego una T (a los lados).', 'Sostén un segundo arriba en cada letra.', 'Pulgares hacia arriba y escápulas juntas.'],
+  nadador: ['Acuéstate boca abajo con los brazos estirados al frente.', 'Despega del piso brazos y piernas un poco.', 'Mueve brazo y pierna contrarios arriba y abajo como si nadaras.', 'Cuello largo, mirada al piso.'],
+  superman: ['Acuéstate boca abajo con los brazos estirados al frente.', 'Despega pecho y brazos del piso y jala los codos hacia la cintura.', 'Estira de nuevo los brazos sin bajar el pecho.', 'Junta las escápulas al jalar.'],
+  sent_libre: ['Pies a la anchura de los hombros, brazos al frente.', 'Baja como si te sentaras en una silla, pecho arriba.', 'Sube empujando con todo el pie.', 'Rodillas en la dirección de las puntas.'],
+  sent_salto: ['Haz una sentadilla normal.', 'Sube con fuerza y salta.', 'Cae suave doblando las rodillas y encadena la siguiente.', 'Aterriza con todo el pie y sin ruido.'],
+  puente_1p: ['Acuéstate boca arriba con un pie cerca de la cadera y la otra pierna estirada al aire.', 'Sube la cadera empujando con el talón de apoyo.', 'Aprieta glúteo arriba y baja lento.', 'Cadera derecha, que no se caiga de un lado.'],
+  dividida: ['De espaldas a una silla, apoya el empeine de un pie atrás.', 'Baja doblando la rodilla de adelante.', 'Sube empujando con el pie de adelante.', 'Termina un lado y cambia.'],
+  zancada_atras: ['De pie, da un paso largo hacia atrás.', 'Baja hasta que las dos rodillas queden a unos 90°.', 'Regresa empujando con la pierna de adelante y alterna.', 'Torso derecho.'],
+  fem_toalla: ['Acuéstate boca arriba con los talones sobre una toalla en un piso liso.', 'Sube la cadera y jala los talones hacia los glúteos.', 'Estira las piernas lento sin bajar la cadera.', 'Si es mucho, hazlo con la cadera abajo.'],
+  pant_escalon: ['Párate en un escalón sobre la punta de un pie, apoyado en la pared.', 'Sube en punta lo más alto que puedas.', 'Baja lento hasta sentir el estiramiento.', 'Termina un lado y cambia.'],
+  piernas_acost: ['Acuéstate boca arriba con las manos bajo la cadera.', 'Sube las piernas casi rectas hasta 90°.', 'Bájalas lento sin tocar el piso.', 'Espalda baja pegada al piso.'],
+  bicho: ['Boca arriba con brazos hacia el techo y rodillas dobladas a 90° en el aire.', 'Estira un brazo atrás y la pierna contraria al frente, cerca del piso.', 'Regresa y cambia de lado.', 'Espalda baja pegada al piso todo el tiempo.'],
+};
 // Sesiones por plan y fase: bloques en orden (1 = básico; 2 y 3 = superseries "a + b"; 4 = final). "clave|nota" agrega una nota.
 const PROG = {
   A: {
@@ -804,9 +924,9 @@ function htmlEj(e, it) {
   const filas = Array.from({ length: it.s }, (_, n) => htmlFila(e, it, prev, n)).join('');
   return `<div class="eej" data-pos="${it.pos}">
     <div class="eejcab"><button class="emini" data-egif="${it.pos}" aria-label="Ver cómo se hace">${gif ? `<img loading="lazy" src="${gifEj(it.k)}" alt="">` : '<span>?</span>'}<i>${letra}</i></button>
-      <div class="eejtit"><b>${esc(nom)}</b><span>${it.s} × ${esc(it.r)} · ${desc}${it.nota ? ` · ${esc(it.nota)}` : ''}${it.cambiado ? ' · cambiado' : ''}</span></div>
+      <div class="eejtit"><b>${esc(nom)}</b><span>${it.s} × ${esc(it.r)} · ${desc}${it.nota ? ` · ${esc(it.nota)}` : ''}${it.cambiado ? ' · cambiado' : ''}</span><button class="ever" data-egif="${it.pos}">Cómo se hace</button></div>
       <button class="ecamb" data-ecambiar="${it.pos}" aria-label="Cambiar ejercicio"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button></div>
-    <div class="egrande" hidden>${gif ? `<img data-src="${gifEj(it.k)}" alt="${esc(nom)}">${aprox ? '<div class="chico">La imagen es de un ejercicio parecido</div>' : ''}` : '<div class="chico">Sin imagen: sigue la nota de Angel.</div>'}</div>
+    <div class="egrande" hidden>${gif ? `<img data-src="${gifEj(it.k)}" alt="${esc(nom)}">${aprox ? '<div class="chico">La imagen es de un ejercicio parecido</div>' : ''}` : ''}${INS[it.k] ? `<div class="ecomo"><b>Cómo se hace</b><ol>${INS[it.k].map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>` : ''}</div>
     <div class="ealtbox" hidden></div>
     <div class="etabla${sinKg ? ' sinkg' : ''}"><div class="ethead"><span>Serie</span><span>Anterior</span>${sinKg ? '' : '<span>Peso (kg)</span>'}<span>${tiempoEj(it.k) ? 'Segundos' : 'Reps'}</span><span>✓</span></div>${filas}</div>
     <div class="erpe"><span>Esfuerzo</span>${[6, 7, 8, 9, 10].map((r) => `<button class="${it.x.r === r ? 'on' : ''}" data-erpe="${it.pos}" data-v="${r}">${r}</button>`).join('')}</div>
@@ -1121,19 +1241,22 @@ function reacomodar() {
 function pintarEntrenar() {
   const hoyEl = document.getElementById('entHoy'); if (!hoyEl) return;
   const c = D.cliente, ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
-  const e = entDe(), hecho = entHecho(), sd = fz ? sesionDe(fz.t) : null;
+  const e = entDe(), hecho = entHecho(), sd = fz ? sesionDe(fz.t) : null, dc = leerDia(D.hoy).cardio;
   const nom = e && (e.ini || hecho) ? `${SES_NOM[e.ses]} · ${PLAN_NOM[e.plan]}` : sd ? `${sd.nombre} · ${PLAN_NOM[sd.plan] || 'Gimnasio'}` : null;
   hoyEl.innerHTML = `<div class="card hero"><div class="etq">Hoy · ${DIAS[new Date(D.hoy + 'T12:00').getDay()]}</div>
     <div class="grande">${nom ? esc(nom.split(' · ')[0]) : ca ? (/^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio') : 'Descanso'}</div>
-    <div class="sub">${nom ? esc(nom.split(' · ')[1]) + ' · 45 min' + (ca ? ` · ${/^Running/.test(ca.t) ? 'running' : 'cardio'} aparte` : '') : ca ? (ca.hecha ? 'Hecho ✓' : 'A un ritmo en el que puedas platicar. Se marca solo con lo que registras en Trainerize.') : 'Si tienes tiempo, sal a caminar.'}</div>
+    <div class="sub">${nom ? esc(nom.split(' · ')[1]) + ' · 45 min' + (ca ? ` · ${/^Running/.test(ca.t) ? 'running' : 'cardio'} aparte` : '') : ca ? (ca.hecha || dc ? 'Hecho ✓' : 'A un ritmo en el que puedas platicar.') : 'Si tienes tiempo, sal a caminar.'}</div>
     ${hecho || (fz && fz.hecha) ? '<span class="estado ok">✓ Hecha</span>' : ''}
-    <button class="btn ${nom || hecho ? 'lima' : 'borde'}" data-entrenar="1">${hecho ? 'Ver mi sesión' : e && e.ini ? 'Seguir mi sesión' : nom ? 'Empezar mi sesión' : 'Entrenar fuerza hoy'}</button></div>`;
+    ${!nom && ca ? `<button class="btn lima" data-hoy="cardio">${dc ? 'Ver mi cardio · ' + esc(cardioTxt(dc)) : 'Registrar mi cardio'}</button>` : ''}
+    <button class="btn ${nom || hecho ? 'lima' : 'borde'}" data-entrenar="1">${hecho ? 'Ver mi sesión' : e && e.ini ? 'Seguir mi sesión' : nom ? 'Empezar mi sesión' : 'Entrenar fuerza hoy'}</button>
+    ${nom && ca ? `<button class="btn borde" data-hoy="cardio">${dc ? 'Cardio: ' + esc(cardioTxt(dc)) + ' ✓' : 'Registrar mi cardio'}</button>` : ''}</div>`;
   // Todo lo que puede hacer: la misma sesión con cualquier equipo, más Express, Salvavidas y cardio sin correr.
   const plan = ENT.eqTodo || (e && e.plan) || (sd && ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A'), fase = faseDe(c).fase;
   document.getElementById('entTodo').innerHTML = `<div class="seg" style="margin:0 0 10px">${[['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']].map(([v, t]) => `<button data-teq="${v}" class="${plan === v ? 'on' : ''}">${t}</button>`).join('')}</div>
     <ul class="lista">${['S1', 'TI', 'S2'].map((s) => `<li style="padding:0"><button class="hoyfila" data-eabrir="${s}" data-plan="${plan}"><span class="icob">🏋️</span><span class="hoytxt"><b>${SES_NOM[s]}</b><span>${PROG[plan][s][fase].length === 4 ? (plan === 'C' ? 'Circuito de 30 min' : '45 min') : ''} · ${fase === 'F1' ? 'Fase 1' : fase === 'F2' ? 'Fase 2' : 'Fase 3'}</span></span><i>›</i></button></li>`).join('')}</ul>
     <details class="bloque" style="margin-top:10px"><summary><span>⚡ Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
     <details class="bloque"><summary><span>⏱️ Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>
+    <button class="hoyfila" data-hoy="cardio" style="margin:6px 0"><span class="icob">🏃</span><span class="hoytxt"><b>Registrar cardio</b><span>Running, caminadora, bici, elíptica…</span></span><i>›</i></button>
     <details class="bloque"><summary><span>🏃 Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
       <li><span><b>Caminadora inclinada</b><br><span class="chico">30 min, inclinación de 8 a 12%</span></span></li>
       <li><span><b>Escaladora, bici o elíptica</b><br><span class="chico">30 min a un ritmo en el que puedas platicar</span></span></li>
@@ -1147,14 +1270,18 @@ function pintarHistEnt() {
   const el = document.getElementById('entHist'); if (!el) return;
   const l = [];
   for (let i = 0; i < 35; i++) {
-    const f = mas(D.hoy, -i), e = leerJ(claveDia(f), {}).ent;
-    if (e && Object.values(e.x || {}).some((x) => (x.s || []).some((s) => s[2]))) { l.push({ f, e }); continue; }
+    const f = mas(D.hoy, -i), dia = leerJ(claveDia(f), {}), e = dia.ent;
+    const enApp = e && Object.values(e.x || {}).some((x) => (x.s || []).some((s) => s[2]));
+    if (enApp) l.push({ f, e });
+    if (dia.cardio) l.push({ f, cardio: dia.cardio });
+    if (enApp || dia.cardio) continue;
     const tr = (D.cliente.sesiones || []).filter((s) => s.f === f && s.hecha);
     if (tr.length) l.push({ f, tr });
   }
   if (!l.length) { el.innerHTML = '<div class="card"><div class="sub">Aquí van a aparecer tus sesiones en cuanto registres la primera.</div></div>'; return; }
-  el.innerHTML = l.map(({ f, e, tr }) => {
+  el.innerHTML = l.map(({ f, e, tr, cardio }) => {
     const fecha = `${cap(DIAS[new Date(f + 'T12:00').getDay()]).slice(0, 3)} ${fechaCorta(f)}`;
+    if (cardio) return `<div class="histfila"><span class="hf">${fecha}</span><span class="hn">🏃 ${esc(cardioTxt(cardio))}</span>${cardio.rpe ? `<span class="chico">esfuerzo ${cardio.rpe}/10</span>` : ''}</div>`;
     if (tr) return `<div class="histfila"><span class="hf">${fecha}</span><span class="hn">${tr.map((s) => esc(s.tipo === 'Cardio' ? s.t : sesionDe(s.t).nombre)).join(' + ')}</span><span class="chico">Trainerize</span></div>`;
     const its = entItems(e).filter((it) => (it.x.s || []).some((s) => s[2])), series = its.reduce((n, it) => n + it.x.s.filter((s) => s[2]).length, 0);
     const kg = its.reduce((v, it) => v + it.x.s.filter((s) => s[2]).reduce((a, s) => a + (Number(s[0]) || 0) * (Number(s[1]) || 0), 0), 0);
@@ -1172,6 +1299,74 @@ function abrirSesion(plan, ses) {
   } else if (!e) e = { ...entNuevo(), plan, ses };
   entGuardar(e); abrirEnt();
 }
+// Peso del día y cardio en la app (5 dic 2026, pedido de Angel; solo su cuenta por ahora). Se guardan en el día (d.peso en kg y
+// d.cardio = { t, min, km, rpe }) y suben a la nube con él (app_guardar), como las comidas. Trainerize los sigue marcando si ya lo trae.
+const CARDIOS = ['Running', 'Caminadora', 'Bici', 'Elíptica', 'Escaladora', 'Cuerda', 'Natación', 'Otro'];
+const CON_KM = ['Running', 'Caminadora', 'Bici'];
+function abrirHoja(html, conectarla) {
+  let s = document.getElementById('hojaCapa');
+  if (!s) {
+    s = document.createElement('div'); s.id = 'hojaCapa'; document.querySelector('.app').appendChild(s);
+    s.addEventListener('click', (ev) => { if (ev.target.closest('[data-hcerrar]')) cerrarHoja(); });
+  }
+  s.innerHTML = `<button class="rpefondo" data-hcerrar="1" aria-label="Cerrar"></button><div class="rpehoja"><button class="rpex" data-hcerrar="1" aria-label="Cerrar">✕</button>${html}</div>`;
+  s.classList.remove('baja'); s.classList.add('on'); document.body.style.overflow = 'hidden';
+  if (conectarla) conectarla(s.querySelector('.rpehoja'));
+}
+function cerrarHoja() {
+  const s = document.getElementById('hojaCapa'); if (!s || !s.classList.contains('on')) return;
+  if (!ENT.abierto) document.body.style.overflow = '';
+  s.classList.add('baja'); setTimeout(() => s.classList.remove('on', 'baja'), 240);
+}
+const numDe = (v) => { v = String(v || '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; };
+function refrescarRegistro() { pintarLista(); pintarEntrenar(); }
+function hojaPeso() {
+  const d = leerDia(D.hoy), ant = D.cliente.peso.filter((p) => p[0] < D.hoy).slice(-1)[0];
+  abrirHoja(`<div class="rpeetq">Peso de hoy</div><div class="rpetit">¿Cuánto pesaste?</div>
+    <div class="pesobox"><button class="pesobtn" data-pdelta="-0.1" aria-label="Menos">−</button>
+      <input id="pesoIn" inputmode="decimal" value="${d.peso != null ? esc(d.peso) : ''}" placeholder="${ant ? esc(ant[1]) : '—'}"><span>kg</span>
+      <button class="pesobtn" data-pdelta="0.1" aria-label="Más">+</button></div>
+    <div class="rpedesc">${ant ? `La última vez: ${esc(ant[1])} kg · ${fechaCorta(ant[0])}<br>` : ''}Al despertar, después de ir al baño y antes de comer.</div>
+    <button class="btn lima" data-pguardar="1">Guardar</button>${d.peso != null ? '<button class="rpeomitir" data-pborrar="1">Borrar el de hoy</button>' : ''}`, (hj) => {
+    const inp = hj.querySelector('#pesoIn');
+    hj.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.pdelta) { const v = numDe(inp.value) ?? numDe(inp.placeholder); if (v != null) inp.value = (Math.round((v + Number(b.dataset.pdelta)) * 10) / 10).toFixed(1); return; }
+      if (b.dataset.pguardar) {
+        const v = numDe(inp.value) ?? numDe(inp.placeholder); if (v == null || v < 30 || v > 300) { inp.focus(); inp.classList.add('mal'); return; }
+        const dd = leerDia(D.hoy); dd.peso = v; guardarJ(claveDia(D.hoy), dd);
+        D.cliente.peso = D.cliente.peso.filter((p) => p[0] !== D.hoy).concat([[D.hoy, v]]).sort((a, z) => (a[0] < z[0] ? -1 : 1));
+        cerrarHoja(); refrescarRegistro(); return;
+      }
+      if (b.dataset.pborrar) { const dd = leerDia(D.hoy); delete dd.peso; guardarJ(claveDia(D.hoy), dd); D.cliente.peso = D.cliente.peso.filter((p) => p[0] !== D.hoy); cerrarHoja(); refrescarRegistro(); }
+    });
+  });
+}
+function hojaCardio(sugerido) {
+  const d = leerDia(D.hoy), x = d.cardio || { t: sugerido || 'Running' };
+  const pinta = (hj, t) => { hj.querySelector('#cKmBox').hidden = !CON_KM.includes(t); hj.querySelectorAll('[data-ct]').forEach((b) => b.classList.toggle('on', b.dataset.ct === t)); };
+  abrirHoja(`<div class="rpeetq">Cardio de hoy</div><div class="rpetit">¿Qué hiciste?</div>
+    <div class="ctipos">${CARDIOS.map((t) => `<button data-ct="${t}" class="${x.t === t ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="cdatos"><label><span>Minutos</span><input id="cMin" inputmode="numeric" value="${x.min != null ? esc(x.min) : ''}" placeholder="30"></label>
+      <label id="cKmBox"${CON_KM.includes(x.t) ? '' : ' hidden'}><span>Km <i>(opcional)</i></span><input id="cKm" inputmode="decimal" value="${x.km != null ? esc(x.km) : ''}" placeholder="—"></label></div>
+    <div class="cesf"><span>Esfuerzo <i>(opcional)</i></span><div class="erpes">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<button data-cr="${r}" class="${x.rpe === r ? 'on' : ''}">${r}</button>`).join('')}</div></div>
+    <button class="btn lima" data-cguardar="1">Guardar</button>${d.cardio ? '<button class="rpeomitir" data-cborrar="1">Borrar el de hoy</button>' : ''}`, (hj) => {
+    let t = x.t, rpe = x.rpe || null;
+    hj.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.ct) { t = b.dataset.ct; pinta(hj, t); return; }
+      if (b.dataset.cr) { const v = +b.dataset.cr; rpe = rpe === v ? null : v; hj.querySelectorAll('[data-cr]').forEach((q) => q.classList.toggle('on', +q.dataset.cr === rpe)); return; }
+      if (b.dataset.cguardar) {
+        const inp = hj.querySelector('#cMin'), min = numDe(inp.value); if (!min || min > 600) { inp.focus(); inp.classList.add('mal'); return; }
+        const km = CON_KM.includes(t) ? numDe(hj.querySelector('#cKm').value) : null;
+        const dd = leerDia(D.hoy); dd.cardio = { t, min: Math.round(min) }; if (km) dd.cardio.km = km; if (rpe) dd.cardio.rpe = rpe; guardarJ(claveDia(D.hoy), dd);
+        cerrarHoja(); refrescarRegistro(); return;
+      }
+      if (b.dataset.cborrar) { const dd = leerDia(D.hoy); delete dd.cardio; guardarJ(claveDia(D.hoy), dd); cerrarHoja(); refrescarRegistro(); }
+    });
+  });
+}
+const cardioTxt = (x) => `${x.t} · ${x.min} min${x.km ? ` · ${x.km} km` : ''}`;
 // Hoy: una sola lista de lo que toca, y cada renglón abre lo que hay que hacer.
 function pintarListaHoy(el) {
   const c = D.cliente, d = leerDia(D.hoy), t = trDia(D.hoy), filas = [], oks = [];
@@ -1179,12 +1374,12 @@ function pintarListaHoy(el) {
   const ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
   if (fz) { const ok = !!fz.hecha || entHecho(); fila('🏋️', ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
   else if (entHecho()) fila('🏋️', true, 'Entrenaste fuerza', 'Hecho', 'entrenar');
-  if (ca) fila('🏃', !!ca.hecha, /^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio', ca.hecha ? 'Hecho' : 'A un ritmo en el que puedas platicar', 'cardio');
-  if (!fz && !ca && !entHecho()) fila('🚶', false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
+  if (ca || d.cardio) fila('🏃', !!(d.cardio || (ca && ca.hecha)), d.cardio ? 'Cardio' : /^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio', d.cardio ? cardioTxt(d.cardio) : ca.hecha ? 'Hecho' : 'Toca para registrarlo', 'cardio');
+  if (!fz && !ca && !d.cardio && !entHecho()) fila('🚶', false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
   const nc = comidasPlan().filter((n) => d.c[n] && d.c[n].estado).length, np = comidasPlan().length;
   fila('🍽️', nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
-  const pesoOk = t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
-  fila('⚖️', pesoOk, 'Pésate', pesoOk ? (t.peso != null ? `${t.peso} kg` : 'Hecho') : 'Al despertar, en ayunas, en Trainerize', '');
+  const pesoHoy = d.peso != null ? d.peso : t.peso, pesoOk = d.peso != null || t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
+  fila('⚖️', pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
   const ft = fotoPendiente(c);
   if (ft && ft.hoy) fila('📷', ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan, en Trainerize' : 'Te tocaban ayer', '');
   if (c.inicio) {
@@ -1201,7 +1396,8 @@ function pintarListaHoy(el) {
 }
 function accionHoy(a) {
   if (a === 'entrenar') return abrirEnt();
-  if (a === 'cardio') return activar('entrenar');
+  if (a === 'cardio') return hojaCardio();
+  if (a === 'peso') return hojaPeso();
   if (a === 'comida') { verDia(null); return activar('comida'); }
   if (a === 'menu') { activar('comida'); const m = document.getElementById('menuArmar'); if (m) m.scrollIntoView({ block: 'start' }); return; }
   if (a === 'prueba') { const b = document.querySelector('#correrAviso [data-cr="ir-prueba"]'); if (b) b.click(); else activar('avance'); }
