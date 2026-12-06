@@ -177,6 +177,28 @@ nav button.on { color: var(--lima); }
 .pie { text-align: center; font-size: 11px; color: var(--tenue); margin-top: 24px; line-height: 1.6; }
 .aviso { text-align: center; padding: 60px 24px; color: var(--suave); }
 svg.peso { width: 100%; height: 130px; margin-top: 10px; }
+/* Entrenamiento en la app (5 dic 2026) */
+#entreno { display: none; position: fixed; inset: 0; z-index: 20; background: var(--fondo); overflow-y: auto; max-width: 430px; margin: 0 auto; }
+#entreno.on { display: block; animation: entra .2s ease; } #entreno .seg button.on { background: var(--lima); color: #0B0D0A; }
+@media (min-width: 600px) { #entreno { position: absolute; } }
+.ecabeza { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: calc(14px + env(safe-area-inset-top)) 16px 10px; background: rgba(11,13,10,.95); backdrop-filter: blur(10px); }
+.ecab { display: flex; gap: 12px; align-items: flex-start; } .ecab b { font-size: 17px; display: block; line-height: 1.3; }
+.eletra { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--lima-osc); color: var(--lima); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+.egif { margin-top: 12px; background: #fff; border-radius: 14px; display: grid; place-items: center; min-height: 120px; overflow: hidden; }
+.egif img { width: 100%; max-width: 280px; display: block; } .egif .chico { color: #555; padding: 20px; text-align: center; }
+.eserie { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.eserie .en { width: 22px; font-weight: 700; color: var(--tenue); text-align: center; flex: none; }
+.eserie label { flex: 1; position: relative; min-width: 0; }
+.eserie input { width: 100%; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 12px; padding: 11px 40px 11px 12px; color: var(--texto); font: 600 17px Poppins, sans-serif; outline: none; }
+.eserie input:focus { border-color: var(--lima); } .eserie input::placeholder { color: var(--tenue); font-weight: 500; }
+.eserie small { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--tenue); pointer-events: none; }
+.eok { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--tenue); font-size: 20px; font-weight: 800; cursor: pointer; }
+.eserie.ok .eok { background: var(--lima); color: #0B0D0A; border-color: var(--lima); } .eserie.ok input { border-color: #3c5a1a; }
+.ealt { display: grid; gap: 6px; margin-top: 8px; }
+.ealt button { display: flex; align-items: center; gap: 10px; background: var(--tarjeta2); border: 1px solid var(--linea); border-radius: 12px; padding: 6px; color: var(--texto); font: 500 14px Poppins, sans-serif; text-align: left; cursor: pointer; }
+.ealt img, .ealt .esin { width: 54px; height: 54px; border-radius: 8px; background: #fff; object-fit: contain; flex: none; display: grid; place-items: center; color: #777; }
+.edescanso { position: sticky; bottom: calc(14px + env(safe-area-inset-bottom)); margin: 0 16px; display: none; justify-content: space-between; align-items: center; gap: 10px; background: var(--lima); color: #0B0D0A; border-radius: 16px; padding: 12px 16px; font-size: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.edescanso.on { display: flex; } .edescanso .chip { background: #0B0D0A; color: var(--lima); border-color: #0B0D0A; }
 </style>
 </head>
 <body>
@@ -235,7 +257,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'a5bff52cdc26', VERSION_TXT = '3 dic, 17:45'; // los pone publicar-app.js
+const VERSION = 'd8eddfa28cd9', VERSION_TXT = '5 dic, 21:20'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -415,6 +437,7 @@ function proximaSesion(c) {
   return null;
 }
 
+const botonFuerzaExtra = () => (entrenoNuevo() ? `<button class="btn borde" data-entrenar="1">${entHecho() ? 'Ver mi sesión de fuerza ✓' : 'Entrenar fuerza hoy'}</button>` : '');
 function vistaHoy(c) {
   const { lista } = sesionesDeHoy(c);
   const fuerza = lista.find((s) => /^\w+\./.test(s.t));
@@ -428,19 +451,19 @@ function vistaHoy(c) {
       <div class="etq">Tu sesión de hoy · ${DIAS[new Date(D.hoy + 'T12:00').getDay()]}</div>
       <div class="grande">${esc(s.nombre)}</div>
       <div class="sub">${esc(cap(EQUIPO[equipoBase].txt))} · 45 min${cardio ? ' · Running después de la sesión' : ''}</div>
-      ${fuerza.hecha ? '<span class="estado ok">✓ Completada</span>' : '<span class="estado pend">● Pendiente</span>'}
-      <a class="btn lima" href="${TRAINERIZE}" target="_blank" rel="noopener">Abrir mi sesión en Trainerize</a>
+      ${fuerza.hecha || entHecho() ? '<span class="estado ok">✓ Completada</span>' : '<span class="estado pend">● Pendiente</span>'}
+      ${entrenoNuevo() ? `<button class="btn lima" data-entrenar="1">${entHecho() ? 'Ver mi sesión' : entDe() ? 'Seguir mi sesión' : 'Empezar mi sesión'}</button>` : `<a class="btn lima" href="${TRAINERIZE}" target="_blank" rel="noopener">Abrir mi sesión en Trainerize</a>`}
     </div>`;
   } else if (cardio) {
     hero = `<div class="card hero"><div class="etq">Tu sesión de hoy</div><div class="grande">${cardio.plan ? 'Cardio' : 'Running'}</div>
       <div class="sub">${cardio.plan ? 'El objetivo de hoy está en tu sesión de Trainerize.' : '5 km a un ritmo cómodo, en el que puedas platicar. Si te cansas, camina un poco y vuelve a trotar.'}</div>
       ${cardio.hecha ? '<span class="estado ok">✓ Completada</span>' : '<span class="estado pend">● Pendiente</span>'}
-      <a class="btn lima" href="${TRAINERIZE}" target="_blank" rel="noopener">Abrir Trainerize</a></div>`;
+      <a class="btn lima" href="${TRAINERIZE}" target="_blank" rel="noopener">Abrir Trainerize</a>${botonFuerzaExtra()}</div>`;
   } else {
     const p = proximaSesion(c);
     hero = `<div class="card hero"><div class="etq">Hoy</div><div class="grande">Día de descanso</div>
       <div class="sub">Si tienes tiempo, sal a caminar. Evita pasar dos días seguidos sin moverte.</div>
-      ${p ? `<div class="chico" style="margin-top:10px">Siguiente sesión: <b style="color:var(--texto)">${esc(p.s.nombre)}</b>, el ${DIAS[new Date(p.f + 'T12:00').getDay()]}</div>` : ''}</div>`;
+      ${p ? `<div class="chico" style="margin-top:10px">Siguiente sesión: <b style="color:var(--texto)">${esc(p.s.nombre)}</b>, el ${DIAS[new Date(p.f + 'T12:00').getDay()]}</div>` : ''}${botonFuerzaExtra()}</div>`;
   }
   const pts = (h, m) => Array.from({ length: Math.max(m, h) }, (_, i) => `<span class="punto ${i < h ? 'lleno' : ''}">${i < h ? '✓' : ''}</span>`).join('');
   const cardioPlan = usaPlan(c) ? [0, 1, 2, 3, 4, 5, 6].filter((i) => planDelDia(c, mas(lunesDe(D.hoy < c.inicio ? c.inicio : D.hoy), i)).some((s) => s.tipo === 'Cardio')).length : 0;
@@ -476,6 +499,237 @@ function vistaHoy(c) {
       </ul><div class="chico">Es la misma sesión del día; solo cambia el equipo. Todos los planes están en tu app.</div></div></details>
     <div class="card"><div class="etq">¿Dormiste mal o llegas cansado?</div><div class="sub" style="margin-top:6px">Haz el Express de 20 minutos en lugar de la sesión completa. También cuenta.</div></div>
   </section>`;
+}
+
+// ---------- ENTRENAMIENTO EN LA APP (5 dic 2026, pedido de Angel: reemplazar Trainerize; por ahora solo en su cuenta) ----------
+// La sesión del día con el GIF de cada ejercicio (ExerciseDB, compartido/avance/ejercicios/), series con peso y reps, esfuerzo (RPE),
+// descanso con cronómetro y "Cambiar" por otro ejercicio del mismo patrón. Rutinas: producto/rutinas/metodo-v2.md (secciones 6, 7 y 15).
+// Lo registrado va dentro del día (d.ent) y sube a la nube con él. Solo se enciende con entrenoNuevo() (cuenta de Angel).
+const entrenoNuevo = () => diaNuevo();
+// clave: [nombre, GIF de ExerciseDB, patrón, equipo, 1 = la imagen es de un ejercicio parecido]
+const EJ = {
+  bp_db: ['Press de banca con mancuernas', 'SpYC0Kp', 'emp-h', 'mancuernas'], lat_ab: ['Jalón al pecho agarre abierto', 'eYnzaCm', 'jal-v', 'gym'],
+  lat_neu: ['Jalón agarre neutro', 'rkg41Fb', 'jal-v', 'gym'], inc_maq: ['Press inclinado en máquina', 'jHAnWmT', 'emp-h', 'gym'],
+  inc_db: ['Press inclinado con mancuernas', 'B3Rxp6L', 'emp-h', 'mancuernas'], fly_maq: ['Aperturas en máquina (pec deck)', 'v3xmPAR', 'emp-h', 'gym'],
+  press_maq: ['Press de pecho en máquina', 'DOoWcnA', 'emp-h', 'gym'], remo_maq: ['Remo sentado en máquina, agarre neutro', '7I6LNUG', 'jal-h', 'gym'],
+  remo_polea: ['Remo en polea sentado', 'fUBheHs', 'jal-h', 'gym'], remo_1: ['Remo a una mano con mancuerna', 'C0MA9bC', 'jal-h', 'mancuernas'],
+  remo_inc: ['Remo con mancuernas en banco inclinado', '7vG5o25', 'jal-h', 'mancuernas'], lat_db: ['Elevaciones laterales con mancuernas', 'DsgkuIt', 'hombro', 'mancuernas'],
+  lat_pol: ['Elevación lateral en polea', 'wEulIzp', 'hombro', 'gym'], hom_db: ['Press de hombro sentado con mancuernas', 'znQUdHY', 'emp-v', 'mancuernas'],
+  facepull: ['Face pull con cuerda', 'wqNPGCg', 'post', 'gym', 1], pajaros_maq: ['Pájaros en máquina', 'myfUsKf', 'post', 'gym'],
+  pullover_pol: ['Pullover en polea con cuerda', 'DT14T9T', 'jal-v', 'gym'], lagartija: ['Lagartijas', 'I4hDWkc', 'emp-h', 'nada'],
+  fondos_maq: ['Fondos asistidos en máquina', 'J60bN17', 'triceps', 'gym'], fondos_banco: ['Fondos en banco o silla', 'RrLske5', 'triceps', 'nada'],
+  curl_db: ['Curl con mancuernas', 'NbVPDMW', 'biceps', 'mancuernas'], martillo: ['Curl martillo', '2NpxjC1', 'biceps', 'mancuernas'],
+  curl_inc: ['Curl inclinado con mancuernas', 'F3xgbjF', 'biceps', 'mancuernas'], curl_pol: ['Curl en polea', 'G08RZcQ', 'biceps', 'gym'],
+  tri_pol: ['Extensión de tríceps en polea', 'gAwDzB3', 'triceps', 'gym'], tri_cuerda: ['Extensión sobre la cabeza con cuerda', '2IxROQ1', 'triceps', 'gym'],
+  patada_pol: ['Patada de tríceps en polea', 'vvNjDJS', 'triceps', 'gym'], prensa: ['Prensa inclinada', '10Z2DXU', 'sent', 'gym'],
+  goblet: ['Sentadilla goblet', 'yn8yg1r', 'sent', 'mancuernas'], rdl_db: ['Peso muerto rumano con mancuernas', 'rR0LJzx', 'bisagra', 'mancuernas'],
+  rdl_bar: ['Peso muerto rumano con barra', 'wQ2c4XD', 'bisagra', 'gym'], hip_maq: ['Hip thrust en máquina o con barra', 'qg2PGl6', 'bisagra', 'gym', 1],
+  stepup: ['Step-up a un banco con mancuernas', 'aXtJhlg', 'pierna1', 'mancuernas'], bulgara: ['Sentadilla búlgara con mancuernas', 'qx4fgX7', 'pierna1', 'mancuernas'],
+  fem_sent: ['Curl femoral sentado', 'Zg3XY7P', 'femoral', 'gym'], fem_acost: ['Curl femoral acostado', '17lJ1kr', 'femoral', 'gym'],
+  cuad: ['Extensión de cuádriceps en máquina', 'my33uHU', 'sent', 'gym'], pant_pie: ['Pantorrilla de pie en máquina', 'ykUOVze', 'pant', 'gym'],
+  pant_prensa: ['Pantorrilla en prensa', 'ykHcWme', 'pant', 'gym'], plancha: ['Plancha frontal', 'VBAWRPG', 'core', 'nada', 1],
+  plancha_lat: ['Plancha lateral', 'RKjH6Lt', 'core', 'nada'], pallof: ['Pallof press en polea', '9pa4H5m', 'core', 'gym', 1],
+  rodillas_par: ['Elevación de rodillas en paralelas', 'ZNgOYQU', 'core', 'gym'], colgado: ['Elevación de piernas colgado', 'I3tsCnC', 'core', 'gym'],
+  aperturas_db: ['Aperturas con mancuernas', 'yz9nUhF', 'emp-h', 'mancuernas'], pajaros_db: ['Pájaros sentado con mancuernas', 'EAs3xL9', 'post', 'mancuernas'],
+  remo_incl_db: ['Remo inclinado con mancuernas', 'BJ0Hz5L', 'jal-h', 'mancuernas'], pullover_db: ['Pullover con mancuerna', '9XjtHvS', 'jal-v', 'mancuernas'],
+  hip_db: ['Hip thrust con mancuerna', 'aWedzZX', 'bisagra', 'mancuernas', 1], pm_1p: ['Peso muerto a una pierna', 'gKozT8X', 'bisagra', 'mancuernas'],
+  pant_1_db: ['Pantorrilla a una pierna con mancuerna', '1kB3Wmk', 'pant', 'mancuernas'], tri_db: ['Extensión de tríceps sobre la cabeza con mancuerna', 'FQXdXzY', 'triceps', 'mancuernas'],
+  b_sent: ['Sentadilla con banda', 'TUZLh71', 'sent', 'bandas'], b_pm: ['Peso muerto con banda', 'kuMiR2T', 'bisagra', 'bandas'],
+  b_press: ['Press de pecho con banda anclada', '4x5Okof', 'emp-h', 'bandas', 1], b_apert: ['Aperturas con banda', 'yz9nUhF', 'emp-h', 'bandas', 1],
+  b_hom: ['Press de hombro con banda', 'peAeMR3', 'emp-v', 'bandas'], b_remo: ['Remo sentado con banda', 'Nu7jqFE', 'jal-h', 'bandas'],
+  b_remo_incl: ['Remo inclinado con banda', 'BJ0Hz5L', 'jal-h', 'bandas', 1], b_remo_1: ['Remo a una mano con banda', 'km0sQC0', 'jal-h', 'bandas'],
+  b_face: ['Face pull con banda', 'tc5dYrf', 'post', 'bandas', 1], b_pajaros: ['Pájaros con banda anclada', 'sTfvVsG', 'post', 'bandas'],
+  b_jalon: ['Jalón con banda anclada arriba', 'DptumMx', 'jal-v', 'bandas'], b_jalon_rect: ['Jalón con brazos rectos con banda', 'x69MAlq', 'jal-v', 'bandas', 1],
+  b_lat: ['Elevación lateral con banda', 'DsgkuIt', 'hombro', 'bandas', 1], b_zancada: ['Zancada atrás con banda', 'SSsBDwB', 'pierna1', 'bandas', 1],
+  b_dividida: ['Sentadilla dividida con banda', 'y8bYM8w', 'pierna1', 'bandas'], b_puente: ['Puente de glúteo con banda', 'E4R8Hz1', 'bisagra', 'bandas'],
+  b_buenos: ['Buenos días con banda', 'XlZ4lAC', 'bisagra', 'bandas', 1], b_pant: ['Pantorrilla con banda', 'jl6uxZV', 'pant', 'bandas'],
+  b_curl: ['Curl con banda', 'XFc3vpY', 'biceps', 'bandas'], b_curl_1: ['Curl a una mano con banda', 'kmVVAfu', 'biceps', 'bandas', 1],
+  b_tri: ['Extensión de tríceps con banda', 'obe5LMq', 'triceps', 'bandas', 1], b_patada: ['Patada de tríceps con banda', 'W6PxUkg', 'triceps', 'bandas', 1],
+  lag_rod: ['Lagartijas de rodillas', 'ZOuKWir', 'emp-h', 'nada'], lag_elev: ['Lagartijas con manos elevadas', 'B1EVP9F', 'emp-h', 'nada'],
+  lag_decl: ['Lagartijas declinadas (pies en una silla)', 'i5cEhka', 'emp-h', 'nada'], lag_diam: ['Lagartija diamante', 'soIB2rj', 'triceps', 'nada'],
+  pike: ['Pike push-up (lagartija en V)', 'XPUDTt7', 'emp-v', 'nada', 1], pike_elev: ['Pike push-up con pies elevados', 'sVvXT5J', 'emp-v', 'nada', 1],
+  remo_inv_rod: ['Remo invertido bajo una mesa firme (rodillas dobladas)', 'VPPtusI', 'jal-h', 'nada'], remo_inv: ['Remo invertido con piernas rectas', 'bZGHsAZ', 'jal-h', 'nada'],
+  iyt: ['I, Y y T boca abajo en el piso', null, 'post', 'nada'], nadador: ['Nadador boca abajo', null, 'post', 'nada'],
+  superman: ['Superman con jalón (codos a la cintura)', null, 'jal-v', 'nada'], sent_libre: ['Sentadilla libre', '6YUfHPL', 'sent', 'nada'],
+  sent_salto: ['Sentadilla con salto', 'LIlE5Tn', 'sent', 'nada'], puente_1p: ['Puente de glúteo a una pierna', 'rmEukuS', 'bisagra', 'nada'],
+  dividida: ['Sentadilla dividida (pie de atrás en una silla)', '9E25EOx', 'pierna1', 'nada'], zancada_atras: ['Zancada atrás alterna', 'SSsBDwB', 'pierna1', 'nada', 1],
+  fem_toalla: ['Curl femoral con toalla deslizando en el piso', null, 'femoral', 'nada'], pant_escalon: ['Pantorrilla a una pierna en escalón', '6HmFgmx', 'pant', 'nada'],
+  piernas_acost: ['Elevación de piernas acostado', 'WhuFnR7', 'core', 'nada'], bicho: ['Bicho muerto', 'iny3m5y', 'core', 'nada'],
+};
+// Sesiones por plan y fase: bloques en orden (1 = básico; 2 y 3 = superseries "a + b"; 4 = final). "clave|nota" agrega una nota.
+const PROG = {
+  A: {
+    S1: { F1: [['bp_db'], ['lat_ab', 'inc_maq'], ['remo_maq', 'lat_db'], ['curl_db', 'tri_pol']], F2: [['bp_db'], ['remo_1', 'inc_db'], ['lat_neu', 'lat_pol'], ['curl_pol', 'fondos_maq']], F3: [['bp_db'], ['lat_ab', 'fly_maq'], ['remo_polea', 'lat_db'], ['martillo', 'tri_cuerda']] },
+    TI: { F1: [['prensa|o sentadilla goblet'], ['rdl_db', 'plancha'], ['stepup', 'fem_sent'], ['pant_pie']], F2: [['prensa|o sentadilla goblet'], ['hip_maq', 'pallof'], ['bulgara', 'fem_acost'], ['pant_prensa']], F3: [['prensa|o sentadilla goblet'], ['rdl_db', 'rodillas_par'], ['cuad', 'fem_sent'], ['pant_pie']] },
+    S2: { F1: [['hom_db|sentado, con respaldo'], ['remo_polea', 'lagartija'], ['lat_neu', 'facepull'], ['martillo', 'fondos_banco']], F2: [['hom_db|sentado, con respaldo'], ['remo_inc', 'fondos_maq'], ['lat_ab', 'pajaros_maq'], ['curl_inc', 'tri_pol']], F3: [['hom_db|sentado, con respaldo'], ['remo_1', 'press_maq'], ['pullover_pol', 'facepull'], ['curl_pol', 'patada_pol']] },
+  },
+  B1: {
+    S1: { F1: [['bp_db|si no hay banco, en el piso'], ['remo_1', 'inc_db'], ['pajaros_db', 'lat_db'], ['curl_db', 'tri_db']], F2: [['bp_db|si no hay banco, en el piso'], ['remo_1', 'aperturas_db'], ['pajaros_db', 'lat_db'], ['curl_db', 'tri_db']], F3: [['bp_db|si no hay banco, en el piso'], ['pullover_db', 'inc_db'], ['remo_1|pausa de 1 s arriba', 'lat_db'], ['curl_db', 'tri_db']] },
+    TI: { F1: [['goblet'], ['rdl_db', 'plancha'], ['stepup|a una silla firme', 'hip_db'], ['pant_1_db']], F2: [['goblet'], ['rdl_db', 'plancha'], ['bulgara|pie de atrás en una silla', 'hip_db'], ['pant_1_db']], F3: [['goblet'], ['pm_1p', 'plancha'], ['stepup|a una silla firme', 'hip_db'], ['pant_1_db']] },
+    S2: { F1: [['hom_db'], ['remo_incl_db', 'lagartija'], ['pullover_db', 'lat_db'], ['martillo', 'fondos_banco']], F2: [['hom_db'], ['remo_incl_db', 'lagartija|pausa de 2 s abajo'], ['pullover_db', 'lat_db'], ['martillo', 'fondos_banco']], F3: [['hom_db'], ['remo_incl_db', 'lagartija'], ['remo_1', 'lat_db'], ['martillo', 'fondos_banco']] },
+  },
+  B2: {
+    S1: { F1: [['lagartija|con banda en la espalda cuando ya sean fáciles'], ['b_remo', 'b_press'], ['b_face', 'b_lat'], ['b_curl', 'b_tri']], F2: [['lagartija|con banda en la espalda cuando ya sean fáciles'], ['b_remo', 'b_apert'], ['b_face', 'b_lat'], ['b_curl', 'b_tri']], F3: [['lagartija|con banda en la espalda cuando ya sean fáciles'], ['b_remo', 'b_press'], ['b_pajaros', 'b_lat'], ['b_curl', 'b_tri']] },
+    TI: { F1: [['b_sent'], ['b_pm', 'plancha'], ['b_zancada', 'b_puente'], ['b_pant']], F2: [['b_sent'], ['b_pm', 'plancha'], ['b_dividida', 'b_puente'], ['b_pant']], F3: [['b_sent'], ['b_pm', 'plancha'], ['b_zancada', 'b_buenos'], ['b_pant']] },
+    S2: { F1: [['b_hom'], ['b_remo_incl', 'fondos_banco'], ['b_jalon', 'b_lat'], ['b_curl_1', 'b_patada']], F2: [['b_hom'], ['b_remo_1', 'fondos_banco'], ['b_jalon', 'b_lat'], ['b_curl_1', 'b_patada']], F3: [['b_hom'], ['b_remo_incl', 'fondos_banco'], ['b_jalon_rect', 'b_lat'], ['b_curl_1', 'b_patada']] },
+  },
+  C: {
+    S1: { F1: [['lagartija|de rodillas si hace falta'], ['remo_inv_rod', 'lag_elev|3 s al bajar'], ['iyt', 'fondos_banco'], ['piernas_acost']], F2: [['lagartija'], ['remo_inv_rod', 'lag_decl'], ['iyt', 'fondos_banco'], ['piernas_acost']], F3: [['lagartija|pies elevados si ya son fáciles'], ['remo_inv_rod', 'lag_elev|3 s al bajar'], ['nadador', 'fondos_banco'], ['piernas_acost']] },
+    TI: { F1: [['sent_libre|3 s al bajar'], ['puente_1p', 'plancha'], ['dividida', 'fem_toalla'], ['pant_escalon']], F2: [['sent_libre|pausa de 2 s abajo'], ['puente_1p', 'plancha'], ['dividida', 'fem_toalla'], ['pant_escalon']], F3: [['sent_salto'], ['puente_1p', 'plancha'], ['zancada_atras', 'fem_toalla'], ['pant_escalon']] },
+    S2: { F1: [['pike'], ['remo_inv_rod', 'fondos_banco'], ['superman', 'lag_diam|de rodillas si hace falta'], ['plancha_lat']], F2: [['pike_elev'], ['remo_inv_rod', 'fondos_banco'], ['superman', 'lag_diam'], ['plancha_lat']], F3: [['pike'], ['remo_inv', 'fondos_banco'], ['superman', 'lag_diam'], ['plancha_lat']] },
+  },
+};
+const SES_NOM = { S1: 'Superior 1', TI: 'Inferior', S2: 'Superior 2' };
+const PLAN_NOM = { A: 'Gimnasio', B1: 'Mancuernas', B2: 'Bandas', C: 'Sin equipo' };
+const PLAN_EQ = { A: ['gym', 'mancuernas', 'bandas', 'nada'], B1: ['mancuernas', 'nada'], B2: ['bandas', 'nada'], C: ['nada'] };
+const FASES = {
+  F1: { nom: 'Acondicionamiento', esf: 'Esfuerzo 6-7 de 10: termina cada serie con 3 reps en el tanque', b: [3, '12-15', 90], p: [3, '12-15', 60], c: [3, '12-15', 60] },
+  F2: { nom: 'Fuerza', esf: 'Esfuerzo 7-8 de 10: termina con 2 reps en el tanque. Nunca al fallo', b: [4, '6-8', 180], p: [3, '8-10', 90], c: [4, '8-10 lentas', 90] },
+  F3: { nom: 'Volumen', esf: 'Esfuerzo 8 de 10: termina con 1 o 2 reps en el tanque', b: [4, '8-10', 120], p: [4, '10-12', 90], c: [4, '15-20', 60] },
+};
+const gifEj = (k) => (EJ[k] && EJ[k][1] ? `https://static.exercisedb.dev/media/${EJ[k][1]}.gif` : '');
+const tiempoEj = (k) => /^plancha/.test(k);
+// Fase según la semana del programa: 1-4 F1, 5-8 F2, 9 en adelante F3.
+function faseDe(c, f = D.hoy) { const sem = Math.floor((new Date(f + 'T12:00') - new Date(c.inicio + 'T12:00')) / 864e5 / 7) + 1; return { fase: sem <= 4 ? 'F1' : sem <= 8 ? 'F2' : 'F3', sem }; }
+// Series, reps y descanso de un ejercicio según su bloque.
+function dosis(plan, fase, b, k) {
+  const F = FASES[fase];
+  let [s, r, d] = plan === 'C' ? F.c : b === 0 ? F.b : F.p;
+  if (plan !== 'C' && b === 3 && fase === 'F3') { if (EJ[k][2] === 'pant') { s = 4; r = '10-12'; } else { s = 3; r = '12-15'; } }
+  if (plan === 'B2' && EJ[k][2] === 'pant' && fase !== 'F1') r = '15-20';
+  if (tiempoEj(k)) r = plan === 'C' && fase === 'F3' ? '40 s' : '30-45 s';
+  return { s, r, d };
+}
+const entDe = (f = D.hoy) => leerDia(f).ent || null;
+const entHecho = (f = D.hoy) => !!(entrenoNuevo() && entDe(f) && entDe(f).fin);
+// La vez pasada que hizo ese ejercicio (hasta 35 días atrás).
+function ultimaVez(k, antes = D.hoy) {
+  for (let i = 1; i <= 35; i++) {
+    const f = mas(antes, -i), e = leerJ(claveDia(f), {}).ent; if (!e || !e.x) continue;
+    const x = Object.values(e.x).find((q) => q.k === k && (q.s || []).some((s) => s[2]));
+    if (x) return { f, s: x.s.filter((s) => s[2]), r: x.r };
+  }
+  return null;
+}
+const ENT = { abierto: false, cambiar: null, timer: null, fin: 0 };
+function entNuevo() {
+  const c = D.cliente, ses = sesionesDeHoy(c).lista.find((s) => /^\w+\./.test(s.t)), sd = ses ? sesionDe(ses.t) : { nombre: '', plan: 'A' };
+  const plan = ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A';
+  const nom = (sd.nombre || '').toLowerCase(), sesion = /inferior/.test(nom) ? 'TI' : /superior 2/.test(nom) ? 'S2' : 'S1';
+  return { plan, ses: sesion, fase: faseDe(c).fase, x: {} };
+}
+function entGuardar(e) { const d = leerDia(D.hoy); d.ent = e; guardarJ(claveDia(D.hoy), d); }
+function entItems(e) {
+  const l = [];
+  PROG[e.plan][e.ses][e.fase].forEach((bl, b) => bl.forEach((it, i) => {
+    const [k0, nota] = it.split('|'), pos = `${b}-${i}`, x = e.x[pos] || {}, k = x.k && EJ[x.k] ? x.k : k0;
+    l.push({ b, i, pos, k, nota: k === k0 ? nota : '', cambiado: k !== k0, par: bl.length > 1, ...dosis(e.plan, e.fase, b, k), x });
+  }));
+  return l;
+}
+function abrirEnt() {
+  let el = document.getElementById('entreno');
+  if (!el) { el = document.createElement('div'); el.id = 'entreno'; document.querySelector('.app').appendChild(el); conectarEnt(el); }
+  ENT.abierto = true; ENT.cambiar = null; el.classList.add('on'); pintarEnt(); el.scrollTop = 0;
+}
+function cerrarEnt() { ENT.abierto = false; const el = document.getElementById('entreno'); if (el) el.classList.remove('on'); paraDescanso(); refrescarHoy(); }
+function pintarEnt() {
+  const el = document.getElementById('entreno'); if (!el) return;
+  const e = entDe() || entNuevo(), items = entItems(e), F = FASES[e.fase], { sem } = faseDe(D.cliente), primeraSem = [1, 5, 9].includes(sem);
+  const opc = (campo, lista) => `<div class="seg" style="margin:8px 0 0">${lista.map(([v, t]) => `<button data-eset="${campo}" data-v="${v}" class="${e[campo] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const hechas = items.reduce((n, it) => n + (it.x.s || []).filter((s) => s[2]).length, 0), total = items.reduce((n, it) => n + it.s, 0);
+  const tarjetas = items.map((it) => {
+    const [nom, gif, , , aprox] = EJ[it.k], prev = ultimaVez(it.k), filas = [];
+    const sinKg = e.plan === 'C' || e.plan === 'B2' || EJ[it.k][3] === 'nada' || tiempoEj(it.k);
+    for (let n = 0; n < it.s; n++) {
+      const s = (it.x.s || [])[n] || [], pv = prev && prev.s[Math.min(n, prev.s.length - 1)], antes = (it.x.s || []).slice(0, n).reverse(), dato = (i) => { const a = antes.find((q) => q && q[i] != null); return a ? a[i] : pv ? pv[i] : null; }, p = [dato(0), dato(1)];
+      filas.push(`<div class="eserie${s[2] ? ' ok' : ''}"><span class="en">${n + 1}</span>
+        ${sinKg ? '' : `<label><input inputmode="decimal" data-ekg="${it.pos}" data-n="${n}" value="${s[0] != null ? esc(s[0]) : ''}" placeholder="${p && p[0] != null ? esc(p[0]) : '—'}"><small>kg</small></label>`}
+        <label><input inputmode="numeric" data-erep="${it.pos}" data-n="${n}" value="${s[1] != null ? esc(s[1]) : ''}" placeholder="${p && p[1] != null ? esc(p[1]) : esc(String(it.r).split(/[- ]/)[0])}"><small>${tiempoEj(it.k) ? 'seg' : 'reps'}</small></label>
+        <button class="eok" data-eok="${it.pos}" data-n="${n}" aria-label="Serie hecha">✓</button></div>`);
+    }
+    const letra = it.par ? `${it.b + 1}${'ab'[it.i]}` : `${it.b + 1}`;
+    const descanso = e.plan === 'C' ? 'en circuito' : it.par && it.i === 0 ? 'sin descanso, pasa al siguiente' : `descanso ${it.d >= 120 ? it.d / 60 + ' min' : it.d + ' s'}`;
+    const alt = ENT.cambiar === it.pos ? entAlternativas(e.plan, it) : '';
+    return `<div class="card ecard"><div class="ecab"><span class="eletra">${letra}</span><div><b>${esc(nom)}</b><div class="chico">${it.s} × ${esc(it.r)} · ${descanso}${it.nota ? ` · ${esc(it.nota)}` : ''}</div></div></div>
+      ${gif ? `<div class="egif"><img loading="lazy" src="${gifEj(it.k)}" alt="${esc(nom)}" onerror="this.parentNode.innerHTML='<span class=chico>Sin imagen por ahora</span>'"></div>${aprox ? '<div class="chico" style="text-align:center;margin-top:4px">La imagen es de un ejercicio parecido</div>' : ''}` : '<div class="egif"><span class="chico">Sin imagen: sigue la nota de Angel</span></div>'}
+      ${prev ? `<div class="chico" style="margin-top:8px">La vez pasada (${fechaCorta(prev.f)}): <b style="color:var(--texto)">${prev.s.map((s) => (s[0] != null && s[0] !== '' ? s[0] + ' kg × ' : '') + (s[1] || '—')).join(' · ')}</b></div>` : ''}
+      ${filas.join('')}
+      <div class="chico" style="margin-top:10px">Esfuerzo de este ejercicio (1 a 10)</div>
+      <div class="chips" style="margin-top:6px">${[6, 7, 8, 9, 10].map((r) => `<button class="chip${it.x.r === r ? ' on' : ''}" data-erpe="${it.pos}" data-v="${r}" style="padding:8px 14px">${r}</button>`).join('')}</div>
+      <button class="chip" data-ecambiar="${it.pos}" style="margin-top:10px;width:100%">${ENT.cambiar === it.pos ? 'Cerrar' : it.cambiado ? 'Cambiado ✓ · Cambiar otra vez' : 'Cambiar ejercicio'}</button>${alt}</div>`;
+  });
+  // Encabezado de cada bloque
+  let html = '', bAnt = -1;
+  items.forEach((it, n) => {
+    if (it.b !== bAnt) { bAnt = it.b; html += e.plan === 'C' ? (it.b === 0 ? `<div class="grupo">Circuito · ${FASES[e.fase].c[0]} vueltas</div>` : '') : `<div class="grupo">${ it.b === 0 ? '1 · Básico' : it.b === 3 ? `4 · Final${it.par ? ' (superserie)' : ''}` : `${it.b + 1} · Superserie: haz ${it.b + 1}a y ${it.b + 1}b seguidos, luego descansa`}</div>`; }
+    html += tarjetas[n];
+  });
+  const vol = items.reduce((v, it) => v + (it.x.s || []).filter((s) => s[2]).reduce((a, s) => a + (Number(s[0]) || 0) * (Number(s[1]) || 0), 0), 0);
+  el.innerHTML = `<div class="ecabeza"><button class="chip" data-ecerrar="1">← Salir</button><span class="chico">${hechas} de ${total} series</span></div>
+    <div style="padding:0 16px 120px">
+    ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
+    <div class="card hero"><div class="etq">${esc(e.fase)} · ${esc(F.nom)} · semana ${sem}</div><div class="grande">${esc(SES_NOM[e.ses])}</div><div class="sub">${esc(PLAN_NOM[e.plan])}${e.plan === 'C' ? ` · circuito: los ${items.length} ejercicios seguidos, ${FASES[e.fase].c[0]} vueltas, ${FASES[e.fase].c[2]} s entre vueltas` : ''}</div>
+      <div class="chico" style="margin-top:8px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''} Si sacas el máximo del rango en todas las series, sube un poco el peso la siguiente vez.</div>
+      ${hechas ? '' : `${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}${opc('fase', [['F1', 'Fase 1'], ['F2', 'Fase 2'], ['F3', 'Fase 3']])}`}
+    </div>
+    ${html}
+    ${e.fin ? '' : `<button class="btn lima" data-eterminar="1">Terminar sesión</button><div class="chico" style="text-align:center;margin-top:8px">Si no te dio tiempo de todo, termínala igual: lo que hiciste cuenta.</div>`}
+    </div><div id="edescanso" class="edescanso"></div>`;
+  pintarDescanso();
+}
+// Otros ejercicios del mismo patrón que se pueden hacer con el equipo del plan.
+function entAlternativas(plan, it) {
+  const pat = EJ[it.k][2], eq = PLAN_EQ[plan];
+  const l = Object.keys(EJ).filter((k) => k !== it.k && EJ[k][2] === pat && eq.includes(EJ[k][3]));
+  if (!l.length) return '<div class="chico" style="margin-top:8px">No hay otro ejercicio del mismo tipo para este equipo.</div>';
+  return `<div class="ealt">${l.map((k) => `<button data-eusar="${it.pos}" data-k="${k}">${EJ[k][1] ? `<img loading="lazy" src="${gifEj(k)}" alt="">` : '<span class="esin">—</span>'}<span>${esc(EJ[k][0])}</span></button>`).join('')}</div>`;
+}
+function paraDescanso() { clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; pintarDescanso(); }
+function empiezaDescanso(seg) { if (!seg) return paraDescanso(); ENT.fin = Date.now() + seg * 1000; clearInterval(ENT.timer); ENT.timer = setInterval(pintarDescanso, 500); pintarDescanso(); }
+function pintarDescanso() {
+  const el = document.getElementById('edescanso'); if (!el) return;
+  if (!ENT.fin) { el.classList.remove('on'); return; }
+  const r = Math.max(0, Math.ceil((ENT.fin - Date.now()) / 1000));
+  if (!r) { clearInterval(ENT.timer); ENT.timer = null; ENT.fin = 0; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} el.innerHTML = '<b>A la siguiente serie 💪</b>'; el.classList.add('on'); setTimeout(() => { if (!ENT.fin) el.classList.remove('on'); }, 2500); return; }
+  el.innerHTML = `<b>Descansa ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}</b><button class="chip" data-esaltar="1">Saltar</button>`; el.classList.add('on');
+}
+function conectarEnt(el) {
+  const editar = (fn) => { const e = entDe() || entNuevo(); if (!e.ini) e.ini = Date.now(); fn(e); entGuardar(e); };
+  // Cada ejercicio registrado guarda su clave, para encontrar "la vez pasada" aunque la rutina cambie de fase.
+  const fila = (e, pos) => { const x = (e.x[pos] = e.x[pos] || {}); if (!x.k) { const it = entItems(e).find((q) => q.pos === pos); if (it) x.k = it.k; } return x; };
+  el.addEventListener('change', (ev) => {
+    const t = ev.target, pos = t.dataset.ekg || t.dataset.erep; if (!pos) return;
+    editar((e) => { const x = fila(e, pos), n = +t.dataset.n; x.s = x.s || []; x.s[n] = x.s[n] || [null, null, 0]; const v = t.value.trim().replace(',', '.'); x.s[n][t.dataset.ekg ? 0 : 1] = v === '' ? null : Number(v); });
+  });
+  el.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.ecerrar) return cerrarEnt();
+    if (b.dataset.esaltar) return paraDescanso();
+    if (b.dataset.eset) {
+      const e = entDe() || entNuevo(); if (e[b.dataset.eset] === b.dataset.v) return;
+      e[b.dataset.eset] = b.dataset.v; e.x = {}; entGuardar(e); ENT.cambiar = null; return pintarEnt();
+    }
+    if (b.dataset.eok) {
+      const pos = b.dataset.eok, n = +b.dataset.n, card = b.closest('.eserie');
+      let descanso = 0;
+      editar((e) => {
+        const x = fila(e, pos); x.s = x.s || []; const s = x.s[n] = x.s[n] || [null, null, 0];
+        const kg = card.querySelector('[data-ekg]'), rp = card.querySelector('[data-erep]'), num = (i) => { const v = (i.value || i.placeholder || '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(v) ? Number(v) : null; };
+        if (!s[2]) { if (kg && s[0] == null) s[0] = num(kg); if (rp && s[1] == null) s[1] = num(rp); }
+        s[2] = s[2] ? 0 : 1;
+        if (s[2]) { const it = entItems(e).find((q) => q.pos === pos); descanso = it && !(it.par && it.i === 0) && e.plan !== 'C' ? it.d : 0; }
+      });
+      const y = el.scrollTop; pintarEnt(); el.scrollTop = y;
+      if (descanso) empiezaDescanso(descanso);
+      return;
+    }
+    if (b.dataset.erpe) { editar((e) => { const x = fila(e, b.dataset.erpe); x.r = x.r === +b.dataset.v ? null : +b.dataset.v; }); const y = el.scrollTop; pintarEnt(); el.scrollTop = y; return; }
+    if (b.dataset.ecambiar) { ENT.cambiar = ENT.cambiar === b.dataset.ecambiar ? null : b.dataset.ecambiar; const y = el.scrollTop; pintarEnt(); el.scrollTop = y; return; }
+    if (b.dataset.eusar) { editar((e) => { e.x[b.dataset.eusar] = { k: b.dataset.k }; }); ENT.cambiar = null; const y = el.scrollTop; pintarEnt(); el.scrollTop = y; return; }
+    if (b.dataset.eterminar) { editar((e) => { e.fin = Date.now(); }); paraDescanso(); pintarEnt(); el.scrollTop = 0; return; }
+    if (b.dataset.ereabrir) { editar((e) => { e.fin = null; }); pintarEnt(); return; }
+  });
 }
 
 // ---------- LISTA DIARIA (22 nov 2026, pedido de Angel) ----------
@@ -517,7 +771,7 @@ function pintarLista() {
   } else if (ft) solas.push(fila('📷', false, 'Mañana te tocan tus fotos', 'Antes de tu sesión con Angel', ''));
   const ses = sesionesDeHoy(c).lista;
   if (!ses.length) solas.push(fila('🚶', false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', ''));
-  ses.forEach((s) => solas.push(fila(s.tipo === 'Cardio' ? '🏃' : '🏋️', !!s.hecha, s.tipo === 'Cardio' ? (/^Running/.test(s.t) ? 'Running' : 'Cardio') : sesionDe(s.t).nombre, 'Tu sesión de hoy', est(!!s.hecha))));
+  ses.forEach((s) => { const ok = !!s.hecha || (s.tipo !== 'Cardio' && entHecho()); solas.push(fila(s.tipo === 'Cardio' ? '🏃' : '🏋️', ok, s.tipo === 'Cardio' ? (/^Running/.test(s.t) ? 'Running' : 'Cardio') : sesionDe(s.t).nombre, 'Tu sesión de hoy', est(ok))); });
   const rev = TR && TR.leido ? `Última revisión: ${TR.leido.slice(0, 10) === D.hoy ? 'hoy' : fechaCorta(TR.leido.slice(0, 10))}, ${TR.leido.slice(11, 16)}.` : '';
 
   el.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">Lo que tú marcas</b><span style="font-size:16px;font-weight:700;color:var(--lima)">${nc} de ${np} comidas</span></div><div class="barra"><i style="width:${nc / np * 100}%"></i></div><ul class="lista" style="margin-top:4px">${mias.join('')}</ul></div>
@@ -2119,7 +2373,9 @@ function activar(t) {
 }
 document.getElementById('nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) activar(b.dataset.t); });
 
+let entConectado = false;
 function conectar() {
+  if (!entConectado) { entConectado = true; document.getElementById('main').addEventListener('click', (e) => { if (e.target.closest('[data-entrenar]')) abrirEnt(); }); }
   document.querySelectorAll('#arbol .chips').forEach((g) => g.addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
     g.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
