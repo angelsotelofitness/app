@@ -404,6 +404,25 @@ body.menu2 section[data-v="ayuda"].sube { animation: ayudaSube .2s ease forwards
 body.menu2 .ayudabtn.on { font-size: 0; }
 body.menu2 .ayudabtn.on::before { content: '✕'; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { body.menu2 section[data-v="ayuda"].on, body.menu2 section[data-v="ayuda"].sube { animation: none; } }
+/* Fotos de progreso (5 dic 2026) */
+.ptiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.ptile { aspect-ratio: 3 / 4; border: 1px dashed var(--linea); border-radius: 14px; background: var(--tarjeta2); color: var(--lima); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; overflow: hidden; cursor: pointer; font: inherit; padding: 0; }
+.ptile .si { width: 26px; height: 26px; }
+.ptile b { font-size: 12px; color: var(--texto); font-weight: 600; }
+.ptile.lleno { border-style: solid; border-color: var(--lima); }
+.ptile.lleno img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ptile.lleno b { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 6px; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+.ptile:disabled { opacity: .45; cursor: default; }
+.ptiles.chicos { gap: 6px; margin-top: 6px; }
+.ptiles.chicos .ptile { border-radius: 10px; }
+.pfecha + .pfecha { margin-top: 12px; }
+#progBox .seg button.on { background: var(--lima); color: #0B0D0A; }
+.pcomp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pcol select { width: 100%; background: var(--tarjeta2); color: var(--texto); border: 1px solid var(--linea); border-radius: 10px; padding: 8px; font: 600 14px Poppins, sans-serif; margin-bottom: 6px; }
+.pgrande { aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--tarjeta2); display: grid; place-items: center; }
+.pgrande img { width: 100%; height: 100%; object-fit: cover; }
+.pvisor { margin: 10px 0 14px; border-radius: 16px; overflow: hidden; background: #000; max-height: 62vh; display: grid; place-items: center; }
+.pvisor img { max-width: 100%; max-height: 62vh; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -462,7 +481,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '3a9059e046b2', VERSION_TXT = '5 dic, 23:35'; // los pone publicar-app.js
+const VERSION = '7a62ad5dec15', VERSION_TXT = '5 dic, 23:52'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -563,6 +582,7 @@ function pintar() {
   document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? SI('usuario', '👤') + ' Tu app' : `${SI('ojo', '👀')} App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   if (menuNuevo()) { reacomodar(); pintarEntrenar(); }
+  FOTOSP = menuNuevo() ? leerJ(claveProg(), null) : null; pintarProgreso();
   activar(tabActual);
   conectar();
   sincronizar();
@@ -1482,7 +1502,7 @@ function pintarListaHoy(el) {
   const pesoHoy = d.peso != null ? d.peso : t.peso, pesoOk = d.peso != null || t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
   fila(SI('bascula', '⚖️'), pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
   const ft = fotoPendiente(c);
-  if (ft && ft.hoy) fila(SI('camara', '📷'), ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan, en Trainerize' : 'Te tocaban ayer', '');
+  if (ft && ft.hoy) fila(SI('camara', '📷'), ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1)) || (FOTOSP || []).some((x) => x.fecha >= ft.f && x.fecha <= mas(ft.f, 1)), 'Tus fotos de avance', ft.f === D.hoy ? 'Hoy te tocan: frente, lado y espalda' : 'Te tocaban ayer', 'fotos');
   if (c.inicio) {
     const m = metasCorrer(leerCorrer()), ultima = m.p.length ? m.p[m.p.length - 1].fecha : null, cortes = [c.fases[0], c.fases[0] + c.fases[1], c.duracion];
     const toca = cortes.some((x) => c.dia >= x - 5 && c.dia <= x + 2) && ultima && ultima < mas(D.hoy, -10);
@@ -1500,11 +1520,100 @@ function accionHoy(a) {
   if (a === 'cardio') return hojaCardio();
   if (a === 'peso') return hojaPeso();
   if (a === 'strava') return conectarStrava();
+  if (a === 'fotos') { activar('avance'); const p = document.getElementById('progBox'); if (p) setTimeout(() => p.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); return; }
   if (a === 'stravaoff') return desconectarStrava();
   if (a === 'comida') { verDia(null); return activar('comida'); }
   if (a === 'menu') { activar('comida'); const m = document.getElementById('menuArmar'); if (m) m.scrollIntoView({ block: 'start' }); return; }
   if (a === 'prueba') { const b = document.querySelector('#correrAviso [data-cr="ir-prueba"]'); if (b) b.click(); else activar('avance'); }
 }
+
+// ---------- FOTOS DE PROGRESO (5 dic 2026, pedido de Angel; solo su cuenta por ahora) ----------
+// Frente, lado y espalda por fecha. La foto completa va a su Drive (Progreso.gs, app_progreso) y aquí solo se guarda la miniatura.
+// Se comparan dos fechas lado a lado. Hoy marca "Tus fotos de avance" cuando ya subió las de ese día.
+let FOTOSP = null, progSubiendo = {}, progComp = { pose: 'frente' };
+const PROG_FULL = {};
+const POSES = [['frente', 'Frente'], ['lado', 'Lado'], ['espalda', 'Espalda']];
+const claveProg = () => `asf-prog-${D.cliente.id}`;
+const progDe = (f, pose) => (FOTOSP || []).find((x) => x.fecha === f && x.pose === pose);
+const fechasProg = () => [...new Set((FOTOSP || []).map((x) => x.fecha))].sort();
+async function cargarProgreso() {
+  if (!menuNuevo() || !hayNube()) return;
+  try { const r = await nube('app_progreso', {}); FOTOSP = r.fotos || []; guardarJ(claveProg(), FOTOSP); pintarProgreso(); pintarLista(); } catch (e) {}
+}
+function pintarProgreso() {
+  const el = document.getElementById('progBox'); if (!el) return;
+  if (!menuNuevo()) { el.innerHTML = ''; return; }
+  if (!FOTOSP) FOTOSP = leerJ(claveProg(), null);
+  const hoyF = D.hoy, fechas = fechasProg(), conNube = hayNube();
+  const tile = (f, pose, nom, editable) => {
+    const x = progDe(f, pose), sub = progSubiendo[f + pose];
+    const dentro = sub ? '<span class="chico">Subiendo…</span>' : x && x.mini ? `<img src="data:image/jpeg;base64,${x.mini}" alt="${nom}">` : x ? SI('camara', '📷') : `${SI('camara', '📷')}<span class="chico">Tomar</span>`;
+    return `<button class="ptile${x ? ' lleno' : ''}" ${x ? `data-pver="${esc(x.id)}"` : editable && conNube ? `data-ptomar="${pose}"` : 'disabled'}>${dentro}<b>${nom}</b></button>`;
+  };
+  const hoyTiene = POSES.some(([p]) => progDe(hoyF, p));
+  let comp = '';
+  if (fechas.length >= 2) {
+    const a = progComp.a && fechas.includes(progComp.a) ? progComp.a : fechas[0], b = progComp.b && fechas.includes(progComp.b) ? progComp.b : fechas[fechas.length - 1];
+    progComp.a = a; progComp.b = b;
+    const lado = (f) => { const x = progDe(f, progComp.pose); return `<div class="pcol"><select data-pcomp="${f === a ? 'a' : 'b'}">${fechas.map((q) => `<option value="${q}"${q === f ? ' selected' : ''}>${fechaCorta(q)}</option>`).join('')}</select>
+      <div class="pgrande">${x ? `<img data-pfull="${esc(x.id)}" src="${PROG_FULL[x.id] || (x.mini ? 'data:image/jpeg;base64,' + x.mini : '')}" alt="">` : '<span class="chico">Sin foto de ese día</span>'}</div></div>`; };
+    comp = `<div class="etq" style="margin-top:16px">Compara tu avance</div>
+      <div class="seg" style="margin:8px 0">${POSES.map(([p, n]) => `<button data-ppose="${p}" class="${progComp.pose === p ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="pcomp">${lado(a)}${lado(b)}</div>`;
+  }
+  const hist = fechas.filter((f) => f !== hoyF).reverse().map((f) => `<div class="pfecha"><span class="chico">${fechaCorta(f)}</span><div class="ptiles chicos">${POSES.map(([p, n]) => tile(f, p, n, false)).join('')}</div></div>`).join('');
+  el.innerHTML = `<h2>Fotos de avance</h2><div class="card">
+    <div class="etq">${hoyTiene ? 'Tus fotos de hoy' : 'Tómate tus fotos'}</div>
+    <div class="ptiles">${POSES.map(([p, n]) => tile(hoyF, p, n, true)).join('')}</div>
+    <div class="chico" style="margin-top:8px">${conNube ? 'Misma luz, mismo lugar y ropa ajustada. Tómalas un día antes de cada sesión con Angel. Solo las ven tú y Angel.' : 'Las fotos se suben desde la app de tu celular.'}</div>
+    ${comp}${hist ? `<details class="bloque" style="margin-top:14px"><summary><span>${SI('camara', '📷')}Fotos anteriores<small>${fechas.length - (hoyTiene ? 1 : 0)} ${fechas.length - (hoyTiene ? 1 : 0) === 1 ? 'fecha' : 'fechas'}</small></span></summary><div class="cuerpo">${hist}</div></details>` : ''}
+  </div><input type="file" id="progIn" accept="image/*" hidden>`;
+  cargarComparadas();
+}
+// En la comparación se piden las fotos completas (la miniatura se ve borrosa en grande).
+async function cargarComparadas() {
+  for (const img of document.querySelectorAll('#progBox [data-pfull]')) {
+    const id = img.dataset.pfull; if (PROG_FULL[id]) continue;
+    try { const r = await nube('app_progreso', { ver: id }); PROG_FULL[id] = `data:${r.tipo};base64,${r.imagen}`; document.querySelectorAll(`#progBox [data-pfull="${id}"]`).forEach((q) => { q.src = PROG_FULL[id]; }); } catch (e) {}
+  }
+}
+async function subirProgreso(pose, archivo) {
+  const f = D.hoy; progSubiendo[f + pose] = 1; pintarProgreso();
+  try {
+    const [imagen, mini] = await Promise.all([achicarFoto(archivo, 1400, 0.82), achicarFoto(archivo, 240, 0.6)]);
+    const r = await nube('app_progreso', { guardar: { fecha: f, pose, imagen, mini } });
+    FOTOSP = r.fotos || []; guardarJ(claveProg(), FOTOSP);
+  } catch (e) { alert(e.message || 'No se pudo subir la foto. Inténtalo otra vez.'); }
+  delete progSubiendo[f + pose]; pintarProgreso(); pintarLista();
+}
+async function verProgreso(id) {
+  const x = (FOTOSP || []).find((q) => q.id === id); if (!x) return;
+  const nom = (POSES.find(([p]) => p === x.pose) || [, ''])[1];
+  abrirHoja(`<div class="rpeetq">${esc(nom)} · ${fechaCorta(x.fecha)}</div><div class="pvisor"><img id="pvisorImg" src="${PROG_FULL[id] || (x.mini ? 'data:image/jpeg;base64,' + x.mini : '')}" alt=""></div>
+    ${x.fecha === D.hoy ? `<button class="btn borde" data-pcambiar="${x.pose}">Tomar otra</button>` : ''}<button class="rpeomitir" data-pborrar="${esc(id)}">Borrar esta foto</button>`, (hj) => {
+    hj.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.pcambiar) { cerrarHoja(); pedirFotoProg(b.dataset.pcambiar); return; }
+      if (b.dataset.pborrar) {
+        if (!confirm('¿Borrar esta foto? Se va a la papelera.')) return;
+        try { const r = await nube('app_progreso', { borrar: b.dataset.pborrar }); FOTOSP = r.fotos || []; guardarJ(claveProg(), FOTOSP); } catch (e) { alert('No se pudo borrar. Inténtalo otra vez.'); return; }
+        cerrarHoja(); pintarProgreso(); pintarLista();
+      }
+    });
+  });
+  if (!PROG_FULL[id]) { try { const r = await nube('app_progreso', { ver: id }); PROG_FULL[id] = `data:${r.tipo};base64,${r.imagen}`; const im = document.getElementById('pvisorImg'); if (im) im.src = PROG_FULL[id]; } catch (e) {} }
+}
+function pedirFotoProg(pose) {
+  const inp = document.getElementById('progIn'); if (!inp) return;
+  inp.value = ''; inp.onchange = () => { if (inp.files[0]) subirProgreso(pose, inp.files[0]); }; inp.click();
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('#progBox [data-ptomar], #progBox [data-pver], #progBox [data-ppose]'); if (!t) return;
+  if (t.dataset.ptomar) return pedirFotoProg(t.dataset.ptomar);
+  if (t.dataset.pver) return verProgreso(t.dataset.pver);
+  if (t.dataset.ppose) { progComp.pose = t.dataset.ppose; pintarProgreso(); }
+});
+document.addEventListener('change', (e) => { const s = e.target.closest('#progBox [data-pcomp]'); if (s) { progComp[s.dataset.pcomp] = s.value; pintarProgreso(); } });
 
 // ---------- LISTA DIARIA (22 nov 2026, pedido de Angel) ----------
 // Arriba lo único que el cliente marca: comidas (y tragos y menú). Abajo peso, fotos y sesión, que se marcan solos con lo que hay en Trainerize
@@ -1713,6 +1822,7 @@ function vistaAvance(c) {
     </div><div class="sub" style="margin-top:10px">${msg}</div>
     <div class="semanas">${barras}</div></div>
     <h2>Peso</h2><div class="card">${peso}</div>
+    <div id="progBox"></div>
     <h2>Running</h2><div class="card">${run}</div>
     <div id="correrBox"></div>
     <h2>Últimas sesiones</h2>
@@ -2466,7 +2576,7 @@ async function sincronizar() {
     estadoNube(true);
     subirPendientes();
     subirCorrer();
-    if (menuNuevo()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); }
+    if (menuNuevo()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); cargarProgreso(); }
   } catch (e) { if (NUBE_OK) estadoNube(false); }
 }
 // Versión nueva (23 nov 2026): el celular guardaba la versión vieja de la página y no se actualizaba sola. Al abrir o volver a la app se compara
