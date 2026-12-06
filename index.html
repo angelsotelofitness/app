@@ -424,12 +424,12 @@ body.menu2 .ayudabtn.on::before { content: '✕'; font-size: 16px; }
 .pvisor { margin: 10px 0 14px; border-radius: 16px; overflow: hidden; background: #000; max-height: 62vh; display: grid; place-items: center; }
 .pvisor img { max-width: 100%; max-height: 62vh; object-fit: contain; }
 /* Guía de fotos (6 dic 2026) */
-.psil { width: 70px; height: 140px; flex: none; fill: none; stroke: var(--lima); stroke-width: 2.2; stroke-dasharray: 5 4; stroke-linecap: round; }
-.psil.chica { width: 30px; height: 60px; stroke-width: 3; stroke-dasharray: none; opacity: .8; }
+.psil { width: 90px; height: 108px; flex: none; fill: none; stroke: var(--lima); stroke-width: 2.2; stroke-dasharray: 5 4; stroke-linecap: round; }
+.psil.chica { width: 44px; height: 53px; stroke-width: 3; stroke-dasharray: none; opacity: .8; }
 .pguia { display: flex; gap: 16px; align-items: center; margin: 10px 0 6px; }
 .pguia b { font-size: 17px; }
 .pguia p { margin: 4px 0 0; color: var(--suave); font-size: 14px; line-height: 1.45; }
-.pguia.chica .psil { width: 44px; height: 88px; }
+.pguia.chica .psil { width: 56px; height: 67px; }
 .pguia.chica + .pguia.chica { margin-top: 4px; }
 .pconsejos { margin: 8px 0 14px; padding-left: 18px; color: var(--suave); font-size: 14px; line-height: 1.5; }
 .pconsejos li + li { margin-top: 4px; }
@@ -492,7 +492,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '4f45caab24c6', VERSION_TXT = '6 dic, 00:12'; // los pone publicar-app.js
+const VERSION = 'e7871f759aa1', VERSION_TXT = '6 dic, 00:15'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1615,17 +1615,17 @@ async function verProgreso(id) {
   if (!PROG_FULL[id]) { try { const r = await nube('app_progreso', { ver: id }); PROG_FULL[id] = `data:${r.tipo};base64,${r.imagen}`; const im = document.getElementById('pvisorImg'); if (im) im.src = PROG_FULL[id]; } catch (e) {} }
 }
 const SILUETA = {
-  frente: '<circle cx="50" cy="22" r="12"/><rect x="37" y="40" width="26" height="70" rx="10"/><path d="M37 46 L28 108 M63 46 L72 108 M44 110 L42 190 M56 110 L58 190"/>',
-  lado: '<circle cx="50" cy="22" r="12"/><rect x="41" y="40" width="18" height="70" rx="8"/><path d="M50 48 L53 106 M47 110 L45 190 M53 110 L55 190"/>',
-  espalda: '<circle cx="50" cy="22" r="12"/><rect x="37" y="40" width="26" height="70" rx="10"/><path d="M37 46 L28 108 M63 46 L72 108 M44 110 L42 190 M56 110 L58 190 M50 46 L50 104"/>',
+  frente: '<circle cx="50" cy="24" r="14"/><path d="M44 38 L44 52 M56 38 L56 52 M14 118 C14 80 24 56 50 54 C76 56 86 80 86 118 M30 80 L30 118 M70 80 L70 118"/>',
+  lado: '<circle cx="48" cy="24" r="14"/><path d="M46 38 L46 52 M32 118 C30 86 36 58 48 54 C62 58 70 84 66 118 M49 70 L51 116"/>',
+  espalda: '<circle cx="50" cy="24" r="14"/><path d="M44 38 L44 52 M56 38 L56 52 M14 118 C14 80 24 56 50 54 C76 56 86 80 86 118 M30 80 L30 118 M70 80 L70 118 M50 60 L50 116"/>',
 };
 const POSE_TIP = {
-  frente: 'De frente a la cámara, pies a la altura de los hombros y brazos sueltos a los lados.',
+  frente: 'De frente a la cámara, derecho y con los brazos sueltos a los lados.',
   lado: 'Gira a tu derecha para quedar de perfil. Brazos sueltos a los lados, sin taparte el abdomen.',
   espalda: 'De espaldas a la cámara, con la misma postura que la de frente.',
 };
-const GUIA_FOTOS = ['Mismo lugar, misma luz y a la misma hora. Lo ideal: en la mañana, en ayunas.', 'Ropa ajustada o short, y que siempre sea la misma.', 'Celular a la altura del pecho y a unos 2 metros. Pídele a alguien que te la tome o usa el temporizador.', 'De cuerpo completo: de la cabeza a los pies.', 'Postura natural: relajado, sin meter panza ni sacar pecho.'];
-const siluetaSvg = (pose, cls = '') => `<svg class="psil ${cls}" viewBox="0 0 100 200" aria-hidden="true">${SILUETA[pose]}</svg>`;
+const GUIA_FOTOS = ['Mismo lugar, misma luz y a la misma hora. Lo ideal: en la mañana, en ayunas.', 'De preferencia sin playera. Si no, una playera ajustada, y que siempre sea la misma.', 'De la cintura para arriba: que se vean de la cabeza a la cintura.', 'Celular a la altura del pecho y a un metro o metro y medio. Pídele a alguien que te la tome o usa el temporizador.', 'Postura natural: relajado, sin meter panza ni sacar pecho.'];
+const siluetaSvg = (pose, cls = '') => `<svg class="psil ${cls}" viewBox="0 0 100 120" aria-hidden="true">${SILUETA[pose]}</svg>`;
 function guiaFoto(pose) {
   const nom = (POSES.find(([p]) => p === pose) || [, ''])[1];
   abrirHoja(`<div class="rpeetq">Foto de ${nom.toLowerCase()}</div><div class="pguia">${siluetaSvg(pose)}<div><b>${esc(nom)}</b><p>${esc(POSE_TIP[pose])}</p></div></div>
