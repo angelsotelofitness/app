@@ -501,7 +501,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '721dde652811', VERSION_TXT = '6 dic, 12:42'; // los pone publicar-app.js
+const VERSION = '73ed439552fb', VERSION_TXT = '6 dic, 14:17'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2940,8 +2940,9 @@ async function descargarMenu(x) {
 
 const mismoMenu = (a, b) => !!a && !!b && JSON.stringify(a.menu) === JSON.stringify(b.menu);
 function tomarMenus(r) {
-  const nuevos = r.menus || (r.menu ? [r.menu] : []);
-  NUBE_MENUS = nuevos.concat(NUBE_MENUS.filter((x) => !nuevos.some((y) => mismoMenu(x, y)))).slice(0, 6);
+  // La lista de la nube manda (6 dic 2026): lo que se borre allá también sale del celular.
+  if (Array.isArray(r.menus)) NUBE_MENUS = r.menus.slice(0, 6);
+  else { const nuevos = r.menu ? [r.menu] : []; NUBE_MENUS = nuevos.concat(NUBE_MENUS.filter((x) => !nuevos.some((y) => mismoMenu(x, y)))).slice(0, 6); }
   // Si estaba viendo uno anterior, se queda en ese; si no, el más nuevo.
   if (!NUBE_MENU || !NUBE_MENUS.some((x) => mismoMenu(x, NUBE_MENU))) NUBE_MENU = NUBE_MENUS[0] || null;
   guardarMenus();
