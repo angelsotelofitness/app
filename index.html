@@ -177,6 +177,10 @@ nav button.on { color: var(--lima); }
 .pie { text-align: center; font-size: 11px; color: var(--tenue); margin-top: 24px; line-height: 1.6; }
 .aviso { text-align: center; padding: 60px 24px; color: var(--suave); }
 svg.peso { width: 100%; height: 130px; margin-top: 10px; }
+/* Fechas: en iPhone el selector tiene un ancho propio y se salía del recuadro (Angel, 5 dic 2026) */
+body.yo input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 48px; text-align: left; }
+body.yo input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+body.yo input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .7; }
 /* Entrenamiento en la app (5 dic 2026; al estilo Trainerize y sin brincos) */
 #entreno { display: none; position: fixed; inset: 0; z-index: 20; background: var(--fondo); max-width: 430px; margin: 0 auto; flex-direction: column; overflow: hidden; }
 #entreno.on { display: flex; }
@@ -283,7 +287,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '6443d3738a17', VERSION_TXT = '5 dic, 21:42'; // los pone publicar-app.js
+const VERSION = 'b7d18a920bec', VERSION_TXT = '5 dic, 21:54'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -372,6 +376,7 @@ async function cargar() {
 
 function pintar() {
   const c = D.cliente;
+  document.body.classList.toggle('yo', diaNuevo()); // lo nuevo se prueba primero solo en la cuenta de Angel
   TR = leerJ(claveTR(), null);
   ((TR && TR.filas) || []).forEach((x) => { if (x[2] && trPeso(x[1]) && !c.peso.some((p) => p[0] === x[0])) c.peso.push([x[0], parseFloat(x[1].replace(',', '.'))]); });
   c.peso.sort((a, b) => (a[0] < b[0] ? -1 : 1));
