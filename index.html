@@ -249,7 +249,8 @@ body.menu2 #heroHoy, body.menu2 #correrAviso { display: none; }
 /* Esfuerzo de la sesión, kg y reps más claros (5 dic 2026, Angel) */
 #rpeCapa { display: none; position: absolute; inset: 0; z-index: 5; }
 #rpeCapa.on { display: block; }
-.rpefondo { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+.rpefondo { position: absolute; inset: 0; width: 100%; background: rgba(0,0,0,.6); border: 0; padding: 0; cursor: pointer; }
+.rpex { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--linea); background: var(--tarjeta2); color: var(--suave); font-size: 16px; cursor: pointer; }
 .rpehoja { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tarjeta); border-top: 1px solid var(--linea); border-radius: 24px 24px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); text-align: center; animation: rpesube .22s ease; }
 @keyframes rpesube { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .rpeetq { font-size: 12px; font-weight: 700; color: var(--lima); text-transform: uppercase; letter-spacing: .06em; }
@@ -357,7 +358,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'c8e6ae10320c', VERSION_TXT = '5 dic, 22:48'; // los pone publicar-app.js
+const VERSION = '9bd4e2c8b804', VERSION_TXT = '5 dic, 22:54'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -833,7 +834,7 @@ const RPE_TXT = [null,
   ['Máximo esfuerzo', 'No podías hacer ni una rep más.']];
 function htmlRpeHoja(v) {
   v = v || 5;
-  return `<div class="rpefondo" data-rpecerrar="1"></div><div class="rpehoja" role="dialog" aria-label="Esfuerzo de la sesión">
+  return `<button class="rpefondo" data-rpecerrar="1" aria-label="Regresar a la sesión"></button><div class="rpehoja" role="dialog" aria-label="Esfuerzo de la sesión"><button class="rpex" data-rpecerrar="1" aria-label="Regresar a la sesión">✕</button>
     <div class="rpeetq">Esfuerzo de la sesión</div><div class="rpetit">¿Qué tan pesada estuvo?</div>
     <div class="rpenum" id="rpeNum">${v}</div><div class="rpenom" id="rpeNom">${RPE_TXT[v][0]}</div><div class="rpedesc" id="rpeDesc">${RPE_TXT[v][1]}</div>
     <div class="rpebarra">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<button data-rpev="${r}" class="${r <= v ? 'on' : ''}" aria-label="${r}"><span>${r}</span></button>`).join('')}</div>
