@@ -512,7 +512,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '9dc2dd56f8dc', VERSION_TXT = '8 dic, 00:08'; // los pone publicar-app.js
+const VERSION = 'b845d3a5afe6', VERSION_TXT = '8 dic, 10:29'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2921,6 +2921,8 @@ async function sincronizar() {
 }
 // Versión nueva (23 nov 2026): el celular guardaba la versión vieja de la página y no se actualizaba sola. Al abrir o volver a la app se compara
 // con version.json; si cambió, se baja la nueva y se recarga (una vez por versión, y nunca mientras escribe o espera un menú).
+// Copia de respaldo (8 dic 2026): si GitHub no contesta, el celular abre con la última versión que guardó (sw.js).
+if (!LOCAL && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 async function revisarVersion() {
   if (LOCAL || VERSION.startsWith('__')) return;
   try {
