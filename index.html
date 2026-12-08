@@ -330,6 +330,9 @@ body.menu2 .btn:active, body.menu2 .chip:active, body.menu2 .hoyfila:active, bod
 .ecomo { text-align: left; color: #1a1a1a; padding: 10px 8px 4px; } .ecomo b { font-size: 14px; } .ecomo ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.45; } .ecomo li + li { margin-top: 4px; }
 #hojaCapa { display: none; position: fixed; inset: 0; z-index: 30; max-width: 430px; margin: 0 auto; }
 #hojaCapa.on { display: block; }
+/* Sin plan de comidas (7 dic 2026): en Comida solo se ve el aviso y lo que arma el menú. */
+#planBloqueo { display: none; } body.sinplan #planBloqueo { display: block; }
+body.sinplan section[data-v="comida"] > :not(#planBloqueo):not(#menuArmar):not(#menuBox) { display: none; }
 @media (min-width: 600px) { #hojaCapa { position: absolute; } }
 #hojaCapa .rpefondo { animation: rpefondo .22s ease; } #hojaCapa.baja .rpehoja { animation: rpebaja .24s ease forwards; } #hojaCapa.baja .rpefondo { animation: rpefondo .24s ease reverse forwards; }
 .pesobox { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 8px; }
@@ -501,7 +504,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '7dff27e01e32', VERSION_TXT = '6 dic, 14:25'; // los pone publicar-app.js
+const VERSION = '4bdd4813e549', VERSION_TXT = '7 dic, 19:04'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -606,6 +609,7 @@ function pintar() {
   activar(tabActual);
   conectar();
   sincronizar();
+  tutorialAuto();
 }
 
 // ---------- HOY ----------
@@ -754,7 +758,8 @@ function vistaHoy(c) {
 // La sesión del día con el GIF de cada ejercicio (ExerciseDB, compartido/avance/ejercicios/), series con peso y reps, esfuerzo (RPE),
 // descanso con cronómetro y "Cambiar" por otro ejercicio del mismo patrón. Rutinas: producto/rutinas/metodo-v2.md (secciones 6, 7 y 15).
 // Lo registrado va dentro del día (d.ent) y sube a la nube con él. Solo se enciende con entrenoNuevo() (cuenta de Angel).
-const menuNuevo = () => !!(D && D.cliente && D.cliente.id === 'prueba');
+// También los de `solo_app` (José Antonio, 7 dic 2026, Angel): downsell solo con la app, entrenan aquí y no en Trainerize.
+const menuNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || D.cliente.estado === 'solo_app'));
 const entrenoNuevo = () => menuNuevo();
 // clave: [nombre, GIF de ExerciseDB, patrón, equipo, 1 = la imagen es de un ejercicio parecido]
 const EJ = {
@@ -1334,6 +1339,114 @@ function reacomodar() {
   // Ayuda = contacto y guías arriba, preguntas abajo
   const tp = document.createElement('h2'); tp.textContent = 'Preguntas frecuentes'; ay.prepend(tp);
   ay.prepend(...[...rec.childNodes]); rec.remove();
+  // Sin la IA de Nutrición (GPT): el plan se arma dentro de la app (Angel, 7 dic 2026).
+  document.querySelectorAll(`a[href="${GPT}"]`).forEach((a) => (a.closest('.recurso') || a).remove());
+  com.querySelectorAll('details.bloque').forEach((d) => { if (/IA de Nutrición|Mensajes listos para la IA/.test(d.querySelector('summary').textContent)) d.remove(); });
+  com.querySelectorAll('.card').forEach((c) => { const e = c.querySelector(':scope > .etq'); if (e && /Pide ayuda a la IA/.test(e.textContent)) c.remove(); });
+  com.querySelectorAll('button.copiar').forEach((b) => { if (/alternativas/.test(b.textContent)) b.remove(); });
+  cambiarAyuda({
+    'No llego a mi proteína': 'Agrega un scoop de proteína o un yogur griego natural a una de tus comidas. El menú de la app ya viene armado para llegar a tu proteína.',
+    'No tengo un alimento del plan': 'Cámbialo por otro del mismo grupo y en la misma porción (proteína por proteína, carbohidrato por carbohidrato), o arma otro menú en Comida.',
+    'El plan de la IA no trae colaciones': null,
+  });
+  // Tragos de hoy plegado (casi no se usa y ocupaba mucho) y "Armar otro menú" (el cuadro morado) justo debajo (Angel, 7 dic 2026).
+  const th = com.querySelector('#diaH2t'), ct = com.querySelector('#contador');
+  if (th && ct) {
+    const dt = document.createElement('details'); dt.className = 'bloque';
+    dt.innerHTML = `<summary><span>${SI('copa', '🥃')}<b id="diaH2tx" style="font-weight:inherit"></b><small>Solo si tomaste algo</small></span></summary><div class="cuerpo"></div>`;
+    th.replaceWith(dt); dt.querySelector('#diaH2tx').id = 'diaH2t'; dt.querySelector('#diaH2t').textContent = 'Tragos de hoy';
+    dt.querySelector('.cuerpo').append(ct);
+    const ma = com.querySelector('#menuArmar'); if (ma) dt.after(ma);
+  }
+  // Sin plan no se mide la comida: hasta arriba de Comida, el aviso (solo se ve mientras no tenga menú; CSS body.sinplan).
+  const bq = document.createElement('div'); bq.id = 'planBloqueo'; bq.className = 'card hero';
+  bq.innerHTML = '<div class="etq mor">Primero, tu plan</div><div class="sub" style="margin-top:6px;color:var(--texto)">Arma tu plan de comidas con tus números y lo que te gusta. Con él la app mide cada comida de tu día.</div>';
+  com.prepend(bq);
+  // Volver a ver el recorrido de bienvenida, hasta arriba de Ayuda.
+  const vt = document.createElement('button'); vt.className = 'btn borde'; vt.style.marginBottom = '12px'; vt.textContent = 'Ver el recorrido de la app';
+  vt.addEventListener('click', () => tutorial(enInicio() || LOCAL ? 1 : 0)); ay.prepend(vt);
+  // Solo app (downsell): solo el Método y el Protocolo de Contingencia. Sin WhatsApp, Trainerize ni Guía del Cliente (Angel, 7 dic 2026).
+  if (soloApp()) {
+    document.querySelectorAll(`a[href="${TRAINERIZE}"], a[href^="https://wa.me/"], a[href="recursos/guia.pdf"]`).forEach((a) => (a.closest('.recurso') || a).remove());
+    [...ay.querySelectorAll(':scope > .card')].forEach((c) => { if (/WhatsApp/.test(c.textContent)) c.remove(); });
+    cambiarAyuda({
+      'No sé cómo hacer un ejercicio': 'Toca "Cómo se hace" debajo del nombre del ejercicio: trae el video y los pasos.',
+      'No está la máquina o el equipo': 'Toca cambiar ejercicio y elige otro del mismo movimiento, con las mismas series.',
+      'Olvidé guardar el entrenamiento': 'No pasa nada: sigue con tu siguiente sesión. Palomea cada serie al terminarla y se guarda sola.',
+      '¿Cómo conecto mi reloj?': null,
+    });
+  }
+}
+// Solo app (7 dic 2026): cliente de downsell. La cuenta Prueba de Angel lo ve igual para revisarlo.
+const soloApp = () => !!(D && D.cliente && (D.cliente.estado === 'solo_app' || D.cliente.id === 'prueba'));
+// Cambia la respuesta de una pregunta de Ayuda (null = la quita).
+function cambiarAyuda(cambios) {
+  document.querySelectorAll('#ayudas details').forEach((d) => {
+    const q = d.querySelector('summary').textContent; if (!(q in cambios)) return;
+    if (cambios[q] == null) { d.remove(); return; }
+    d.querySelector('.resp p').textContent = cambios[q]; d.dataset.q = (q + ' ' + cambios[q]).toLowerCase();
+  });
+}
+// Sin menú no hay plan para medir la comida (Angel, 7 dic 2026): al entrar a Comida sale primero la hoja para armarlo.
+const sinPlan = () => menuNuevo() && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
+// Recorrido de bienvenida (Angel, 7 dic 2026): para que el cliente lo haga solo, desde que abre el link. Paso 1, ponerla en su
+// pantalla de inicio (se salta si ya la abrió desde el ícono); luego cada pestaña. Sale una vez por celular (y otra vez en el ícono del
+// iPhone, que no comparte lo guardado con Safari). Se puede volver a ver desde Ayuda. Solo con el menú nuevo.
+let tutoOn = false, tutoPaso = 0, instalarEv = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalarEv = e; });
+const enInicio = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const TUTO = [
+  ['hoy', 'Hoy', 'Lo que te toca hoy: tu entrenamiento, tus comidas, tu peso y tus fotos. Toca cada renglón para registrarlo. Arriba está tu semana: cada día se pinta cuando cumples.'],
+  ['entrenar', 'Entrenar', 'Tu sesión del día: cada ejercicio con su video y sus pasos. Anota peso y repeticiones y palomea cada serie. Si se complica tu día, aquí tienes el Express de 20 min, el Salvavidas de 10 min y tu cardio.'],
+  ['comida', 'Comida', 'Primero armas tu plan de comidas con tus números y lo que te gusta. Después marcas cada comida: del plan, con foto o escribiendo qué comiste, y la app te dice cuánto te queda.'],
+  ['avance', 'Avance', 'Tu peso y tus fotos de progreso. Pésate cada mañana en ayunas: lo que cuenta es el promedio de la semana.'],
+  ['ayuda', 'Ayuda', 'En el botón ? de arriba están las respuestas a las dudas más comunes y tu Protocolo de Contingencia en PDF.'],
+];
+function tutorialAuto() {
+  if (!menuNuevo() || anfMirando() || LOCAL) return;
+  const k = 'asf-tuto-' + (CODIGO || D.cliente.id); if (lee(k)) return;
+  guarda(k, '1'); tutorial(enInicio() ? 1 : 0);
+}
+function tutorial(i) {
+  tutoOn = true; tutoPaso = i;
+  if (i === 0) {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const pasos = ios
+      ? ['Toca el botón Compartir de Safari (el cuadro con la flecha hacia arriba).', 'Baja y toca "Agregar a pantalla de inicio".', 'Toca "Agregar" y abre la app desde el ícono ASF. Ten tu clave a la mano: ahí te la pide una vez más.']
+      : ['Toca los 3 puntos ⋮ de arriba a la derecha.', 'Toca "Agregar a la pantalla principal" o "Instalar app".', 'Toca "Agregar". Desde ahí la abres siempre.'];
+    abrirHoja(`<div class="rpeetq">Bienvenido</div><div class="rpetit">Pon tu app en tu inicio</div>
+      <div class="rpedesc">Así la abres con un toque, como cualquier app.</div>
+      <ol class="pasos" style="text-align:left">${pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+      ${instalarEv ? '<button class="btn lima" data-tinst="1">Agregar a mi inicio</button>' : ''}
+      <button class="btn ${instalarEv ? 'borde' : 'lima'}" data-tsig="1">${ios ? 'Ya la agregué o seguir aquí' : 'Listo, seguir'}</button>`, conectarTuto);
+    return;
+  }
+  if (i > TUTO.length) {
+    activar('hoy');
+    abrirHoja(`<div class="rpeetq">Todo listo</div><div class="rpetit">${sinPlan() ? 'Empieza por tu plan de comidas' : 'A darle'}</div>
+      <div class="rpedesc">${sinPlan() ? 'Con él la app mide cada comida de tu día. Tarda un minuto.' : 'Cada día abre Hoy y haz lo que te toca.'}</div>
+      <button class="btn lima" data-tfin="1">${sinPlan() ? 'Armar mi plan' : 'Empezar'}</button>`, conectarTuto);
+    return;
+  }
+  const [tab, tit, txt] = TUTO[i - 1];
+  activar(tab);
+  abrirHoja(`<div class="rpeetq">Recorrido · ${i} de ${TUTO.length}</div><div class="rpetit">${tit}</div><div class="rpedesc">${esc(txt)}</div>
+    <button class="btn lima" data-tsig="1">Siguiente</button><button class="rpeomitir" data-hcerrar="1">Saltar recorrido</button>`, conectarTuto);
+}
+function conectarTuto(h) {
+  h.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.tinst && instalarEv) { const e = instalarEv; instalarEv = null; e.prompt(); try { await e.userChoice; } catch (x) {} tutorial(1); }
+    else if (b.dataset.tsig) tutorial(tutoPaso + 1);
+    else if (b.dataset.tfin) { const ir = sinPlan(); cerrarHoja(); if (ir) setTimeout(() => activar('comida'), 260); }
+  });
+}
+function hojaPlan() {
+  if (!sinPlan() || menuEstado === 'armando' || tutoOn) return;
+  const x = D.extra || {};
+  abrirHoja(`<div class="rpeetq">Antes de empezar</div><div class="rpetit">Arma tu plan de comidas</div>
+    <div class="rpedesc">La app arma tu menú con tus números${x.kcal ? ` (${Number(x.kcal).toLocaleString('es-MX')} kcal y ${esc(x.proteina)} g de proteína)` : ''} y con lo que te gusta comer. Con él mides cada comida de tu día.</div>
+    <button class="btn lima" data-hcerrar="1" data-irplan="1">Armar mi plan</button>`, (h) => h.querySelector('[data-irplan]').addEventListener('click', () => setTimeout(verMenu, 260)));
 }
 function pintarEntrenar() {
   const hoyEl = document.getElementById('entHoy'); if (!hoyEl) return;
@@ -1413,6 +1526,7 @@ function abrirHoja(html, conectarla) {
   if (conectarla) conectarla(s.querySelector('.rpehoja'));
 }
 function cerrarHoja() {
+  tutoOn = false;
   const s = document.getElementById('hojaCapa'); if (!s || !s.classList.contains('on')) return;
   if (!ENT.abierto) document.body.style.overflow = '';
   s.classList.add('baja'); setTimeout(() => s.classList.remove('on', 'baja'), 240);
@@ -2328,7 +2442,7 @@ function textoPlan(nombre) {
 // le queda del día; "Del plan" registra esa porción; "Cambiaste o agregaste algo?" corrige la comida completa con la IA;
 // después de una foto pregunta si se lo comió todo; lo escrito se puede editar o quitar.
 // Por ahora solo en la cuenta Prueba y cuando Angel abre la app de un cliente desde el anfitrión: los clientes lo ven cuando Angel diga ok.
-const diaNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || anfMirando()));
+const diaNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || D.cliente.estado === 'solo_app' || anfMirando()));
 const platoFijo = (n) => (D.extra.comidas || []).find((x) => x.n === n && x.plato) || null;
 // El detalle del platillo fijo ("200 g de pollo cocido, 2 huevos y 1 scoop de proteína") se lee como ingredientes para ajustar
 // sus porciones igual que el menú (Angel, 3 dic 2026: con sus comidas fijas no veía el ajuste).
@@ -2973,6 +3087,7 @@ function menuSelector() {
 }
 function pintarMenu() {
   pintarLista();
+  document.body.classList.toggle('sinplan', sinPlan());
   const el = document.getElementById('menuBox'); if (!el) return;
   const arriba = document.getElementById('menuArmar'); if (arriba) arriba.innerHTML = ''; // "Armar otro menú" va hasta arriba (3 dic 2026)
   if (!hayNube() && !(NUBE_MENU && NUBE_MENU.menu)) { el.innerHTML = ''; return; }
@@ -3384,6 +3499,7 @@ function activar(t) {
   document.querySelectorAll('section[data-v]').forEach((s) => s.classList.toggle('on', s.dataset.v === t));
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   const sc = document.querySelector('.scroll'); sc.scrollTop = 0; window.scrollTo(0, 0);
+  if (t === 'comida') hojaPlan();
 }
 // Cierra la ayuda subiéndola y regresa a la pestaña de antes.
 function cerrarAyuda() {
