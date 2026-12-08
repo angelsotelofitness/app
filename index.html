@@ -339,7 +339,7 @@ body.menu2 .btn:active, body.menu2 .chip:active, body.menu2 .hoyfila:active, bod
 #hojaCapa { display: none; position: fixed; inset: 0; z-index: 30; max-width: 430px; margin: 0 auto; }
 #hojaCapa.on { display: block; }
 /* Sin plan de comidas (7 dic 2026): en Comida solo se ve el aviso y lo que arma el menú. */
-#planBloqueo { display: none; } body.sinplan #planBloqueo { display: block; }
+#planBloqueo { display: none; } body.sinplan #planBloqueo, body.sinmenu #planBloqueo { display: block; }
 body.sinplan section[data-v="comida"] > :not(#planBloqueo):not(#menuArmar):not(#menuBox) { display: none; }
 @media (min-width: 600px) { #hojaCapa { position: absolute; } }
 #hojaCapa .rpefondo { animation: rpefondo .22s ease; } #hojaCapa.baja .rpehoja { animation: rpebaja .24s ease forwards; } #hojaCapa.baja .rpefondo { animation: rpefondo .24s ease reverse forwards; }
@@ -512,7 +512,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'bc7dc76b93e6', VERSION_TXT = '7 dic, 23:25'; // los pone publicar-app.js
+const VERSION = '655fd6387c44', VERSION_TXT = '7 dic, 23:39'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -613,7 +613,7 @@ function pintar() {
   document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? SI('usuario', '👤') + ' Tu app' : `${SI('ojo', '👀')} App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   if (menuNuevo()) { reacomodar(); pintarEntrenar(); }
-  FOTOSP = menuNuevo() ? leerJ(claveProg(), null) : null; pintarProgreso();
+  FOTOSP = entrenoApp() ? leerJ(claveProg(), null) : null; pintarProgreso();
   activar(tabActual);
   conectar();
   sincronizar();
@@ -767,8 +767,13 @@ function vistaHoy(c) {
 // descanso con cronómetro y "Cambiar" por otro ejercicio del mismo patrón. Rutinas: producto/rutinas/metodo-v2.md (secciones 6, 7 y 15).
 // Lo registrado va dentro del día (d.ent) y sube a la nube con él. Solo se enciende con entrenoNuevo() (cuenta de Angel).
 // También los de `solo_app` (José Antonio, 7 dic 2026, Angel): downsell solo con la app, entrenan aquí y no en Trainerize.
-const menuNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || D.cliente.estado === 'solo_app'));
-const entrenoNuevo = () => menuNuevo();
+// Versión nueva (4 pestañas, íconos, Hoy, Comida con Mi día 2) para todos los clientes desde el 7 dic 2026 (Angel).
+const menuNuevo = () => !!(D && D.cliente && !D.anfitrion);
+// Entrenamiento, peso, cardio y fotos de progreso dentro de la app: solo la cuenta de Angel y los de solo app.
+// Los demás siguen con Trainerize (Angel, 7 dic 2026: "todo lo que esté vinculado con Trainerize que se mantenga").
+const entrenoApp = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || D.cliente.estado === 'solo_app'));
+const conTrainerize = () => menuNuevo() && !entrenoApp();
+const entrenoNuevo = () => entrenoApp();
 // clave: [nombre, GIF de ExerciseDB, patrón, equipo, 1 = la imagen es de un ejercicio parecido]
 const EJ = {
   bp_db: ['Press de banca con mancuernas', 'SpYC0Kp', 'emp-h', 'mancuernas'], lat_ab: ['Jalón al pecho agarre abierto', 'eYnzaCm', 'jal-v', 'gym'],
@@ -1348,7 +1353,8 @@ function reacomodar() {
   const tp = document.createElement('h2'); tp.textContent = 'Preguntas frecuentes'; ay.prepend(tp);
   ay.prepend(...[...rec.childNodes]); rec.remove();
   // Sin la IA de Nutrición (GPT): el plan se arma dentro de la app (Angel, 7 dic 2026).
-  document.querySelectorAll(`a[href="${GPT}"]`).forEach((a) => (a.closest('.recurso') || a).remove());
+  // Clientes actuales: la IA de Nutrición se queda en Ayuda (está en lo que se les vendió); en Comida manda el menú de la app.
+  (soloApp() ? document : com).querySelectorAll(`a[href="${GPT}"]`).forEach((a) => (a.closest('.recurso') || a).remove());
   com.querySelectorAll('details.bloque').forEach((d) => { if (/IA de Nutrición|Mensajes listos para la IA/.test(d.querySelector('summary').textContent)) d.remove(); });
   com.querySelectorAll('.card').forEach((c) => { const e = c.querySelector(':scope > .etq'); if (e && /Pide ayuda a la IA/.test(e.textContent)) c.remove(); });
   com.querySelectorAll('button.copiar').forEach((b) => { if (/alternativas/.test(b.textContent)) b.remove(); });
@@ -1368,8 +1374,10 @@ function reacomodar() {
   }
   // Sin plan no se mide la comida: hasta arriba de Comida, el aviso (solo se ve mientras no tenga menú; CSS body.sinplan).
   const bq = document.createElement('div'); bq.id = 'planBloqueo'; bq.className = 'card hero';
-  bq.innerHTML = '<div class="etq mor">Primero, tu plan</div><div class="sub" style="margin-top:6px;color:var(--texto)">Arma tu plan de comidas con tus números y lo que te gusta. Con él la app mide cada comida de tu día.</div>';
+  bq.innerHTML = soloApp() ? '<div class="etq mor">Primero, tu plan</div><div class="sub" style="margin-top:6px;color:var(--texto)">Arma tu plan de comidas con tus números y lo que te gusta. Con él la app mide cada comida de tu día.</div>'
+    : '<div class="etq mor">Nuevo: tu plan de comidas en la app</div><div class="sub" style="margin-top:6px;color:var(--texto)">Ármalo con tus números y lo que te gusta. Con él, cada comida de tu día te dice qué comer y en qué porción.</div><button class="btn lima" data-irmenu="1" style="margin-top:10px">Armar mi plan</button>';
   com.prepend(bq);
+  const irm = bq.querySelector('[data-irmenu]'); if (irm) irm.addEventListener('click', () => { const m = document.getElementById('menuBox'); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   // Volver a ver el recorrido de bienvenida, hasta arriba de Ayuda.
   const vt = document.createElement('button'); vt.className = 'btn borde'; vt.style.marginBottom = '12px'; vt.textContent = 'Ver el recorrido de la app';
   vt.addEventListener('click', () => tutorial(enInicio() || LOCAL ? 1 : 0)); ay.prepend(vt);
@@ -1396,24 +1404,33 @@ function cambiarAyuda(cambios) {
   });
 }
 // Sin menú no hay plan para medir la comida (Angel, 7 dic 2026): al entrar a Comida sale primero la hoja para armarlo.
-const sinPlan = () => menuNuevo() && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
+const sinPlan = () => soloApp() && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
+// Clientes actuales sin menú: solo el aviso morado arriba de Comida, sin bloquear nada (Angel, 7 dic 2026).
+const sinMenuAviso = () => menuNuevo() && !soloApp() && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
 // Recorrido de bienvenida (Angel, 7 dic 2026): para que el cliente lo haga solo, desde que abre el link. Paso 1, ponerla en su
 // pantalla de inicio (se salta si ya la abrió desde el ícono); luego cada pestaña. Sale una vez por celular (y otra vez en el ícono del
 // iPhone, que no comparte lo guardado con Safari). Se puede volver a ver desde Ayuda. Solo con el menú nuevo.
 let tutoOn = false, tutoPaso = 0, instalarEv = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalarEv = e; });
 const enInicio = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-const TUTO = [
+const TUTO_APP = [
   ['hoy', 'Hoy', 'Lo que te toca hoy: tu entrenamiento, tus comidas, tu peso y tus fotos. Toca cada renglón para registrarlo. Arriba está tu semana: cada día se pinta cuando cumples.'],
   ['entrenar', 'Entrenar', 'Tu sesión del día: cada ejercicio con su video y sus pasos. Anota peso y repeticiones y palomea cada serie. Si se complica tu día, aquí tienes el Express de 20 min, el Salvavidas de 10 min y tu cardio.'],
   ['comida', 'Comida', 'Primero armas tu plan de comidas con tus números y lo que te gusta. Después marcas cada comida: del plan, con foto o escribiendo qué comiste, y la app te dice cuánto te queda.'],
   ['avance', 'Avance', 'Tu peso y tus fotos de progreso. Pésate cada mañana en ayunas: lo que cuenta es el promedio de la semana.'],
   ['ayuda', 'Ayuda', 'En el botón ? de arriba están las respuestas a las dudas más comunes y tu Protocolo de Contingencia en PDF.'],
 ];
+// Clientes actuales (con Trainerize): un recorrido corto de lo nuevo, sin el paso de instalar (Angel, 7 dic 2026).
+const TUTO_TZ = [
+  ['hoy', 'Nuevo: Hoy', 'Tu app se renovó. Aquí ves lo que te toca hoy y tu semana: cada día se pinta cuando cumples. Tu entrenamiento, tu peso y tus fotos siguen en Trainerize: al tocarlos te lleva allá.'],
+  ['comida', 'Comida', 'Arriba registras tu día. Cada comida trae su barra de calorías y proteína, y si una se pasa, la siguiente se ajusta sola. Abajo armas tu plan de comidas: la app te dice qué comer y en qué porción.'],
+  ['ayuda', 'Ayuda', 'En el botón ? de arriba están tus dudas frecuentes, la IA de Nutrición, tu Guía y tu Protocolo de Contingencia.'],
+];
+const TUTO_L = () => (conTrainerize() ? TUTO_TZ : TUTO_APP);
 function tutorialAuto() {
   if (!menuNuevo() || anfMirando() || LOCAL) return;
-  const k = 'asf-tuto-' + (CODIGO || D.cliente.id); if (lee(k)) return;
-  guarda(k, '1'); tutorial(enInicio() ? 1 : 0);
+  const k = (conTrainerize() ? 'asf-tuto2-' : 'asf-tuto-') + (CODIGO || D.cliente.id); if (lee(k)) return;
+  guarda(k, '1'); tutorial(enInicio() || conTrainerize() ? 1 : 0);
 }
 function tutorial(i) {
   tutoOn = true; tutoPaso = i;
@@ -1429,6 +1446,7 @@ function tutorial(i) {
       <button class="btn ${instalarEv ? 'borde' : 'lima'}" data-tsig="1">${ios ? 'Ya la agregué o seguir aquí' : 'Listo, seguir'}</button>`, conectarTuto);
     return;
   }
+  const TUTO = TUTO_L();
   if (i > TUTO.length) {
     activar('hoy');
     abrirHoja(`<div class="rpeetq">Todo listo</div><div class="rpetit">${sinPlan() ? 'Empieza por tu plan de comidas' : 'A darle'}</div>
@@ -1456,7 +1474,31 @@ function hojaPlan() {
     <div class="rpedesc">La app arma tu menú con tus números${x.kcal ? ` (${Number(x.kcal).toLocaleString('es-MX')} kcal y ${esc(x.proteina)} g de proteína)` : ''} y con lo que te gusta comer. Con él mides cada comida de tu día.</div>
     <button class="btn lima" data-hcerrar="1" data-irplan="1">Armar mi plan</button>`, (h) => h.querySelector('[data-irplan]').addEventListener('click', () => setTimeout(verMenu, 260)));
 }
+// Entrenar para clientes con Trainerize: su sesión y su semana salen de Trainerize y el botón los manda allá.
+function pintarEntrenarTz() {
+  const hoyEl = document.getElementById('entHoy'); if (!hoyEl) return;
+  const c = D.cliente, ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
+  const sd = fz ? sesionDe(fz.t) : null, hecha = (fz && fz.hecha) || (!fz && ca && ca.hecha);
+  hoyEl.innerHTML = `<div class="card hero"><div class="etq">Hoy · ${DIAS[new Date(D.hoy + 'T12:00').getDay()]}</div>
+    <div class="grande">${sd ? esc(sd.nombre) : ca ? (/^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio') : 'Descanso'}</div>
+    <div class="sub">${sd ? '45 min' + (ca ? ` · ${/^Running/.test(ca.t) ? 'running' : 'cardio'} aparte` : '') : ca ? 'A un ritmo en el que puedas platicar.' : 'Si tienes tiempo, sal a caminar.'}</div>
+    ${hecha ? '<span class="estado ok">✓ Hecha</span>' : ''}
+    <a class="btn lima" href="${TRAINERIZE}" target="_blank" rel="noopener">${fz || ca ? 'Abrir mi sesión en Trainerize' : 'Abrir Trainerize'}</a>
+    <div class="chico" style="margin-top:8px">Ahí registras tus series, tu peso, tu cardio y tus fotos. La app los palomea sola.</div></div>`;
+  const todo = document.getElementById('entTodo');
+  todo.innerHTML = `<details class="bloque" style="margin-top:0"><summary><span>${SI('rayo', '⚡')}Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
+    <details class="bloque"><summary><span>${SI('reloj', '⏱️')}Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>
+    <details class="bloque"><summary><span>${SI('pulso', '🏃')}Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
+      <li><span><b>Caminadora inclinada</b><br><span class="chico">30 min, inclinación de 8 a 12%</span></span></li>
+      <li><span><b>Escaladora, bici o elíptica</b><br><span class="chico">30 min a un ritmo en el que puedas platicar</span></span></li>
+      <li><span><b>Cuerda</b><br><span class="chico">30 min: 1 min saltando y 30 s de descanso</span></span></li>
+      <li><span><b>Sin equipo (casa u hotel)</b><br><span class="chico">4 vueltas de rodillas arriba, jumping jacks, escaladores, patinador y sentadilla con salto: 40 s cada uno, 20 s de descanso y 1 min entre vueltas</span></span></li>
+    </ul></div></details>`;
+  const h2 = todo.previousElementSibling; if (h2 && h2.tagName === 'H2') h2.textContent = 'Si se complica tu día';
+  pintarHistEnt();
+}
 function pintarEntrenar() {
+  if (conTrainerize()) return pintarEntrenarTz();
   const hoyEl = document.getElementById('entHoy'); if (!hoyEl) return;
   const c = D.cliente, ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
   const e = entDe(), hecho = entHecho(), sd = fz ? sesionDe(fz.t) : null, dc = leerDia(D.hoy).cardio || cardioStrava(D.hoy);
@@ -1600,7 +1642,7 @@ const actStrava = (f) => ((STRAVA && STRAVA.conectado && STRAVA.act) || []).filt
 // Cardio del día que vino de Strava: cualquier actividad de 10 min o más que no sea fuerza.
 const cardioStrava = (f) => actStrava(f).filter((a) => a.t !== 'Fuerza' && a.min >= 10).sort((a, z) => z.min - a.min)[0] || null;
 async function cargarStrava(fresco) {
-  if (!menuNuevo() || !hayNube()) return;
+  if (!entrenoApp() || !hayNube()) return;
   try {
     const r = await nube('app_strava', fresco ? { fresco: 1 } : {});
     if (r.act === null && STRAVA && STRAVA.act) r.act = STRAVA.act; // Strava no contestó: se queda lo de antes
@@ -1624,7 +1666,7 @@ async function desconectarStrava() {
   refrescarRegistro();
 }
 function htmlStrava() {
-  if (!menuNuevo() || !STRAVA || !STRAVA.listo) return '';
+  if (!entrenoApp() || !STRAVA || !STRAVA.listo) return '';
   if (!STRAVA.conectado) return `<button class="hoyfila strava" data-hoy="strava"><span class="icob">${SI('enlace', '🔗')}</span><span class="hoytxt"><b>Conectar Strava</b><span>Lo que registre tu reloj o tu celular entra solo a tu app</span></span><i>›</i></button>`;
   const n = (STRAVA.act || []).length;
   return `<div class="hoyfila strava on"><span class="icob ok">✓</span><span class="hoytxt"><b>Strava conectado${STRAVA.atleta ? ' · ' + esc(STRAVA.atleta) : ''}</b><span>${n ? n + (n === 1 ? ' actividad' : ' actividades') + ' en 35 días' : 'Todavía no hay actividades'}${STRAVA.error ? ' · ' + esc(STRAVA.error) : ''}</span></span><button class="rpeomitir" data-hoy="stravaoff" style="margin:0;width:auto;padding:6px 8px">Quitar</button></div>`;
@@ -1696,6 +1738,9 @@ function pintarListaHoy(el) {
     <div class="barra"><i style="width:${oks.length ? n / oks.length * 100 : 0}%"></i></div><ul class="lista" style="margin-top:6px">${filas.join('')}</ul></div>`;
 }
 function accionHoy(a) {
+  // Clientes con Trainerize: peso, cardio y fotos se registran allá (la app solo palomea lo que Trainerize ya trae).
+  if (conTrainerize() && ['cardio', 'peso', 'fotos'].includes(a)) return window.open(TRAINERIZE, '_blank', 'noopener');
+  if (conTrainerize() && a === 'entrenar') return activar('entrenar');
   if (a === 'entrenar') return abrirEnt();
   if (a === 'cardio') return hojaCardio();
   if (a === 'peso') return hojaPeso();
@@ -1718,12 +1763,12 @@ const claveProg = () => `asf-prog-${D.cliente.id}`;
 const progDe = (f, pose) => (FOTOSP || []).find((x) => x.fecha === f && x.pose === pose);
 const fechasProg = () => [...new Set((FOTOSP || []).map((x) => x.fecha))].sort();
 async function cargarProgreso() {
-  if (!menuNuevo() || !hayNube()) return;
+  if (!entrenoApp() || !hayNube()) return;
   try { const r = await nube('app_progreso', {}); FOTOSP = r.fotos || []; guardarJ(claveProg(), FOTOSP); pintarProgreso(); pintarLista(); } catch (e) {}
 }
 function pintarProgreso() {
   const el = document.getElementById('progBox'); if (!el) return;
-  if (!menuNuevo()) { el.innerHTML = ''; return; }
+  if (!entrenoApp()) { el.innerHTML = ''; return; }
   if (!FOTOSP) FOTOSP = leerJ(claveProg(), null);
   const hoyF = D.hoy, fechas = fechasProg(), conNube = hayNube();
   const tile = (f, pose, nom, editable) => {
@@ -2450,7 +2495,7 @@ function textoPlan(nombre) {
 // le queda del día; "Del plan" registra esa porción; "Cambiaste o agregaste algo?" corrige la comida completa con la IA;
 // después de una foto pregunta si se lo comió todo; lo escrito se puede editar o quitar.
 // Por ahora solo en la cuenta Prueba y cuando Angel abre la app de un cliente desde el anfitrión: los clientes lo ven cuando Angel diga ok.
-const diaNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || D.cliente.estado === 'solo_app' || anfMirando()));
+const diaNuevo = () => !!(D && D.cliente); // para todos desde el 7 dic 2026 (Angel)
 const platoFijo = (n) => (D.extra.comidas || []).find((x) => x.n === n && x.plato) || null;
 // El detalle del platillo fijo ("200 g de pollo cocido, 2 huevos y 1 scoop de proteína") se lee como ingredientes para ajustar
 // sus porciones igual que el menú (Angel, 3 dic 2026: con sus comidas fijas no veía el ajuste).
@@ -2561,10 +2606,10 @@ function planNuevo(nombre, c) {
   // Barras nuevas: si la porción cambió, un recuadro grande en vez de la línea chica (Angel, 7 dic 2026).
   if (barrasNuevo() && cambia) {
     const caja = cajaAjuste(nombre, t, v);
-    return pm ? `${caja}<div class="sub" style="margin-top:10px"><b>${esc(pm.platillo)}</b><br>${ingredientesAjustados(pm, t, nombre).map(esc).join(' · ')}</div>` : `${caja}<div class="chico" style="margin-top:8px">Arma tu menú en ${menuNuevo() ? 'Comida' : 'Nutrición'} y aquí verás qué comer.</div>`;
+    return pm ? `${caja}<div class="sub" style="margin-top:10px"><b>${esc(pm.platillo)}</b><br>${ingredientesAjustados(pm, t, nombre).map(esc).join(' · ')}</div>` : `${caja}<div class="chico" style="margin-top:8px">Arma tu menú en Comida y aquí verás qué comer.</div>`;
   }
   if (pm) return `<div class="sub" style="margin-top:8px"><b>${esc(pm.platillo)}</b><br>${ingredientesAjustados(pm, t, nombre).map(esc).join(' · ')}${num ? '<br>' + num : ''}</div>`;
-  return num ? `<div class="sub" style="margin-top:8px">${num}<br><span class="chico">Arma tu menú en Nutrición y aquí verás qué comer.</span></div>` : '';
+  return num ? `<div class="sub" style="margin-top:8px">${num}<br><span class="chico">Arma tu plan de comidas abajo y aquí verás qué comer.</span></div>` : '';
 }
 
 function selector(nombre, c) {
@@ -2855,7 +2900,7 @@ async function sincronizar() {
     estadoNube(true);
     subirPendientes();
     subirCorrer();
-    if (menuNuevo()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); cargarProgreso(); }
+    if (entrenoApp()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); cargarProgreso(); }
   } catch (e) { if (NUBE_OK) estadoNube(false); }
 }
 // Versión nueva (23 nov 2026): el celular guardaba la versión vieja de la página y no se actualizaba sola. Al abrir o volver a la app se compara
@@ -2875,7 +2920,7 @@ async function revisarVersion() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !D || !D.cliente) return;
   revisarVersion();
   subirPendientes();
-  if (menuNuevo() && hayNube()) { const esp = sessionStorage.getItem('asf-strava-esperando'); if (esp) sessionStorage.removeItem('asf-strava-esperando'); if (esp || !STRAVA || !STRAVA.conectado || STRAVA.listo === false) cargarStrava(!!esp); else cargarStrava(); }
+  if (entrenoApp() && hayNube()) { const esp = sessionStorage.getItem('asf-strava-esperando'); if (esp) sessionStorage.removeItem('asf-strava-esperando'); if (esp || !STRAVA || !STRAVA.conectado || STRAVA.listo === false) cargarStrava(!!esp); else cargarStrava(); }
   // Cambió el día con la app abierta en segundo plano: la lista y la sesión arrancan de nuevo.
   if (!LOCAL && hoyCDMX() !== D.hoy) { D.hoy = hoyCDMX(); diaReg = null; semanaOff = 0; pintar(); }
 });
@@ -3154,7 +3199,7 @@ function menuSelector() {
 }
 function pintarMenu() {
   pintarLista();
-  document.body.classList.toggle('sinplan', sinPlan());
+  document.body.classList.toggle('sinplan', sinPlan()); document.body.classList.toggle('sinmenu', sinMenuAviso());
   const el = document.getElementById('menuBox'); if (!el) return;
   const arriba = document.getElementById('menuArmar'); if (arriba) arriba.innerHTML = ''; // "Armar otro menú" va hasta arriba (3 dic 2026)
   if (!hayNube() && !(NUBE_MENU && NUBE_MENU.menu)) { el.innerHTML = ''; return; }
