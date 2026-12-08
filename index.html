@@ -122,6 +122,14 @@ h2 { font-size: 21px; font-weight: 700; color: var(--texto); line-height: 1.2; m
 .nota { background: #221c38; border: 1px solid #4B4070; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.5; color: #E2D9FF; }
 .reg { border-left: 5px solid var(--linea); } .reg.plan { border-left-color: var(--lima); } .reg.fuera { border-left-color: var(--ambar); }
 .reg > .chips { display: grid; grid-template-columns: 1fr 1fr; } .reg > .chips .chip { padding: 11px 6px; }
+/* Barras por comida y ajuste de la siguiente (Angel, 7 dic 2026) */
+.bcom { margin-top: 12px; display: grid; gap: 10px; } .bcom .fila2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; gap: 8px; }
+.bcom .fila2 b { font-size: 15px; } .bcom .pista { height: 10px; border-radius: 6px; background: var(--linea); overflow: hidden; margin-top: 5px; }
+.bcom .lleno { height: 100%; border-radius: 6px; transition: width .4s ease; } .bcom .bnota { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ajbox { margin-top: 12px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--ambar); background: rgba(255,201,77,.08); }
+.ajbox.sube { border-color: var(--azul); background: rgba(92,200,255,.08); } .ajbox .etq2 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ambar); }
+.ajbox.sube .etq2 { color: var(--azul); } .ajbox .nums { display: flex; gap: 18px; margin-top: 6px; align-items: baseline; } .ajbox .nums b { font-size: 26px; line-height: 1; }
+.ajbox .antes { font-size: 12px; opacity: .7; margin-top: 6px; } .ajbox .antes s { opacity: .9; } .ajbox .porque { font-size: 13px; margin-top: 6px; }
 .reg .cab { display: flex; align-items: center; gap: 12px; } .reg .cab b { font-size: 18px; display: block; } .reg .cab .der { margin-left: auto; text-align: right; font-size: 14px; }
 .reg .der .k { color: var(--lima); font-weight: 700; font-size: 16px; display: block; } .reg .der .p { color: var(--azul); font-weight: 600; } .reg .der .x { color: var(--tenue); }
 .icob.ok, .lista .icob.ok { background: var(--lima); color: #0B0D0A; font-weight: 800; }
@@ -504,7 +512,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '1782e60f0c1b', VERSION_TXT = '7 dic, 23:10'; // los pone publicar-app.js
+const VERSION = '6e36db456439', VERSION_TXT = '7 dic, 23:17'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2429,7 +2437,7 @@ function htmlComida(nombre, c) {
   return `<div class="card reg ${est || ''}" data-comida="${nombre}">
     <div class="cab"><span class="icob">${ICO_COMIDA(nombre)}</span><b>${nomComida(nombre)}</b>
       <span class="der">${est === 'no' ? '<span class="x">No la hice</span>' : est && (enPlan(nombre) || t.kcal) ? `<span class="k">${t.kcal.toLocaleString('es-MX')} kcal</span><span class="p">${t.prot} g prot</span>` : enPlan(nombre) ? '<span class="x">Pendiente</span>' : ''}</span></div>
-    ${esExtra(nombre) ? '<div class="chico" style="margin-top:6px">No es parte de tu plan. Úsalo solo si comiste algo más.</div>' : ''}${diaNuevo() ? planNuevo(nombre, c) : textoPlan(nombre)}${chips}${detalle}</div>`;
+    ${esExtra(nombre) ? '<div class="chico" style="margin-top:6px">No es parte de tu plan. Úsalo solo si comiste algo más.</div>' : ''}${diaNuevo() ? planNuevo(nombre, c) : textoPlan(nombre)}${barrasComida(nombre, c)}${chips}${detalle}</div>`;
 }
 // Platillo fijo de esa comida, si el cliente lo tiene (datos/app.json → comidas: plato y detalle; 24 nov 2026, cuenta de Angel).
 function textoPlan(nombre) {
@@ -2474,6 +2482,44 @@ function metasAjustadas(f = fDia()) {
   pend.forEach((n) => { const v = valorPlan(n); out[n] = meta ? { kcal: Math.max(0, r10((meta - kcal) * v.kcal / bk)), prot: metaP ? Math.max(0, Math.round((metaP - prot) * v.prot / bp)) : v.prot } : v; });
   return out;
 }
+// ---------- Barras por comida y ajuste visible (Angel, 7 dic 2026; primero solo su cuenta y el anfitrión) ----------
+const barrasNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || anfMirando()));
+// Lo que le tocaba a esa comida: su meta del día menos lo que llevaba en las comidas de antes (las pendientes cuentan como su plan),
+// repartido como su plan entre esa y las que siguen. Así sale igual que el "Te tocan" que vio antes de registrarla.
+function tocabaComida(n, f = fDia()) {
+  const x = D.extra, meta = Number(x.kcal) || 0, metaP = Number(x.proteina) || 0, v = valorPlan(n);
+  const orden = comidasPlan(), i = orden.indexOf(n); if (!meta || i < 0) return v;
+  const c = leerDia(f).c; let k = 0, p = 0;
+  orden.slice(0, i).forEach((m) => { const t = c[m] && c[m].estado ? totalComida(c[m], m) : valorPlan(m); k += t.kcal; p += t.prot; });
+  const resto = orden.slice(i), bk = resto.reduce((s, m) => s + valorPlan(m).kcal, 0) || 1, bp = resto.reduce((s, m) => s + valorPlan(m).prot, 0) || 1;
+  return { kcal: Math.max(0, Math.round((meta - k) * v.kcal / bk)), prot: metaP ? Math.max(0, Math.round((metaP - p) * v.prot / bp)) : v.prot };
+}
+function barrasComida(n, c) {
+  if (!barrasNuevo() || !enPlan(n) || !c || !c.estado || !D.extra.kcal) return '';
+  const t = totalComida(c, n), m = tocabaComida(n), fmt = (v) => Math.round(v).toLocaleString('es-MX');
+  const barra = (val, meta, u, color, esKcal) => {
+    const pct = meta ? val / meta : 0, pasa = esKcal && pct > 1.05, ok = pct >= 0.9 && !pasa;
+    const nota = pasa ? `<span class="bnota" style="color:var(--ambar)">Te pasaste ${fmt(val - meta)} ${u}</span>`
+      : ok ? `<span class="bnota" style="color:${color}">✓ ${esKcal ? 'En tu número' : 'Cumpliste'}</span>`
+      : `<span class="bnota" style="color:var(--texto2,#9aa39a)">${esKcal ? 'Quedaron' : 'Faltaron'} ${fmt(meta - val)} ${u}</span>`;
+    return `<div><div class="fila2"><span><b style="color:${pasa ? 'var(--ambar)' : color}">${fmt(val)}</b> de ${fmt(meta)} ${u === 'kcal' ? 'kcal' : 'g de proteína'} · ${Math.round(pct * 100)}%</span>${nota}</div>
+      <div class="pista"><div class="lleno" style="width:${Math.min(100, Math.round(pct * 100))}%;background:${pasa ? 'var(--ambar)' : color}"></div></div></div>`;
+  };
+  if (c.estado === 'no') return `<div class="bcom"><div class="chico">No la hiciste: tus siguientes comidas suben para que llegues a tu número.</div></div>`;
+  return `<div class="bcom">${barra(t.kcal, m.kcal, 'kcal', 'var(--lima)', true)}${m.prot ? barra(t.prot, m.prot, 'g', 'var(--azul)', false) : ''}</div>`;
+}
+// Recuadro de la siguiente comida cuando su porción cambió por lo que ya comió (o no comió).
+function cajaAjuste(n, t, v) {
+  const x = D.extra, c = leerDia().c, tr = leerJ(claveTragos(fDia()), {}), fmt = (q) => Math.round(q).toLocaleString('es-MX');
+  let dk = BEBIDAS.reduce((s, [k, , , cal]) => s + (tr[k] || 0) * cal, 0), dp = 0; const donde = [];
+  comidasDia(c).forEach((m) => { if (!c[m] || !c[m].estado) return; const a = totalComida(c[m], m), b = enPlan(m) ? tocabaComida(m) : { kcal: 0, prot: 0 }; dk += a.kcal - b.kcal; dp += a.prot - b.prot; if (Math.abs(a.kcal - b.kcal) >= 40) donde.push(nomComida(m).toLowerCase()); });
+  const baja = t.kcal < v.kcal, porque = dk > 30 ? `Llevas ${fmt(dk)} kcal de más${donde.length ? ` (${donde.join(', ')})` : ''}, por eso esta comida baja.`
+    : dk < -30 ? `Te faltaron ${fmt(-dk)} kcal${donde.length ? ` (${donde.join(', ')})` : ''}, por eso esta comida sube.` : '';
+  const pTxt = x.proteina && dp < -5 ? ` Te faltan ${fmt(-dp)} g de proteína: súbele a la proteína aquí.` : '';
+  return `<div class="ajbox${baja ? '' : ' sube'}"><div class="etq2">${baja ? '↓' : '↑'} Ajustada a tu día</div>
+    <div class="nums"><span><b style="color:var(--lima)">${fmt(t.kcal)}</b> kcal</span>${t.prot ? `<span><b style="color:var(--azul)">${fmt(t.prot)}</b> g proteína</span>` : ''}</div>
+    <div class="antes">Tu plan: <s>${fmt(v.kcal)} kcal${v.prot ? ` · ${fmt(v.prot)} g` : ''}</s></div>${porque || pTxt ? `<div class="porque">${porque}${pTxt}</div>` : ''}</div>`;
+}
 // Porciones ajustadas: la proteína se mueve con la proteína que le falta y lo demás (tortilla, arroz, pan, grasa) con las calorías
 // que le quedan, suponiendo que la proteína es ~40% de las calorías del platillo. Piezas enteras; tazas, latas y cucharadas de ½ en ½; g y ml redondos.
 const ES_PROTE = /huevo|clara|pollo|pechuga|pavo|at[uú]n|pescado|salm[oó]n|tilapia|camar[oó]n|\bres\b|carne|bistec|molida|cerdo|lomo|jam[oó]n|yogur|cottage|reques[oó]n|prote[ií]na|tofu|queso panela/i;
@@ -2506,6 +2552,11 @@ function planNuevo(nombre, c) {
   const t = metasAjustadas()[nombre] || valorPlan(nombre), v = valorPlan(nombre);
   const cambia = D.extra.kcal && Math.abs(t.kcal - v.kcal) >= v.kcal * 0.08;
   const num = D.extra.kcal ? `<span class="chico">Te tocan ~${t.kcal.toLocaleString('es-MX')} kcal${t.prot ? ` · ${t.prot} g de proteína` : ''}${cambia ? ' · ajustado a tu día' : ''}</span>` : '';
+  // Barras nuevas: si la porción cambió, un recuadro grande en vez de la línea chica (Angel, 7 dic 2026).
+  if (barrasNuevo() && cambia) {
+    const caja = cajaAjuste(nombre, t, v);
+    return pm ? `${caja}<div class="sub" style="margin-top:10px"><b>${esc(pm.platillo)}</b><br>${ingredientesAjustados(pm, t, nombre).map(esc).join(' · ')}</div>` : `${caja}<div class="chico" style="margin-top:8px">Arma tu menú en ${menuNuevo() ? 'Comida' : 'Nutrición'} y aquí verás qué comer.</div>`;
+  }
   if (pm) return `<div class="sub" style="margin-top:8px"><b>${esc(pm.platillo)}</b><br>${ingredientesAjustados(pm, t, nombre).map(esc).join(' · ')}${num ? '<br>' + num : ''}</div>`;
   return num ? `<div class="sub" style="margin-top:8px">${num}<br><span class="chico">Arma tu menú en Nutrición y aquí verás qué comer.</span></div>` : '';
 }
