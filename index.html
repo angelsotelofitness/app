@@ -504,7 +504,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '4bdd4813e549', VERSION_TXT = '7 dic, 19:04'; // los pone publicar-app.js
+const VERSION = '4574893c4e75', VERSION_TXT = '7 dic, 22:52'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2986,18 +2986,24 @@ function cantTxt(n, u) {
   return u === 'g' || u === 'ml' ? `${numTxt(n)} ${u}` : `${numTxt(n)} ${u}${n > 1 ? 's' : ''}`;
 }
 const ingTxt = (x) => (x.unidad ? (x.unidad === 'al gusto' ? `${x.alimento} al gusto` : `${cantTxt(x.cantidad, x.unidad)} de ${x.alimento}`) : `${x.cantidad} ${x.alimento}`);
+// Menús con la tabla USDA (7 dic 2026): cada ingrediente trae cómo se pesa (estado), sus gramos y sus valores. Los menús de antes no los traen.
+const estTxt = (x) => (x.estado && !sinAcentos(x.alimento).toLowerCase().includes(sinAcentos(x.estado.split(/[ ,]/)[0]).toLowerCase()) ? x.estado : '');
+const cantG = (x) => (!x.unidad ? String(x.cantidad) : cantTxt(x.cantidad, x.unidad) + (x.gramos && !['g', 'ml', 'al gusto'].includes(x.unidad) ? ` (${numTxt(x.gramos)} g)` : ''));
+const macTxt = (x) => (x.grasa != null ? `${x.kcal} kcal · P ${numTxt(x.proteina)} · G ${numTxt(x.grasa)} · C ${numTxt(x.carbos)} · Fibra ${numTxt(x.fibra)} g` : '');
+const ingMenuTxt = (x) => (x.unidad === 'al gusto' ? `${x.alimento} al gusto` : `${cantG(x)} de ${x.alimento}${estTxt(x) ? ` (${estTxt(x)})` : ''}`);
+const reqDe = (m, n) => ((m.etiquetas || []).find((e) => e.alimento === n) || {}).requisito || '';
 // Lista del súper de una semana. Menús nuevos: se suma de los ingredientes (exacta). Menús de antes del 23 nov: la que escribió la IA, que ya era semanal.
 function listaSuper(m) {
   const conUnidad = (m.dias || []).some((d) => d.comidas.some((c) => (c.ingredientes || []).some((x) => x.unidad)));
   if (!conUnidad) return (m.lista_super || []).map((t) => ({ t }));
   const suma = new Map();
   m.dias.forEach((d, i) => d.comidas.forEach((c) => (c.ingredientes || []).forEach((x) => {
-    const k = sinAcentos(x.alimento.trim()) + '|' + x.unidad, o = suma.get(k) || { alimento: x.alimento, unidad: x.unidad, dia: [0, 0], total: 0 };
+    const k = sinAcentos(x.alimento.trim()) + '|' + x.unidad, o = suma.get(k) || { alimento: x.alimento, unidad: x.unidad, e: estTxt(x), dia: [0, 0], total: 0 };
     const v = (Number(x.cantidad) || 0) * (VECES[i] || 0); o.dia[i] = (o.dia[i] || 0) + v; o.total += v; suma.set(k, o);
   })));
   return [...suma.values()].sort((a, b) => a.alimento.localeCompare(b.alimento, 'es')).map((o) => {
     const total = o.unidad === 'pieza' || o.unidad === 'rebanada' ? Math.ceil(o.total) : o.total;
-    return { n: o.alimento, c: cantTxt(total, o.unidad), d: o.unidad === 'al gusto' ? '' : [o.dia[0] ? 'Día A ' + cantTxt(o.dia[0], o.unidad) : '', o.dia[1] ? 'Día B ' + cantTxt(o.dia[1], o.unidad) : ''].filter(Boolean).join(' · ') };
+    return { n: o.alimento, e: o.e, c: cantTxt(total, o.unidad), d: o.unidad === 'al gusto' ? '' : [o.dia[0] ? 'Día A ' + cantTxt(o.dia[0], o.unidad) : '', o.dia[1] ? 'Día B ' + cantTxt(o.dia[1], o.unidad) : ''].filter(Boolean).join(' · ') };
   });
 }
 const PARA = `Para 1 semana (7 días): Día A 4 veces (${DIAS_MENU[0]}) y Día B 3 veces (${DIAS_MENU[1]}).`;
@@ -3008,10 +3014,14 @@ const textoLista = (m) => ['LISTA DEL SÚPER', paraTxt(m), '', ...listaSuper(m).
 function renglonesMenu(x) {
   const m = x.menu, r = [['t', 'Mi menú · ASF Training'], ['p', `${D.cliente.nombre} · ${x.fecha ? fechaCorta(x.fecha) : ''} · ${numTxt(x.kcal || D.extra.kcal)} kcal y ${x.proteina || D.extra.proteina} g de proteína al día`]];
   (m.dias || []).forEach((d, i) => {
-    r.push(['h', `${nomDiaMenu(d, i)} · ${numTxt(d.kcal)} kcal · ${d.proteina} g de proteína`], ['p', cap(DIAS_MENU[i] || '')]);
-    d.comidas.forEach((c) => { r.push(['b', `${c.comida}: ${c.platillo} (${c.kcal} kcal · ${c.proteina} g)`]); (c.ingredientes || []).forEach((g) => r.push(['p', '   • ' + ingTxt(g)])); });
+    r.push(['h', `${nomDiaMenu(d, i)} · ${numTxt(d.kcal)} kcal · ${numTxt(d.proteina)} g de proteína`], ['p', cap(DIAS_MENU[i] || '') + (d.fibra != null ? ` · Grasa ${numTxt(d.grasa)} g · Carbohidratos ${numTxt(d.carbos)} g · Fibra ${numTxt(d.fibra)} g` : '')]);
+    d.comidas.forEach((c) => {
+      r.push(['b', `${c.comida}: ${c.platillo} (${c.kcal} kcal · P ${numTxt(c.proteina)} g${c.fibra != null ? ` · G ${numTxt(c.grasa)} · C ${numTxt(c.carbos)} · Fibra ${numTxt(c.fibra)}` : ''})`]);
+      (c.ingredientes || []).forEach((g) => r.push(['p', '   • ' + ingMenuTxt(g) + (macTxt(g) ? ' — ' + macTxt(g) : '')]));
+    });
   });
-  r.push(['h', 'Lista del súper'], ['p', paraTxt(m)]); listaSuper(m).forEach((l) => r.push(['p', '   [  ] ' + (l.t || `${l.n}: ${l.c}`)]));
+  r.push(['h', 'Lista del súper'], ['p', paraTxt(m)]); listaSuper(m).forEach((l) => r.push(['p', '   [  ] ' + (l.t || `${l.n}${l.e ? ` (${l.e})` : ''}: ${l.c}`)]));
+  if ((m.etiquetas || []).length) { r.push(['h', 'Qué revisar en la etiqueta']); m.etiquetas.forEach((e) => r.push(['p', `   • ${e.alimento}: ${e.requisito}`])); }
   r.push(['h', 'Meal prep']); (m.meal_prep || []).forEach((s, i) => r.push(['p', `${i + 1}. ${s}`]));
   r.push(['h', 'Cómo guardarlo']); (m.guardar || []).forEach((s) => r.push(['p', '   • ' + s]));
   return r;
@@ -3121,14 +3131,16 @@ function pintarMenu() {
   el.innerHTML = `<h2>Tu menú</h2>
     ${NUBE_MENUS.length > 1 ? menuSelector() : ''}
     <div class="seg">${dias.map((x, k) => `<button class="${k === i ? 'on' : ''}" data-menudia="${k}"><b>${esc(nomDiaMenu(x, k))}</b><span>${k === 0 ? 'L · M · V · D' : 'M · J · S'}</span></button>`).join('')}</div>
-    <div class="card"><div class="dosnum"><div><b>${numTxt(d.kcal)}</b><span>kcal</span></div><div class="prot"><b>${esc(d.proteina)} g</b><span>proteína</span></div></div>
+    <div class="card"><div class="dosnum"><div><b>${numTxt(d.kcal)}</b><span>kcal</span></div><div class="prot"><b>${esc(numTxt(d.proteina))} g</b><span>proteína</span></div></div>
+      ${d.grasa != null && d.fibra != null ? `<div class="chico" style="text-align:center;margin-bottom:4px">Grasa ${numTxt(d.grasa)} g · Carbohidratos ${numTxt(d.carbos)} g · Fibra ${numTxt(d.fibra)} g</div>` : ''}
       <div class="chico" style="text-align:center">${esc(cap(DIAS_MENU[i] || ''))}</div></div>
     ${d.comidas.map((c) => `<div class="card comida"><div class="cab"><span class="ico">${ICO_COMIDA(c.comida)}</span><div><span class="chico">${esc(c.comida)}</span><b>${esc(c.platillo)}</b></div></div>
-      <div class="tags"><span class="tag">${esc(c.kcal)} kcal</span><span class="tag prot">${esc(c.proteina)} g proteína</span></div>
-      <ul class="ingr">${(c.ingredientes || []).map((x) => (x.unidad ? `<li><span>${esc(x.alimento)}</span><b>${esc(cantTxt(x.cantidad, x.unidad))}</b></li>` : `<li><span>${esc(x.alimento)}</span><b>${esc(x.cantidad)}</b></li>`)).join('')}</ul></div>`).join('')}
+      <div class="tags"><span class="tag">${esc(c.kcal)} kcal</span><span class="tag prot">${esc(numTxt(c.proteina))} g proteína</span>${c.fibra != null ? `<span class="tag">G ${numTxt(c.grasa)} · C ${numTxt(c.carbos)} · Fibra ${numTxt(c.fibra)} g</span>` : ''}</div>
+      <ul class="ingr">${(c.ingredientes || []).map((x) => `<li><span>${esc(x.alimento)}${estTxt(x) || macTxt(x) ? `<small>${esc([estTxt(x) ? cap(estTxt(x)) : '', macTxt(x)].filter(Boolean).join(' · '))}</small>` : ''}</span><b>${esc(x.unidad === 'al gusto' ? 'al gusto' : cantG(x))}</b></li>`).join('')}</ul></div>`).join('')}
+    ${(m.etiquetas || []).length ? `<details class="bloque"><summary><span>${SI('lista', '📋')}Qué revisar en la etiqueta<small>Para que tu menú cuadre con lo que compras</small></span></summary><div class="cuerpo"><ul class="ingr">${m.etiquetas.map((e) => `<li><span>${esc(e.alimento)}<small>${esc(e.requisito)}</small></span></li>`).join('')}</ul></div></details>` : ''}
     <details class="bloque"><summary><span>${SI('carrito', '🛒')}Lista del súper<small>Para 1 semana</small></span></summary><div class="cuerpo">
       <div class="nota">${esc(paraTxt(m))}</div>
-      <ul class="ingr">${lista.map((x) => (x.t ? `<li><span>${esc(x.t)}</span></li>` : `<li><span>${esc(x.n)}${x.d ? `<small>${esc(x.d)}</small>` : ''}</span><b>${esc(x.c)}</b></li>`)).join('')}</ul>
+      <ul class="ingr">${lista.map((x) => (x.t ? `<li><span>${esc(x.t)}</span></li>` : `<li><span>${esc(x.n)}${x.e ? ` <span class="chico">(${esc(x.e)})</span>` : ''}${x.d ? `<small>${esc(x.d)}</small>` : ''}${reqDe(m, x.n) ? `<small style="color:var(--ambar)">Etiqueta: ${esc(reqDe(m, x.n))}</small>` : ''}</span><b>${esc(x.c)}</b></li>`)).join('')}</ul>
       <button class="btn borde" data-copialista="1">Copiar la lista</button></div></details>
     <details class="bloque"><summary><span>${SI('caja', '🍱')}Meal prep<small>Unas 2 horas a la semana</small></span></summary><div class="cuerpo"><ol class="pasos">${(m.meal_prep || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></details>
     <details class="bloque"><summary><span>${SI('frio', '🧊')}Cómo guardarlo</span></summary><div class="cuerpo"><ul class="ingr">${(m.guardar || []).map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul></div></details>
