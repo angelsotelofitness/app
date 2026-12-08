@@ -504,7 +504,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '4574893c4e75', VERSION_TXT = '7 dic, 22:52'; // los pone publicar-app.js
+const VERSION = '1782e60f0c1b', VERSION_TXT = '7 dic, 23:10'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2457,7 +2457,7 @@ function ingredientesFijo(detalle) {
 const platoComo = (fijo, n) => ({ platillo: fijo.plato, kcal: valorPlan(n).kcal, proteina: valorPlan(n).prot, ingredientes: ingredientesFijo(fijo.detalle) });
 // Platillo del menú de la app para esa comida: Día A lun, mié, vie y dom; Día B mar, jue y sáb.
 function platoMenu(nombre, f = fDia()) {
-  const m = NUBE_MENU; if (!m || !(m.dias || []).length) return null;
+  const m = NUBE_MENU && (NUBE_MENU.menu || NUBE_MENU); if (!m || !(m.dias || []).length) return null; // NUBE_MENU = {fecha, kcal, proteina, menu: {dias}}
   const w = new Date(f + 'T12:00:00').getDay(), d = m.dias[[1, 3, 5, 0].includes(w) ? 0 : 1] || m.dias[0];
   const norm = (s) => sinAcentos(String(s || '').toLowerCase()).trim();
   const l = d.comidas || [];
