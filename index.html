@@ -512,7 +512,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '6e36db456439', VERSION_TXT = '7 dic, 23:17'; // los pone publicar-app.js
+const VERSION = 'bc7dc76b93e6', VERSION_TXT = '7 dic, 23:25'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -2437,7 +2437,7 @@ function htmlComida(nombre, c) {
   return `<div class="card reg ${est || ''}" data-comida="${nombre}">
     <div class="cab"><span class="icob">${ICO_COMIDA(nombre)}</span><b>${nomComida(nombre)}</b>
       <span class="der">${est === 'no' ? '<span class="x">No la hice</span>' : est && (enPlan(nombre) || t.kcal) ? `<span class="k">${t.kcal.toLocaleString('es-MX')} kcal</span><span class="p">${t.prot} g prot</span>` : enPlan(nombre) ? '<span class="x">Pendiente</span>' : ''}</span></div>
-    ${esExtra(nombre) ? '<div class="chico" style="margin-top:6px">No es parte de tu plan. Úsalo solo si comiste algo más.</div>' : ''}${diaNuevo() ? planNuevo(nombre, c) : textoPlan(nombre)}${barrasComida(nombre, c)}${chips}${detalle}</div>`;
+    ${esExtra(nombre) ? '<div class="chico" style="margin-top:6px">No es parte de tu plan. Úsalo solo si comiste algo más.</div>' : ''}${diaNuevo() ? planNuevo(nombre, c) : ajusteClasico(nombre, c) + textoPlan(nombre)}${barrasComida(nombre, c)}${chips}${detalle}</div>`;
 }
 // Platillo fijo de esa comida, si el cliente lo tiene (datos/app.json → comidas: plato y detalle; 24 nov 2026, cuenta de Angel).
 function textoPlan(nombre) {
@@ -2483,7 +2483,13 @@ function metasAjustadas(f = fDia()) {
   return out;
 }
 // ---------- Barras por comida y ajuste visible (Angel, 7 dic 2026; primero solo su cuenta y el anfitrión) ----------
-const barrasNuevo = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || anfMirando()));
+const barrasNuevo = () => !!(D && D.cliente); // para todos los clientes desde el 7 dic 2026 (Angel)
+// Clientes sin Mi día 2: el recuadro del ajuste sale en su comida pendiente, sobre su platillo de siempre.
+function ajusteClasico(nombre, c) {
+  if (!barrasNuevo() || !enPlan(nombre) || (c && c.estado) || !D.extra.kcal) return '';
+  const t = metasAjustadas()[nombre], v = valorPlan(nombre);
+  return t && Math.abs(t.kcal - v.kcal) >= v.kcal * 0.08 ? cajaAjuste(nombre, t, v) : '';
+}
 // Lo que le tocaba a esa comida: su meta del día menos lo que llevaba en las comidas de antes (las pendientes cuentan como su plan),
 // repartido como su plan entre esa y las que siguen. Así sale igual que el "Te tocan" que vio antes de registrarla.
 function tocabaComida(n, f = fDia()) {
