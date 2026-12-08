@@ -512,7 +512,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '655fd6387c44', VERSION_TXT = '7 dic, 23:39'; // los pone publicar-app.js
+const VERSION = '9dc2dd56f8dc', VERSION_TXT = '8 dic, 00:08'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -613,7 +613,7 @@ function pintar() {
   document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? SI('usuario', '👤') + ' Tu app' : `${SI('ojo', '👀')} App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
   if (menuNuevo()) { reacomodar(); pintarEntrenar(); }
-  FOTOSP = entrenoApp() ? leerJ(claveProg(), null) : null; pintarProgreso();
+  FOTOSP = progVer() ? leerJ(claveProg(), null) : null; pintarProgreso();
   activar(tabActual);
   conectar();
   sincronizar();
@@ -1762,15 +1762,20 @@ const POSES = [['frente', 'Frente'], ['lado', 'Lado'], ['espalda', 'Espalda']];
 const claveProg = () => `asf-prog-${D.cliente.id}`;
 const progDe = (f, pose) => (FOTOSP || []).find((x) => x.fecha === f && x.pose === pose);
 const fechasProg = () => [...new Set((FOTOSP || []).map((x) => x.fecha))].sort();
+// Fotos de progreso: Prueba y solo_app las toman en la app; los de Trainerize (8 dic 2026, Angel) solo ven y comparan
+// las que se copiaron de Trainerize, sin tomar ni borrar.
+const progVer = () => entrenoApp() || conTrainerize();
 async function cargarProgreso() {
-  if (!entrenoApp() || !hayNube()) return;
+  if (!progVer() || !hayNube()) return;
   try { const r = await nube('app_progreso', {}); FOTOSP = r.fotos || []; guardarJ(claveProg(), FOTOSP); pintarProgreso(); pintarLista(); } catch (e) {}
 }
 function pintarProgreso() {
   const el = document.getElementById('progBox'); if (!el) return;
-  if (!entrenoApp()) { el.innerHTML = ''; return; }
+  if (!progVer()) { el.innerHTML = ''; return; }
   if (!FOTOSP) FOTOSP = leerJ(claveProg(), null);
-  const hoyF = D.hoy, fechas = fechasProg(), conNube = hayNube();
+  const soloVer = !entrenoApp();
+  if (soloVer && !(FOTOSP || []).length) { el.innerHTML = ''; return; }
+  const hoyF = soloVer ? '' : D.hoy, fechas = fechasProg(), conNube = hayNube();
   const tile = (f, pose, nom, editable) => {
     const x = progDe(f, pose), sub = progSubiendo[f + pose];
     const dentro = sub ? '<span class="chico">Subiendo…</span>' : x && x.mini ? `<img src="data:image/jpeg;base64,${x.mini}" alt="${nom}">` : x ? SI('camara', '📷') : editable ? `${siluetaSvg(pose, 'chica')}<span class="chico">Tomar</span>` : '<span class="chico">—</span>';
@@ -1788,6 +1793,16 @@ function pintarProgreso() {
       <div class="pcomp">${lado(a)}${lado(b)}</div>`;
   }
   const hist = fechas.filter((f) => f !== hoyF).reverse().map((f) => `<div class="pfecha"><span class="chico">${fechaCorta(f)}</span><div class="ptiles chicos">${POSES.map(([p, n]) => tile(f, p, n, false)).join('')}</div></div>`).join('');
+  if (soloVer) {
+    const ult = fechas[fechas.length - 1];
+    el.innerHTML = `<h2>Fotos de avance</h2><div class="card">
+      <div class="etq">Tus últimas fotos · ${fechaCorta(ult)}</div>
+      <div class="ptiles">${POSES.map(([p, n]) => tile(ult, p, n, false)).join('')}</div>
+      <div class="chico" style="margin-top:8px">Las fotos te las tomas en Trainerize y aquí las ves para comparar tu avance.</div>
+      ${comp}${fechas.length > 1 ? `<details class="bloque" style="margin-top:14px"><summary><span>${SI('camara', '📷')}Fotos anteriores<small>${fechas.length - 1} ${fechas.length - 1 === 1 ? 'fecha' : 'fechas'}</small></span></summary><div class="cuerpo">${fechas.slice(0, -1).reverse().map((f) => `<div class="pfecha"><span class="chico">${fechaCorta(f)}</span><div class="ptiles chicos">${POSES.map(([p, n]) => tile(f, p, n, false)).join('')}</div></div>`).join('')}</div></details>` : ''}
+    </div>`;
+    cargarComparadas(); return;
+  }
   const ef = estadoFotos(D.cliente);
   const aviso = ef && ef.due && !ef.hecho ? `<div class="paviso${ef.atrasada ? '' : ' hoy'}">${ef.atrasada ? `Te faltan tus fotos del ${fechaCorta(ef.due)}: ${ef.faltan.join(', ')}. Tómalas hoy para tu sesión con Angel.` : `Hoy te tocan tus fotos: ${ef.faltan.join(', ')}.`}</div>` : '';
   const prox = ef && ef.prox.length ? `<div class="chico" style="margin-top:8px">Próximas fotos: ${ef.prox.slice(0, 3).map(fechaCorta).join(' · ')}</div>` : '';
@@ -1819,7 +1834,7 @@ async function verProgreso(id) {
   const x = (FOTOSP || []).find((q) => q.id === id); if (!x) return;
   const nom = (POSES.find(([p]) => p === x.pose) || [, ''])[1];
   abrirHoja(`<div class="rpeetq">${esc(nom)} · ${fechaCorta(x.fecha)}</div><div class="pvisor"><img id="pvisorImg" src="${PROG_FULL[id] || (x.mini ? 'data:image/jpeg;base64,' + x.mini : '')}" alt=""></div>
-    ${x.fecha === D.hoy ? `<button class="btn borde" data-pcambiar="${x.pose}">Tomar otra</button>` : ''}<button class="rpeomitir" data-pborrar="${esc(id)}">Borrar esta foto</button>`, (hj) => {
+    ${!entrenoApp() ? '' : `${x.fecha === D.hoy ? `<button class="btn borde" data-pcambiar="${x.pose}">Tomar otra</button>` : ''}<button class="rpeomitir" data-pborrar="${esc(id)}">Borrar esta foto</button>`}`, (hj) => {
     hj.addEventListener('click', async (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.pcambiar) { const p = b.dataset.pcambiar; cerrarHoja(); setTimeout(() => guiaFoto(p), 260); return; }
@@ -2900,7 +2915,8 @@ async function sincronizar() {
     estadoNube(true);
     subirPendientes();
     subirCorrer();
-    if (entrenoApp()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); cargarProgreso(); }
+    if (entrenoApp()) { if (!STRAVA) STRAVA = leerJ(claveStrava(), null); cargarStrava(); }
+    if (progVer()) cargarProgreso();
   } catch (e) { if (NUBE_OK) estadoNube(false); }
 }
 // Versión nueva (23 nov 2026): el celular guardaba la versión vieja de la página y no se actualizaba sola. Al abrir o volver a la app se compara
