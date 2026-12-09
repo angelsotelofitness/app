@@ -512,7 +512,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'b845d3a5afe6', VERSION_TXT = '8 dic, 10:29'; // los pone publicar-app.js
+const VERSION = 'd0ef8070e118', VERSION_TXT = '9 dic, 11:22'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1381,6 +1381,12 @@ function reacomodar() {
   // Volver a ver el recorrido de bienvenida, hasta arriba de Ayuda.
   const vt = document.createElement('button'); vt.className = 'btn borde'; vt.style.marginBottom = '12px'; vt.textContent = 'Ver el recorrido de la app';
   vt.addEventListener('click', () => tutorial(enInicio() || LOCAL ? 1 : 0)); ay.prepend(vt);
+  // Video tutorial (9 dic 2026, Angel): solo para los de solo app, arriba del recorrido. Vive en Drive (02 Servicio/Videos de la app).
+  if (soloApp()) {
+    const vv = document.createElement('a'); vv.className = 'btn lima'; vv.style.cssText = 'margin-bottom:10px;display:block;text-align:center;text-decoration:none';
+    vv.href = 'https://drive.google.com/file/d/18ysupKm53E7Y9ZZ4-K06vc9W67Ur8Viz/view'; vv.target = '_blank'; vv.rel = 'noopener';
+    vv.textContent = 'Ver el video: cómo usar tu app'; ay.prepend(vv);
+  }
   // Solo app (downsell): solo el Método y el Protocolo de Contingencia. Sin WhatsApp, Trainerize ni Guía del Cliente (Angel, 7 dic 2026).
   if (soloApp()) {
     document.querySelectorAll(`a[href="${TRAINERIZE}"], a[href^="https://wa.me/"], a[href="recursos/guia.pdf"]`).forEach((a) => (a.closest('.recurso') || a).remove());
@@ -1724,7 +1730,7 @@ function pintarListaHoy(el) {
   fila(SI('bascula', '⚖️'), pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
   const ef = estadoFotos(c);
   if (ef && ef.due && (!ef.hecho || ef.hechoHoy)) fila(SI('camara', '📷'), ef.hecho, ef.atrasada ? 'Te faltan tus fotos de avance' : 'Tus fotos de avance', ef.hecho ? 'Listas' : ef.atrasada ? `Te tocaban el ${fechaCorta(ef.due)} · faltan ${ef.faltan.join(', ')}` : ef.faltan.length < 3 ? `Te faltan: ${ef.faltan.join(', ')}` : 'Hoy te tocan: frente, lado y espalda', 'fotos', true, ef.atrasada);
-  else if (ef && ef.manana) fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', 'Frente, lado y espalda, antes de tu sesión con Angel', 'fotos', false);
+  else if (ef && ef.manana) fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', soloApp() ? 'Frente, lado y espalda, para comparar tu avance' : 'Frente, lado y espalda, antes de tu sesión con Angel', 'fotos', false);
   if (c.inicio) {
     const m = metasCorrer(leerCorrer()), ultima = m.p.length ? m.p[m.p.length - 1].fecha : null, cortes = [c.fases[0], c.fases[0] + c.fases[1], c.duracion];
     const toca = cortes.some((x) => c.dia >= x - 5 && c.dia <= x + 2) && ultima && ultima < mas(D.hoy, -10);
@@ -1804,12 +1810,12 @@ function pintarProgreso() {
     cargarComparadas(); return;
   }
   const ef = estadoFotos(D.cliente);
-  const aviso = ef && ef.due && !ef.hecho ? `<div class="paviso${ef.atrasada ? '' : ' hoy'}">${ef.atrasada ? `Te faltan tus fotos del ${fechaCorta(ef.due)}: ${ef.faltan.join(', ')}. Tómalas hoy para tu sesión con Angel.` : `Hoy te tocan tus fotos: ${ef.faltan.join(', ')}.`}</div>` : '';
+  const aviso = ef && ef.due && !ef.hecho ? `<div class="paviso${ef.atrasada ? '' : ' hoy'}">${ef.atrasada ? `Te faltan tus fotos del ${fechaCorta(ef.due)}: ${ef.faltan.join(', ')}. ${soloApp() ? 'Tómalas hoy para comparar tu avance.' : 'Tómalas hoy para tu sesión con Angel.'}` : `Hoy te tocan tus fotos: ${ef.faltan.join(', ')}.`}</div>` : '';
   const prox = ef && ef.prox.length ? `<div class="chico" style="margin-top:8px">Próximas fotos: ${ef.prox.slice(0, 3).map(fechaCorta).join(' · ')}</div>` : '';
   el.innerHTML = `<h2>Fotos de avance</h2><div class="card">${aviso}
     <div class="etq">${hoyTiene ? 'Tus fotos de hoy' : 'Tómate tus fotos'}</div>
     <div class="ptiles">${POSES.map(([p, n]) => tile(hoyF, p, n, true)).join('')}</div>${prox}
-    ${conNube ? `<details class="bloque" style="margin-top:10px"><summary><span>${SI('camara', '📷')}Cómo tomarlas<small>Tómalas un día antes de cada sesión con Angel. Solo las ven tú y Angel.</small></span></summary><div class="cuerpo"><ul class="pconsejos">${GUIA_FOTOS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${POSES.map(([p, n]) => `<div class="pguia chica">${siluetaSvg(p)}<div><b>${n}</b><p>${esc(POSE_TIP[p])}</p></div></div>`).join('')}</div></details>` : '<div class="chico" style="margin-top:8px">Las fotos se suben desde la app de tu celular.</div>'}
+    ${conNube ? `<details class="bloque" style="margin-top:10px"><summary><span>${SI('camara', '📷')}Cómo tomarlas<small>${soloApp() ? 'Tómalas en las fechas que te marca la app, para comparar tu avance.' : 'Tómalas un día antes de cada sesión con Angel. Solo las ven tú y Angel.'}</small></span></summary><div class="cuerpo"><ul class="pconsejos">${GUIA_FOTOS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${POSES.map(([p, n]) => `<div class="pguia chica">${siluetaSvg(p)}<div><b>${n}</b><p>${esc(POSE_TIP[p])}</p></div></div>`).join('')}</div></details>` : '<div class="chico" style="margin-top:8px">Las fotos se suben desde la app de tu celular.</div>'}
     ${comp}${hist ? `<details class="bloque" style="margin-top:14px"><summary><span>${SI('camara', '📷')}Fotos anteriores<small>${fechas.length - (hoyTiene ? 1 : 0)} ${fechas.length - (hoyTiene ? 1 : 0) === 1 ? 'fecha' : 'fechas'}</small></span></summary><div class="cuerpo">${hist}</div></details>` : ''}
   </div><input type="file" id="progIn" accept="image/*" hidden>`;
   cargarComparadas();
@@ -1931,7 +1937,7 @@ function pintarLista() {
   if (ft && ft.hoy) {
     const ok = ((TR && TR.fotos) || []).some((x) => x[1] && x[0] >= ft.f && x[0] <= mas(ft.f, 1));
     solas.push(fila(SI('camara', '📷'), ok, ft.cual === 'iniciales' ? 'Tus fotos iniciales' : 'Tus fotos', ft.f === D.hoy ? 'Hoy te tocan' : 'Te tocaban ayer', est(ok)));
-  } else if (ft) solas.push(fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', 'Antes de tu sesión con Angel', ''));
+  } else if (ft) solas.push(fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', soloApp() ? 'Frente, lado y espalda' : 'Antes de tu sesión con Angel', ''));
   const ses = sesionesDeHoy(c).lista;
   if (!ses.length) solas.push(fila(SI('sol', '🚶'), false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', ''));
   ses.forEach((s) => { const ok = !!s.hecha || (s.tipo !== 'Cardio' && entHecho()); solas.push(fila(s.tipo === 'Cardio' ? SI('pulso', '🏃') : SI('pesa', '🏋️'), ok, s.tipo === 'Cardio' ? (/^Running/.test(s.t) ? 'Running' : 'Cardio') : sesionDe(s.t).nombre, 'Tu sesión de hoy', est(ok))); });
@@ -2067,7 +2073,7 @@ function vistaAvance(c) {
   } else {
     const ult = c.peso.length ? c.peso[c.peso.length - 1] : null;
     peso = `<div class="grande">${ult ? ult[1] + ' kg' : '—'}</div><div class="sub">${ult ? 'Último registro: ' + fechaCorta(ult[0]) : 'Aún no hay registros.'}</div>
-      <div class="sub" style="margin-top:10px">Pésate todos los días al despertar, en ayunas y en la misma báscula, y regístralo en Trainerize. Con 2 semanas de registros aparece aquí tu gráfica de promedio semanal.</div>`;
+      <div class="sub" style="margin-top:10px">Pésate todos los días al despertar, en ayunas y en la misma báscula, y regístralo ${entrenoApp() ? 'en Hoy, en Pésate' : 'en Trainerize'}. Con 2 semanas de registros aparece aquí tu gráfica de promedio semanal.</div>`;
   }
 
   // Running: mejor 5K o lo más lejos que ha corrido.
