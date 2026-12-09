@@ -341,6 +341,28 @@ body.menu2 .btn:active, body.menu2 .chip:active, body.menu2 .hoyfila:active, bod
 /* Sin plan de comidas (7 dic 2026): en Comida solo se ve el aviso y lo que arma el menú. */
 #planBloqueo { display: none; } body.sinplan #planBloqueo, body.sinmenu #planBloqueo { display: block; }
 body.sinplan section[data-v="comida"] > :not(#planBloqueo):not(#menuArmar):not(#menuBox) { display: none; }
+/* Escalera de ofertas (9 dic 2026, Angel): lo que no compró se ve borroso, con candado, para que quiera subir de nivel. */
+section.bloqueada > :not(.candado), .bloqm { filter: blur(6px) saturate(.7); opacity: .5; pointer-events: none; user-select: none; }
+.candado { position: relative; z-index: 2; background: linear-gradient(160deg, rgba(168,255,62,.13), var(--tarjeta) 60%); border: 1px solid rgba(168,255,62,.45); border-radius: 20px; padding: 20px 18px; margin: 0 0 14px; text-align: center; }
+.candado .cico { width: 46px; height: 46px; border-radius: 50%; background: var(--lima); color: #0B0D0A; display: grid; place-items: center; margin: 0 auto 10px; }
+.candado .cico svg, .cand svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.candado b { display: block; font-size: 20px; } .candado p { color: var(--tenue); font-size: 14px; margin: 6px 0 12px; line-height: 1.4; }
+.candado ul { text-align: left; margin: 0 0 14px; padding: 0; list-style: none; } .candado li { font-size: 14px; padding: 4px 0 4px 22px; position: relative; } .candado li::before { content: '✓'; position: absolute; left: 0; color: var(--lima); font-weight: 800; }
+.cand { display: inline-grid; place-items: center; width: 18px; height: 18px; vertical-align: -3px; color: var(--tenue); } .cand svg { width: 14px; height: 14px; }
+.seg button.lock { opacity: .55; } .seg button.lock .cand { width: 12px; height: 12px; margin-left: 3px; } .seg button.lock .cand svg { width: 11px; height: 11px; }
+nav button.lock { opacity: .6; } nav button.lock::after { content: ''; position: absolute; top: 6px; right: calc(50% - 20px); width: 11px; height: 11px; background: currentColor; -webkit-mask: var(--mcand) center / contain no-repeat; mask: var(--mcand) center / contain no-repeat; }
+nav button { position: relative; }
+:root { --mcand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E"); }
+.hoyfila.lock .icob { background: transparent; border: 1px dashed var(--linea); color: var(--tenue); } .hoyfila.lock .hoytxt b { color: var(--tenue); } .hoyfila.lock .hoytxt span { color: var(--lima); }
+/* Formulario de bienvenida (9 dic 2026) */
+.bvcuerpo { text-align: left; margin-top: 10px; } .bvcuerpo .chico { margin: 12px 0 4px; } .bvcuerpo .rpedesc { text-align: left; }
+.bvchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .bvchips .chip.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); font-weight: 700; }
+.bvcampo { display: flex; align-items: center; gap: 8px; margin: 8px 0; } .bvcampo span { color: var(--tenue); min-width: 34px; }
+.bvcampo input, .bvcuerpo textarea { flex: 1; width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; background: #1d211b; border: 1.5px solid #3a4035; color: var(--texto); font: 500 16px Poppins, sans-serif; outline: none; resize: none; }
+.bvcampo input:focus, .bvcuerpo textarea:focus { border-color: var(--lima); }
+.bvcheck { display: flex; gap: 10px; align-items: center; margin: 12px 0; font-size: 14px; } .bvcheck input { width: 22px; height: 22px; accent-color: var(--lima); }
+.nivopc { display: block; width: 100%; text-align: left; background: var(--fondo); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin: 8px 0; color: var(--texto); font: inherit; }
+.nivopc.top { border-color: var(--lima); } .nivopc b { display: flex; justify-content: space-between; font-size: 16px; } .nivopc b em { font-style: normal; color: var(--lima); } .nivopc span { font-size: 13px; color: var(--tenue); }
 @media (min-width: 600px) { #hojaCapa { position: absolute; } }
 #hojaCapa .rpefondo { animation: rpefondo .22s ease; } #hojaCapa.baja .rpehoja { animation: rpebaja .24s ease forwards; } #hojaCapa.baja .rpefondo { animation: rpefondo .24s ease reverse forwards; }
 .pesobox { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 8px; }
@@ -512,7 +534,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = 'd0ef8070e118', VERSION_TXT = '9 dic, 11:22'; // los pone publicar-app.js
+const VERSION = '61c4b1d3b96c', VERSION_TXT = '9 dic, 13:20'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -612,7 +634,7 @@ function pintar() {
   document.getElementById('nombre').textContent = c.nombre;
   document.getElementById('main').innerHTML = (anfMirando() ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-color:var(--ambar)"><span class="chico" style="color:var(--ambar)">${anfVisto().nombre === 'Prueba' ? SI('usuario', '👤') + ' Tu app' : `${SI('ojo', '👀')} App de ${esc(anfVisto().nombre || '')} · lo que cambies se le guarda`}</span><a class="chip" href="#${esc(anfVisto().host)}" style="text-decoration:none">← Volver</a></div>` : '') + vistaHoy(c) + (menuNuevo() ? vistaEntrenar() : '') + vistaMiDia() + vistaAvance(c) + vistaComida(c) + vistaAyuda() + vistaRecursos() +
     `<div class="pie">Método de Integración Híbrida<br>Datos de tu app al ${D.leido ? fechaCorta(D.leido) : '—'}${LOCAL ? '' : ' · Versión ' + VERSION_TXT}${D.demo ? ' · DATOS DE PRUEBA' : ''}</div>`;
-  if (menuNuevo()) { reacomodar(); pintarEntrenar(); }
+  if (menuNuevo()) { reacomodar(); pintarEntrenar(); aplicarNivel(); selectorVerComo(document.querySelector('section[data-v="ayuda"]')); }
   FOTOSP = progVer() ? leerJ(claveProg(), null) : null; pintarProgreso();
   activar(tabActual);
   conectar();
@@ -771,7 +793,7 @@ function vistaHoy(c) {
 const menuNuevo = () => !!(D && D.cliente && !D.anfitrion);
 // Entrenamiento, peso, cardio y fotos de progreso dentro de la app: solo la cuenta de Angel y los de solo app.
 // Los demás siguen con Trainerize (Angel, 7 dic 2026: "todo lo que esté vinculado con Trainerize que se mantenga").
-const entrenoApp = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || D.cliente.estado === 'solo_app'));
+const entrenoApp = () => !!(D && D.cliente && (D.cliente.id === 'prueba' || esEstadoApp(D.cliente.estado)));
 const conTrainerize = () => menuNuevo() && !entrenoApp();
 const entrenoNuevo = () => entrenoApp();
 // clave: [nombre, GIF de ExerciseDB, patrón, equipo, 1 = la imagen es de un ejercicio parecido]
@@ -982,7 +1004,7 @@ function ultimaVez(k, antes = D.hoy) {
 const ENT = { abierto: false, timer: null, fin: 0, reloj: null };
 function entNuevo() {
   const c = D.cliente, ses = sesionesDeHoy(c).lista.find((s) => /^\w+\./.test(s.t)), sd = ses ? sesionDe(ses.t) : { nombre: '', plan: 'A' };
-  const plan = ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A';
+  const plan = eqPermitido(['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A');
   const nom = (sd.nombre || '').toLowerCase(), sesion = /inferior/.test(nom) ? 'TI' : /superior 2/.test(nom) ? 'S2' : 'S1';
   return { plan, ses: sesion, fase: faseDe(c).fase, x: {} };
 }
@@ -1066,7 +1088,7 @@ function pintarEnt() {
       ${e.fin ? `<div class="card hero"><div class="etq">Sesión terminada ✓</div><div class="grande">${hechas} series</div><div class="sub">${vol ? `${Math.round(vol).toLocaleString('es-MX')} kg movidos en total. ` : ''}Así se construye: una sesión a la vez.</div><button class="rpechip" data-erpescambiar="1">${e.rpe ? `<b>${e.rpe}</b><span>Esfuerzo · ${RPE_TXT[e.rpe][0]}</span><i>Cambiar</i>` : '<span>¿Qué tan pesada estuvo? Califícala</span><i>›</i>'}</button><button class="btn borde" data-ereabrir="1">Seguir editando</button></div>` : ''}
       <div class="einfo"><div class="etq">Vas en la fase ${esc(e.fase.slice(1))} · ${esc(F.nom)} · semana ${sem}</div>
         <div class="chico" style="margin-top:4px">${esc(F.esf)}.${primeraSem ? ' Semana de calibración: con un ejercicio nuevo, la primera serie es para encontrar el peso con el que te quedan 3 reps.' : ''}</div>
-        ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión o equipo</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']])}</details>`}</div>
+        ${hechas ? '' : `<details class="eajustes"><summary>Cambiar sesión o equipo</summary>${opc('ses', [['S1', 'Superior 1'], ['TI', 'Inferior'], ['S2', 'Superior 2']])}${opc('plan', [['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']]).replace(/data-eset="plan" data-v="(\w+)" class="/g, (m, v) => (tiene(v) ? m : m + 'lock '))}</details>`}</div>
       ${cuerpo}
       ${e.fin ? '' : '<button class="btn lima" data-eterminar="1">Terminar sesión</button><div class="chico" style="text-align:center;margin-top:8px">Si no te dio tiempo de todo, termínala igual: lo que hiciste cuenta.</div>'}
       <button class="rpeomitir" style="display:block;margin:18px auto 0" data-ecero="1">Borrar lo de hoy y empezar de cero</button>
@@ -1245,6 +1267,7 @@ function conectarEnt(el) {
     if (b.dataset.esaltar) return paraDescanso();
     if (b.dataset.emas) { ENT.fin += 15000; return pintarDescanso(); }
     if (b.dataset.eset) {
+      if (b.dataset.eset === 'plan' && !tiene(b.dataset.v)) return hojaDesbloquear('eq');
       const e = entDe() || entNuevo(); if (e[b.dataset.eset] === b.dataset.v) return;
       e[b.dataset.eset] = b.dataset.v; e.x = {}; entGuardar(e); pintarEnt();
       const d = el.querySelector('.eajustes'); if (d) d.open = true; return;
@@ -1400,7 +1423,265 @@ function reacomodar() {
   }
 }
 // Solo app (7 dic 2026): cliente de downsell. La cuenta Prueba de Angel lo ve igual para revisarlo.
-const soloApp = () => !!(D && D.cliente && (D.cliente.estado === 'solo_app' || D.cliente.id === 'prueba'));
+const soloApp = () => !!(D && D.cliente && (esEstadoApp(D.cliente.estado) || D.cliente.id === 'prueba'));
+// ---------- ESCALERA DE OFERTAS (9 dic 2026, Angel) ----------
+// El Estado de Control de clientes dice qué compró. Lo que no compró se ve borroso y con candado, con "Desbloquéalo".
+// ent = entrenamiento; eq = equipos que puede usar (A gym, B1 mancuernas, B2 bandas, C sin equipo); extras = Express, Salvavidas,
+// cardio sin correr y "¿Se complicó tu día?" (Protocolo de Contingencia); comida = plan y Mi día; menuSolo = solo el plan (low ticket).
+const EQ_TODOS = ['A', 'B1', 'B2', 'C'];
+// Partes que se compran por separado (9 dic 2026, Angel: "como upgrades, dependiendo de lo que necesite"). El Estado de Control
+// las junta con "+" (ej. "lt_casa+app_comida": rutina en casa y plan de alimentación completo). solo_app = las dos completas.
+// Misma tabla y mismas funciones en servicio/automatizaciones/formulario-v2/PagosApp.gs (esa manda al cobrar).
+const PARTES = {
+  app_entreno: { nom: 'Entrenamiento completo', precio: 5000, eq: EQ_TODOS, extras: true },
+  lt_gym: { nom: 'Rutina de gimnasio', precio: 497, eq: ['A'] },
+  lt_casa: { nom: 'Rutina en casa sin equipo', precio: 497, eq: ['C'] },
+  lt_mancuernas: { nom: 'Rutina con mancuernas', precio: 497, eq: ['B1'] },
+  lt_bandas: { nom: 'Rutina con bandas', precio: 497, eq: ['B2'] },
+  app_comida: { nom: 'Plan de alimentación completo', precio: 5000, comida: true, midia: true },
+  lt_comida: { nom: 'Menú personalizado', precio: 497, comida: true },
+};
+const PRECIO_TODO = 10000;
+function partesDe(e) {
+  e = String(e || '').trim();
+  if (e === 'solo_app') return ['app_entreno', 'app_comida'];
+  return [...new Set(e.split('+').map((x) => x.trim()).filter((x) => PARTES[x]))];
+}
+function juntarPartes(ps) {
+  ps = [...new Set(ps)];
+  if (ps.includes('app_entreno') && ps.includes('app_comida')) return 'solo_app';
+  return ps.sort((a, b) => (PARTES[a].comida ? 1 : 0) - (PARTES[b].comida ? 1 : 0)).join('+');
+}
+const esEstadoApp = (e) => partesDe(e).length > 0;
+const pagadoDe = (e) => (e === 'solo_app' ? PRECIO_TODO : partesDe(e).reduce((s, p) => s + PARTES[p].precio, 0));
+const nomNivel = (e) => (e === 'solo_app' ? 'Hazlo tú mismo completo' : partesDe(e).map((p) => PARTES[p].nom).join(' + '));
+// Mejoras que puede comprar desde la app. Cada una cuesta la diferencia; lo que reemplaza (una rutina por todas, el menú por el
+// plan completo) se le abona. El programa completo con Angel no sale en la app: se vende en llamada (Angel, 9 dic 2026).
+function mejorasDe(e) {
+  const ps = partesDe(e), ent = ps.find((p) => !PARTES[p].comida), com = ps.find((p) => PARTES[p].comida), l = [];
+  const add = (k, nuevo, t, s) => {
+    if (nuevo === e || l.some((x) => x.nuevo === nuevo)) return;
+    const queda = partesDe(nuevo), abono = ps.filter((p) => !queda.includes(p)).reduce((x, p) => x + PARTES[p].precio, 0);
+    l.push({ k, nuevo, t, s, precio: Math.max(0, pagadoDe(nuevo) - pagadoDe(e)), abono });
+  };
+  if (ent !== 'app_entreno') add('ent', juntarPartes(ps.filter((p) => p !== ent).concat('app_entreno')), ent ? 'Todas tus rutinas' : 'Tu entrenamiento completo', 'Gimnasio, mancuernas, bandas y sin equipo, con Express, Salvavidas y tu Protocolo de Contingencia');
+  if (!com) add('comida', juntarPartes(ps.concat('lt_comida')), 'Tu menú personalizado', 'Armado con tus números y lo que te gusta, con lista del súper y PDF');
+  if (com !== 'app_comida') add('comida', juntarPartes(ps.filter((p) => p !== com).concat('app_comida')), 'Tu plan de alimentación completo', 'Tu menú y el registro de cada comida, con foto y ajuste automático');
+  add('todo', 'solo_app', 'Todo: entrenamiento y alimentación', 'Tu app completa, sin candados');
+  return l;
+}
+const EQ_NOM = { A: 'Gimnasio', B1: 'Mancuernas', B2: 'Bandas', C: 'Sin equipo' };
+// La cuenta Prueba de Angel puede verse como cualquier nivel (Ayuda › "Ver mi app como"); solo cambia lo que se ve, nunca sus datos.
+const claveVerComo = () => 'asf-vercomo';
+const VER_COMO = ['solo_app', 'app_entreno', 'app_comida', 'lt_gym', 'lt_casa', 'lt_mancuernas', 'lt_bandas', 'lt_comida', 'lt_casa+lt_comida', 'lt_casa+app_comida', 'app_entreno+lt_comida'];
+function nivelId() {
+  if (!D || !D.cliente) return 'solo_app';
+  if (D.cliente.id === 'prueba') { const v = lee(claveVerComo()); return esEstadoApp(v) ? v : 'solo_app'; }
+  return esEstadoApp(D.cliente.estado) ? D.cliente.estado : 'solo_app';
+}
+// El nivel en vivo (app_leer trae el Estado de Control): al pagar un desbloqueo, la app se abre sola sin esperar a publicarse.
+// En la cuenta Prueba gana lo más nuevo: lo que Angel escogió en "ver mi app como" o un desbloqueo de prueba pagado.
+let PAGOS_OK = false;
+function tomarNivel(r) {
+  PAGOS_OK = !!r.pagos;
+  if (!esEstadoApp(r.estado) || !D.cliente) return false;
+  const antes = nivelId();
+  if (D.cliente.id === 'prueba') { if ((Number(r.estadoEn) || 0) > (Number(lee(claveVerComo() + '-en')) || 0)) { guarda(claveVerComo(), r.estado); guarda(claveVerComo() + '-en', String(r.estadoEn)); } }
+  else D.cliente.estado = r.estado;
+  return nivelId() !== antes;
+}
+const claveEsperaPago = () => 'asf-pago-' + (D.cliente.id || '');
+async function pagarNivel(op, btn) {
+  if (!hayNube()) return alert('Necesitas internet para pagar.');
+  btn.disabled = true; btn.style.opacity = '.6';
+  try {
+    const r = await nube('app_pagar', { a: op.nuevo, de: nivelId(), volver: location.href });
+    guarda(claveEsperaPago(), JSON.stringify({ a: op.nuevo, t: Date.now(), nom: op.t }));
+    location.href = r.url;
+  } catch (e) { btn.disabled = false; btn.style.opacity = ''; alert(e.message); }
+}
+// De regreso del pago: revisa cada 5 s hasta que llegue el aviso de Whop (máx. 5 min) y festeja al desbloquearse.
+let esperaTimer = null;
+function revisarPagoPendiente() {
+  const p = leerJ(claveEsperaPago(), null); if (!p || !D.cliente) return;
+  if (nivelId() === p.a) { guarda(claveEsperaPago(), null); clearInterval(esperaTimer); esperaTimer = null; return abrirHoja(`<div style="width:56px;height:56px;border-radius:50%;background:var(--lima);color:#0B0D0A;display:grid;place-items:center;margin:0 auto 12px;font-size:28px;font-weight:800">✓</div><div class="rpetit">Listo, ya lo tienes</div><div class="rpedesc">${esc(p.nom)}: ya está desbloqueado en tu app.</div><button class="btn lima" data-hcerrar="1">A darle</button>`); }
+  if (Date.now() - p.t > 30 * 60e3) { guarda(claveEsperaPago(), null); return; }
+  const av = document.getElementById('avisoPago') || (() => { const d = document.createElement('div'); d.id = 'avisoPago'; d.className = 'card'; d.style.borderColor = 'var(--lima)'; document.getElementById('main').prepend(d); return d; })();
+  av.innerHTML = `<div class="etq">Confirmando tu pago</div><div class="sub" style="margin-top:4px">En cuanto llegue, se desbloquea solo: ${esc(p.nom.toLowerCase())}. Puede tardar un minuto.</div>`;
+  if (!esperaTimer) { let n = 0; esperaTimer = setInterval(async () => { if (++n > 60) { clearInterval(esperaTimer); esperaTimer = null; return; } try { const r = await nube('app_leer', {}); if (tomarNivel(r)) pintar(); } catch (e) {} }, 5000); }
+}
+// Solo los niveles de la app tienen candados; los clientes con Trainerize y el anfitrión ven todo como siempre.
+const conNiveles = () => menuNuevo() && soloApp();
+const tiene = (q) => {
+  if (!conNiveles()) return true;
+  const ps = partesDe(nivelId()).map((p) => PARTES[p]);
+  if (q === 'ent') return ps.some((p) => !p.comida);
+  if (q === 'comida') return ps.some((p) => p.comida);
+  if (q === 'midia') return ps.some((p) => p.midia);
+  if (q === 'extras') return ps.some((p) => p.extras);
+  if (EQ_TODOS.includes(q)) return ps.some((p) => (p.eq || []).includes(q));
+  return true;
+};
+const eqPermitido = (p) => (tiene(p) ? p : (partesDe(nivelId()).map((x) => PARTES[x].eq).find(Boolean) || ['A'])[0]);
+const ICO_CAND = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const cand = () => `<span class="cand">${ICO_CAND}</span>`;
+// Qué gana al desbloquear cada cosa (para el candado y la hoja).
+const DESBLOQ = {
+  ent: ['Desbloquea tu entrenamiento', 'El Método de Integración Híbrida completo: tu sesión de cada día con video, pesos y descansos.', ['3 sesiones de fuerza de 45 min y tu cardio', 'Gimnasio, mancuernas, bandas o sin equipo', 'Express de 20 min y Salvavidas de 10 min', 'Tu Protocolo de Contingencia para viajes y días pesados']],
+  comida: ['Crea tu plan de alimentación', 'Tu menú armado con tus números y lo que te gusta, y la app te dice qué comer y en qué porción.', ['Menú de la semana con porciones exactas', 'Foto de tu plato: la app calcula calorías y proteína', 'Si te pasas en una comida, la siguiente se ajusta sola', 'Lista del súper y PDF para imprimir']],
+  midia: ['Desbloquea tu registro diario', 'Tu menú ya está armado. Con el registro, la app te lleva de la mano cada comida del día.', ['Marca cada comida del plan con un toque', 'Foto de tu plato: calorías y proteína al momento', 'Si te pasas en una comida, la siguiente se ajusta sola', 'Tu semana en números para saber si vas bien']],
+  eq: ['Desbloquea todas tus rutinas', 'Entrena donde estés: gimnasio, casa, hotel o con lo que tengas a la mano.', ['Gimnasio, mancuernas, bandas y sin equipo', 'Express de 20 min y Salvavidas de 10 min', 'Tu Protocolo de Contingencia para viajes y días pesados']],
+  extras: ['Desbloquea tu Protocolo de Contingencia', 'Para que un día pesado o un viaje no te saque del plan.', ['Express de 20 min que cuenta como sesión', 'Salvavidas de 10 min para el día imposible', 'Cardio si no puedes correr', 'Todas tus rutinas: gym, mancuernas, bandas y sin equipo']],
+};
+function htmlCandado(que) {
+  const [t, p, l] = DESBLOQ[que];
+  return `<div class="candado"><div class="cico">${ICO_CAND}</div><b>${esc(t)}</b><p>${esc(p)}</p><ul>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button class="btn lima" data-desbloq="${que}">Desbloquéalo</button></div>`;
+}
+// Opciones según lo que tocó: primero la mejora de eso (rutinas, o menú / plan de alimentación) y al final "Todo".
+// Se pagan ahí mismo (Whop) y se desbloquean solas (PagosApp.gs).
+function hojaDesbloquear(que) {
+  const entQue = ['ent', 'eq', 'extras'].includes(que);
+  const ops = mejorasDe(nivelId()).filter((o) => o.k === 'todo' || o.k === (entQue ? 'ent' : 'comida'));
+  const [t, p] = DESBLOQ[que] || DESBLOQ.ent;
+  abrirHoja(`<div class="rpeetq">${cand()} Desbloquéalo</div><div class="rpetit">${esc(t)}</div><div class="rpedesc">${esc(p)}</div>
+    ${ops.map((o, i) => `<button class="nivopc" data-pagar="${i}"><b>${esc(o.t)}<em>$${o.precio.toLocaleString('es-MX')}</em></b><span>${esc(o.s)}${o.abono ? ` · ya te abonamos tus $${o.abono.toLocaleString('es-MX')}` : ''}</span></button>`).join('')}
+    <div class="chico" style="margin-top:6px">${PAGOS_OK ? 'Pagas con tarjeta y se desbloquea solo, al momento. Es la misma fecha de fin de tu programa.' : 'El pago en la app se activa muy pronto.'}</div>`,
+    (h) => h.querySelectorAll('[data-pagar]').forEach((b) => b.addEventListener('click', () => (PAGOS_OK ? pagarNivel(ops[Number(b.dataset.pagar)], b) : null))));
+}
+// Pone los candados que no dependen de lo que se redibuja (pestañas completas, Mi día del low ticket y la pestaña del menú).
+function aplicarNivel() {
+  if (!conNiveles()) return;
+  const q = (s) => document.querySelector(s), ent = q('section[data-v="entrenar"]'), com = q('section[data-v="comida"]');
+  if (ent && !tiene('ent')) { ent.classList.add('bloqueada'); ent.insertAdjacentHTML('afterbegin', htmlCandado('ent')); }
+  if (com && !tiene('comida')) { com.classList.add('bloqueada'); com.insertAdjacentHTML('afterbegin', htmlCandado('comida')); }
+  else if (com && !tiene('midia')) {
+    // Low ticket de comida: el plan (menú, súper, PDF) sí; el registro diario (Mi día) borroso arriba.
+    const h = [...com.querySelectorAll(':scope > h2')].find((x) => x.textContent === 'Tu plan de comidas');
+    const libres = ['planBloqueo', 'menuArmar', 'menuBox'], antes = [];
+    for (let n = com.firstElementChild; n && n !== h; n = n.nextElementSibling) if (!libres.includes(n.id)) antes.push(n);
+    antes.forEach((x) => x.classList.add('bloqm'));
+    const box = document.createElement('div'); box.innerHTML = htmlCandado('midia');
+    // Arriba: el aviso de "arma tu plan", el plan y sus botones; luego el candado y el registro diario borroso.
+    const el = (i) => com.querySelector(':scope > #' + i);
+    com.prepend(...[el('planBloqueo'), h, el('menuArmar'), el('menuBox'), box.firstChild].filter(Boolean));
+  }
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('lock', (b.dataset.t === 'entrenar' && !tiene('ent')) || (b.dataset.t === 'comida' && !tiene('comida'))));
+  // Lo extra del entrenamiento (¿Se complicó tu día?) solo con el Protocolo de Contingencia.
+  const cont = q('#entContingencia');
+  if (cont && tiene('ent') && !tiene('extras')) { [...cont.children].forEach((x) => x.classList.add('bloqm')); cont.insertAdjacentHTML('afterbegin', htmlCandado('extras')); }
+}
+// Selector para Angel (solo su cuenta Prueba): ver la app como cada nivel.
+function selectorVerComo(ay) {
+  if (!D.cliente || D.cliente.id !== 'prueba' || !ay) return;
+  const id = nivelId(), d = document.createElement('div'); d.className = 'card'; d.style.borderColor = 'var(--ambar)';
+  d.innerHTML = `<div class="etq" style="color:var(--ambar)">Solo tú · ver mi app como</div><div class="sub" style="margin:4px 0 8px">Cambia solo lo que se ve, nunca tus datos.</div>
+    <select id="verComo" style="width:100%;padding:12px;border-radius:12px;background:var(--fondo);color:var(--texto);border:1px solid var(--linea);font:inherit">${VER_COMO.map((k) => `<option value="${k}" ${k === id ? 'selected' : ''}>${esc(nomNivel(k))} · $${pagadoDe(k).toLocaleString('es-MX')}</option>`).join('')}</select>
+    <button class="btn borde" id="probarBienv" style="margin-top:10px">Probar el formulario de bienvenida</button>`;
+  ay.prepend(d);
+  d.querySelector('select').addEventListener('change', (e) => { guarda(claveVerComo(), e.target.value); guarda(claveVerComo() + '-en', String(Date.now())); location.reload(); });
+  d.querySelector('#probarBienv').addEventListener('click', () => abrirBienvenida());
+}
+
+// ---------- FORMULARIO DE BIENVENIDA (9 dic 2026, Angel) ----------
+// Downsells y low ticket: el formulario va dentro de la app, la primera vez que la abre (antes del recorrido), para no pasar por
+// el formulario v2 ni el Diagnóstico. Se pide todo, compre lo que compre: si sube de nivel, lo nuevo ya está armado.
+// Lo recibe app_perfil (PerfilApp.gs): calcula sus números (el mismo cálculo del formulario v2), llena Control de clientes y avisa a Angel.
+// Menores de edad sí entran (Angel, 9 dic 2026): sin déficit y con el ok de su mamá o papá.
+const clavePerfil = () => 'asf-perfil-' + (D.cliente.id || '');
+let PERFIL = null;
+const pidePerfil = () => conNiveles() && !anfMirando() && D.extra.fuenteNumeros !== 'Control de clientes' && !(PERFIL || leerJ(clavePerfil(), null));
+function tomarPerfil(r) {
+  if (!r.perfil) return false;
+  PERFIL = r.perfil; guarda(clavePerfil(), JSON.stringify(r.perfil));
+  // Sus números en vivo hasta que se publique su app (Control manda después). La cuenta Prueba conserva los suyos.
+  if (D.cliente.id === 'prueba' || D.extra.fuenteNumeros === 'Control de clientes' || !r.perfil.kcal || D.extra.kcal === r.perfil.kcal) return false;
+  Object.assign(D.extra, { kcal: r.perfil.kcal, proteina: r.perfil.proteina, grasa: r.perfil.grasa, carbos: r.perfil.carbos, comidas: [] });
+  aplicarComidasPlan(r.perfil.comidas);
+  if (r.perfil.semana && Object.keys(r.perfil.semana).length) D.extra.semana = r.perfil.semana;
+  return true;
+}
+const BV_DIAS = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']];
+const BV_DIA = ['Sentado casi todo el día (oficina, juntas, manejar)', 'De pie o caminando parte del día', 'Trabajo físico o muy activo'];
+let BV = null;
+function abrirBienvenida() {
+  BV = { paso: 0, d: { sexo: 'Hombre', objetivo: 'bajar', equipo: 'A', fuerza: [1, 3, 5], cardio: 6, comidas: 3, actividad: BV_DIA[0], cocina: 'A veces' } };
+  pasoBienvenida();
+}
+// Una pregunta por pantalla. Cada paso: [etiqueta, título, html, validar]
+function pasosBienvenida() {
+  const d = BV.d, chips = (k, ops) => `<div class="bvchips">${ops.map(([v, t]) => `<button class="chip${String(d[k]) === String(v) ? ' on' : ''}" data-bv="${k}" data-v="${esc(String(v))}">${esc(t)}</button>`).join('')}</div>`;
+  const campo = (k, ph, tipo = 'text', suf = '') => `<label class="bvcampo"><input data-bvi="${k}" type="${tipo}" inputmode="${tipo === 'number' ? 'decimal' : 'text'}" placeholder="${esc(ph)}" value="${esc(d[k] == null ? '' : String(d[k]))}">${suf ? `<span>${suf}</span>` : ''}</label>`;
+  const texto = (k, ph) => `<textarea data-bvi="${k}" rows="2" placeholder="${esc(ph)}">${esc(d[k] || '')}</textarea>`;
+  const menor = Number(d.edad) > 0 && Number(d.edad) < 18;
+  return [
+    ['Bienvenido', 'Armemos tu plan', `<div class="rpedesc">Son 2 minutos. Con esto tu app calcula tus números y arma tu semana. Lo que pongas de tu salud solo lo ve Angel.</div>`, () => ''],
+    ['Tú', 'Edad y sexo', `${campo('edad', 'Tu edad', 'number', 'años')}${chips('sexo', [['Hombre', 'Hombre'], ['Mujer', 'Mujer']])}
+      ${menor ? `<label class="bvcheck"><input type="checkbox" data-bvc="tutor" ${d.tutor ? 'checked' : ''}> Mi mamá o papá sabe y está de acuerdo</label>` : ''}`,
+      () => (!(Number(d.edad) >= 12 && Number(d.edad) <= 85) ? 'Escribe tu edad.' : menor && !d.tutor ? 'Tu mamá o papá tiene que estar de acuerdo.' : '')],
+    ['Tu punto de partida', 'Peso y estatura', `${campo('peso', 'Peso', 'number', 'kg')}${campo('estatura', 'Estatura', 'number', 'cm')}${campo('cintura', 'Cintura (opcional)', 'number', 'cm')}
+      <div class="chico">La cintura se mide a la altura del ombligo. Si no la sabes, déjala vacía.</div>`,
+      () => (!(Number(d.peso) >= 30 && Number(d.peso) <= 250) ? 'Escribe tu peso en kg.' : !(Number(d.estatura) >= 130 && Number(d.estatura) <= 215 || Number(d.estatura) >= 1.3 && Number(d.estatura) <= 2.15) ? 'Escribe tu estatura en cm.' : '')],
+    ['Tu día', 'Fuera del entrenamiento, ¿cómo es tu día?', chips('actividad', BV_DIA.map((x) => [x, x])), () => ''],
+    ['Tu objetivo', '¿Qué quieres lograr?', `${chips('objetivo', [['bajar', 'Bajar grasa'], ['mantener', 'Mantener y verme mejor'], ['ganar', 'Ganar músculo']])}${texto('meta', 'Tu meta en tus palabras (opcional). Ej. bajar 8 kg para mi boda')}`, () => ''],
+    ['Tu salud', 'Para cuidarte', `<div class="chico">Condiciones médicas o medicamentos</div>${texto('condiciones', 'Ej. hipotiroidismo, presión alta… o "Ninguna"')}
+      <div class="chico">Lesiones o dolores</div>${texto('lesiones', 'Ej. rodilla derecha… o "Ninguna"')}
+      <div class="chico">Alergias o intolerancias a alimentos</div>${texto('alergias', 'Ej. lactosa… o "Ninguna"')}`,
+      () => (!String(d.condiciones || '').trim() || !String(d.lesiones || '').trim() || !String(d.alergias || '').trim() ? 'Contesta las 3 (si no tienes, escribe "Ninguna").' : '')],
+    ['Tu entrenamiento', '¿Dónde vas a entrenar?', chips('equipo', [['A', 'Gimnasio'], ['B1', 'Casa con mancuernas'], ['B2', 'Casa con bandas'], ['C', 'Sin equipo']]), () => ''],
+    ['Tu semana', 'Tus 3 días de fuerza', `<div class="rpedesc">Sesiones de 45 min. Escoge los 3 días que más fácil puedes proteger.</div>
+      <div class="bvchips">${BV_DIAS.map(([v, t]) => `<button class="chip${d.fuerza.includes(v) ? ' on' : ''}" data-bvf="${v}">${t}</button>`).join('')}</div>
+      <div class="rpedesc" style="margin-top:14px">Y tu día de cardio (30 a 45 min)</div>
+      <div class="bvchips">${BV_DIAS.filter(([v]) => !d.fuerza.includes(v)).map(([v, t]) => `<button class="chip${d.cardio === v ? ' on' : ''}" data-bv="cardio" data-v="${v}">${t}</button>`).join('')}</div>`,
+      () => (d.fuerza.length !== 3 ? 'Escoge exactamente 3 días de fuerza.' : d.fuerza.includes(d.cardio) ? 'Escoge tu día de cardio.' : '')],
+    ['Tu comida', 'Cómo comes', `<div class="chico">Comidas al día</div>${chips('comidas', [[3, '3'], [4, '4'], [5, '5']])}
+      <div class="chico">Lo que te gusta comer</div>${texto('gusta', 'Ej. pollo, huevo, arroz, tacos')}
+      <div class="chico">Lo que no comes</div>${texto('noCome', 'Ej. pescado, champiñones')}
+      <div class="chico">¿Cocinas?</div>${chips('cocina', [['Sí', 'Sí'], ['A veces', 'A veces'], ['No', 'No, como fuera']])}`, () => ''],
+  ];
+}
+function pasoBienvenida(err) {
+  const L = pasosBienvenida(), [etq, tit, html] = L[BV.paso], ult = BV.paso === L.length - 1;
+  abrirHoja(`<div class="rpeetq">${esc(etq)} · ${BV.paso + 1} de ${L.length}</div><div class="rpetit">${esc(tit)}</div><div class="bvcuerpo">${html}</div>
+    ${err ? `<div class="chico" style="color:var(--ambar);margin-top:8px">${esc(err)}</div>` : ''}
+    <button class="btn lima" data-bvsig="1" style="margin-top:14px">${ult ? 'Listo, armar mi plan' : BV.paso ? 'Siguiente' : 'Empezar'}</button>
+    ${BV.paso ? '<button class="rpeomitir" data-bvatras="1">Atrás</button>' : ''}`, conectarBienvenida);
+  const s = document.getElementById('hojaCapa'); s.querySelectorAll('.rpex, .rpefondo').forEach((x) => x.removeAttribute('data-hcerrar')); // no se cierra sin terminar
+  if (D.cliente.id === 'prueba') s.querySelector('.rpex').setAttribute('data-hcerrar', '1');
+}
+function conectarBienvenida(h) {
+  const d = BV.d, leerCampos = () => h.querySelectorAll('[data-bvi]').forEach((x) => { d[x.dataset.bvi] = x.value; });
+  h.querySelectorAll('[data-bv]').forEach((b) => b.addEventListener('click', () => { leerCampos(); const v = b.dataset.v; d[b.dataset.bv] = /^\d+$/.test(v) ? Number(v) : v; pasoBienvenida(); }));
+  h.querySelectorAll('[data-bvf]').forEach((b) => b.addEventListener('click', () => {
+    leerCampos(); const v = Number(b.dataset.bvf);
+    d.fuerza = d.fuerza.includes(v) ? d.fuerza.filter((x) => x !== v) : d.fuerza.concat(v).slice(-3);
+    if (d.fuerza.includes(d.cardio)) d.cardio = (BV_DIAS.find(([x]) => !d.fuerza.includes(x)) || [null])[0];
+    pasoBienvenida();
+  }));
+  h.querySelectorAll('[data-bvc]').forEach((x) => x.addEventListener('change', () => { leerCampos(); d[x.dataset.bvc] = x.checked; pasoBienvenida(); }));
+  h.querySelectorAll('[data-bvi="edad"]').forEach((x) => x.addEventListener('change', () => { leerCampos(); pasoBienvenida(); }));
+  const atras = h.querySelector('[data-bvatras]'); if (atras) atras.addEventListener('click', () => { leerCampos(); BV.paso--; pasoBienvenida(); });
+  h.querySelector('[data-bvsig]').addEventListener('click', async (ev) => {
+    leerCampos();
+    const L = pasosBienvenida(), err = L[BV.paso][3]();
+    if (err) return pasoBienvenida(err);
+    if (BV.paso < L.length - 1) { BV.paso++; return pasoBienvenida(); }
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'Armando tu plan…';
+    try {
+      const est = Number(d.estatura) < 3 ? Math.round(Number(d.estatura) * 100) : Number(d.estatura);
+      const r = await nube('app_perfil', { perfil: { ...d, estatura: est } });
+      const cambio = tomarPerfil(r);
+      finBienvenida(r.perfil, cambio);
+    } catch (e) { pasoBienvenida(e.message || 'No se pudo guardar. Revisa tu internet e inténtalo otra vez.'); }
+  });
+}
+function finBienvenida(p, cambio) {
+  const com = tiene('comida') && p && p.kcal;
+  abrirHoja(`<div style="width:56px;height:56px;border-radius:50%;background:var(--lima);color:#0B0D0A;display:grid;place-items:center;margin:0 auto 12px;font-size:28px;font-weight:800">✓</div>
+    <div class="rpetit">Tu plan está listo</div>
+    ${com ? `<div class="rpedesc">Tus números: <b>${p.kcal.toLocaleString('es-MX')} kcal</b> y <b>${p.proteina} g de proteína</b> al día, en ${p.comidas} comidas.</div>` : ''}
+    <div class="rpedesc">${tiene('ent') ? 'Tu semana ya tiene tus 3 sesiones de fuerza y tu cardio.' : 'Ya guardamos tus datos.'}${p && p.menor ? ' Angel va a revisar tus números.' : ''}</div>
+    <button class="btn lima" data-bvfin="1">Ver mi app</button>`, (h) => h.querySelector('[data-bvfin]').addEventListener('click', () => { cerrarHoja(); if (cambio) pintar(); setTimeout(tutorialAuto, 300); }));
+}
 // Cambia la respuesta de una pregunta de Ayuda (null = la quita).
 function cambiarAyuda(cambios) {
   document.querySelectorAll('#ayudas details').forEach((d) => {
@@ -1410,7 +1691,7 @@ function cambiarAyuda(cambios) {
   });
 }
 // Sin menú no hay plan para medir la comida (Angel, 7 dic 2026): al entrar a Comida sale primero la hoja para armarlo.
-const sinPlan = () => soloApp() && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
+const sinPlan = () => soloApp() && tiene('comida') && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
 // Clientes actuales sin menú: solo el aviso morado arriba de Comida, sin bloquear nada (Angel, 7 dic 2026).
 const sinMenuAviso = () => menuNuevo() && !soloApp() && hayNube() && !(NUBE_MENU && NUBE_MENU.menu);
 // Recorrido de bienvenida (Angel, 7 dic 2026): para que el cliente lo haga solo, desde que abre el link. Paso 1, ponerla en su
@@ -1434,7 +1715,7 @@ const TUTO_TZ = [
 ];
 const TUTO_L = () => (conTrainerize() ? TUTO_TZ : TUTO_APP);
 function tutorialAuto() {
-  if (!menuNuevo() || anfMirando() || LOCAL) return;
+  if (!menuNuevo() || anfMirando() || LOCAL || pidePerfil()) return; // primero el formulario de bienvenida
   const k = (conTrainerize() ? 'asf-tuto2-' : 'asf-tuto-') + (CODIGO || D.cliente.id); if (lee(k)) return;
   guarda(k, '1'); tutorial(enInicio() || conTrainerize() ? 1 : 0);
 }
@@ -1517,19 +1798,22 @@ function pintarEntrenar() {
     <button class="btn ${nom || hecho ? 'lima' : 'borde'}" data-entrenar="1">${hecho ? 'Ver mi sesión' : e && e.ini ? 'Seguir mi sesión' : nom ? 'Empezar mi sesión' : 'Entrenar fuerza hoy'}</button>
     ${nom && ca ? `<button class="btn borde" data-hoy="cardio">${dc ? 'Cardio: ' + esc(cardioTxt(dc)) + ' ✓' : 'Registrar mi cardio'}</button>` : ''}</div>`;
   // Todo lo que puede hacer: la misma sesión con cualquier equipo, más Express, Salvavidas y cardio sin correr.
-  const plan = ENT.eqTodo || (e && e.plan) || (sd && ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A'), fase = faseDe(c).fase;
-  document.getElementById('entTodo').innerHTML = `<div class="seg" style="margin:0 0 10px">${[['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']].map(([v, t]) => `<button data-teq="${v}" class="${plan === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+  const plan = eqPermitido(ENT.eqTodo || (e && e.plan) || (sd && ['A', 'B1', 'B2', 'C'].includes(sd.plan) ? sd.plan : 'A')), fase = faseDe(c).fase;
+  // Low ticket: solo su equipo; los demás con candado. Sin Protocolo de Contingencia, lo extra va borroso (Angel, 9 dic 2026).
+  const ext = (html) => (tiene('extras') ? html : `<div class="bloqm">${html}</div>`);
+  document.getElementById('entTodo').innerHTML = `<div class="seg" style="margin:0 0 10px">${[['A', 'Gym'], ['B1', 'Mancuernas'], ['B2', 'Bandas'], ['C', 'Sin equipo']].map(([v, t]) => tiene(v) ? `<button data-teq="${v}" class="${plan === v ? 'on' : ''}">${t}</button>` : `<button data-desbloq="eq" class="lock">${t}${cand()}</button>`).join('')}</div>
     <ul class="lista">${['S1', 'TI', 'S2'].map((s) => `<li style="padding:0"><button class="hoyfila" data-eabrir="${s}" data-plan="${plan}"><span class="icob">${SI('pesa', '🏋️')}</span><span class="hoytxt"><b>${SES_NOM[s]}</b><span>${PROG[plan][s][fase].length === 4 ? (plan === 'C' ? 'Circuito de 30 min' : '45 min') : ''} · ${fase === 'F1' ? 'Fase 1' : fase === 'F2' ? 'Fase 2' : 'Fase 3'}</span></span><i>›</i></button></li>`).join('')}</ul>
-    <details class="bloque" style="margin-top:10px"><summary><span>${SI('rayo', '⚡')}Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
-    <details class="bloque"><summary><span>${SI('reloj', '⏱️')}Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>
+    ${tiene('extras') ? '' : `<button class="hoyfila lock" data-desbloq="extras" style="margin-top:10px"><span class="icob">${cand()}</span><span class="hoytxt"><b>Express, Salvavidas y más</b><span>Desbloquéalo</span></span><i>›</i></button>`}
+    ${ext(`<details class="bloque" style="margin-top:10px"><summary><span>${SI('rayo', '⚡')}Express 20 min<small>Cuando no te da tiempo. Cuenta como sesión.</small></span></summary><div class="cuerpo"><div class="sub">3 min de calentamiento y los 3 primeros ejercicios de tu sesión del día (el 1 y la superserie 2) en circuito: 3 vueltas, 60 s de descanso entre vueltas.</div></div></details>
+    <details class="bloque"><summary><span>${SI('reloj', '⏱️')}Salvavidas 10 min<small>El día imposible. Cuida tu racha.</small></span></summary><div class="cuerpo"><div class="sub">2 vueltas, sin equipo: 10 sentadillas · 8 lagartijas (de rodillas si hace falta) · 10 zancadas alternas · 30 s de plancha · 30 s de rodillas arriba. Si sobra tiempo, una 3.ª vuelta.</div></div></details>`)}
     <button class="hoyfila" data-hoy="cardio" style="margin:6px 0"><span class="icob">${SI('pulso', '🏃')}</span><span class="hoytxt"><b>Registrar cardio</b><span>Running, caminadora, bici, elíptica…</span></span><i>›</i></button>
     ${htmlStrava()}
-    <details class="bloque"><summary><span>${SI('pulso', '🏃')}Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
+    ${tiene('extras') ? '' : '<div class="bloqm">'}<details class="bloque"><summary><span>${SI('pulso', '🏃')}Cardio si no puedes correr<small>Cuenta igual que tu running.</small></span></summary><div class="cuerpo"><ul class="lista">
       <li><span><b>Caminadora inclinada</b><br><span class="chico">30 min, inclinación de 8 a 12%</span></span></li>
       <li><span><b>Escaladora, bici o elíptica</b><br><span class="chico">30 min a un ritmo en el que puedas platicar</span></span></li>
       <li><span><b>Cuerda</b><br><span class="chico">30 min: 1 min saltando y 30 s de descanso</span></span></li>
       <li><span><b>Sin equipo (casa u hotel)</b><br><span class="chico">4 vueltas de rodillas arriba, jumping jacks, escaladores, patinador y sentadilla con salto: 40 s cada uno, 20 s de descanso y 1 min entre vueltas</span></span></li>
-    </ul></div></details>`;
+    </ul></div></details>${tiene('extras') ? '' : '</div>'}`;
   pintarHistEnt();
 }
 // Tus entrenamientos: lo registrado en la app (con sus series) y, los días sin registro en la app, lo de Trainerize.
@@ -1685,12 +1969,13 @@ function estadoDiaHoy(f) {
   let ses = (c.sesiones || []).filter((s) => s.f === f && (/^\w+\./.test(s.t) || s.tipo === 'Cardio'));
   if (!ses.length && usaPlan(c)) ses = planDelDia(c, f) || [];
   const e = d.ent, entOk = !!(e && (e.fin || Object.values(e.x || {}).some((x) => (x.s || []).some((s) => s[2]))));
+  if (!tiene('ent')) ses = [];
   const fz = ses.filter((s) => s.tipo !== 'Cardio'), ca = ses.filter((s) => s.tipo === 'Cardio');
-  const dca = d.cardio || cardioStrava(f), l = [];
-  if (fz.length || entOk) l.push({ ico: SI('pesa', '🏋️'), nom: e && entOk ? `${SES_NOM[e.ses]} · ${PLAN_NOM[e.plan]}` : fz.length ? sesionDe(fz[0].t).nombre : 'Fuerza', ok: entOk || fz.some((s) => s.hecha), accion: f === D.hoy ? 'entrenar' : '' });
+  const dca = tiene('ent') ? d.cardio || cardioStrava(f) : null, l = [];
+  if (tiene('ent') && (fz.length || entOk)) l.push({ ico: SI('pesa', '🏋️'), nom: e && entOk ? `${SES_NOM[e.ses]} · ${PLAN_NOM[e.plan]}` : fz.length ? sesionDe(fz[0].t).nombre : 'Fuerza', ok: entOk || fz.some((s) => s.hecha), accion: f === D.hoy ? 'entrenar' : '' });
   if (ca.length || dca) l.push({ ico: SI('pulso', '🏃'), nom: dca ? cardioTxt(dca) : /^Running/.test(ca[0].t) ? 'Running' : 'Cardio', ok: !!dca || ca.some((s) => s.hecha), accion: '' });
   const np = comidasPlan().length;
-  l.push({ ico: SI('plato', '🍽️'), nom: `Comidas · ${r.marcadas} de ${np}`, ok: r.completo, accion: 'comidadia' });
+  if (tiene('midia')) l.push({ ico: SI('plato', '🍽️'), nom: `Comidas · ${r.marcadas} de ${np}`, ok: r.completo, accion: 'comidadia' });
   const kg = d.peso != null ? d.peso : (c.peso.find((p) => p[0] === f) || [])[1];
   l.push({ ico: SI('bascula', '⚖️'), nom: kg != null ? `Peso · ${kg} kg` : 'Peso', ok: kg != null, accion: '' });
   return l;
@@ -1718,26 +2003,31 @@ function pintarListaHoy(el) {
   hoyVer = null;
   const c = D.cliente, d = leerDia(D.hoy), t = trDia(D.hoy), filas = [], oks = [];
   const fila = (ico, ok, nombre, sub, accion, cuenta = true, aviso = false) => { if (cuenta) oks.push(ok); filas.push(`<li style="padding:0"><button class="hoyfila${aviso && !ok ? ' aviso' : ''}" ${accion ? `data-hoy="${accion}"` : 'disabled'}><span class="icob ${ok ? 'ok' : ''}">${ok ? '✓' : ico}</span><span class="hoytxt"><b>${esc(nombre)}</b><span>${esc(sub)}</span></span>${accion ? '<i>›</i>' : ''}</button></li>`); };
-  const ses = sesionesDeHoy(c).lista, fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
-  if (fz) { const ok = !!fz.hecha || entHecho(); fila(SI('pesa', '🏋️'), ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
+  // Lo que no compró sale con candado y no cuenta en "X de Y" (escalera de ofertas, 9 dic 2026).
+  const bloq = (nombre, que) => filas.push(`<li style="padding:0"><button class="hoyfila lock" data-hoy="bloq-${que}"><span class="icob">${cand()}</span><span class="hoytxt"><b>${esc(nombre)}</b><span>Desbloquéalo</span></span><i>›</i></button></li>`);
+  const ses = tiene('ent') ? sesionesDeHoy(c).lista : [], fz = ses.find((s) => /^\w+\./.test(s.t)), ca = ses.find((s) => s.tipo === 'Cardio');
+  if (!tiene('ent')) bloq('Tu entrenamiento de hoy', 'ent');
+  else if (fz) { const ok = !!fz.hecha || entHecho(); fila(SI('pesa', '🏋️'), ok, `Entrena: ${sesionDe(fz.t).nombre}`, ok ? 'Hecho' : entDe() && entDe().ini ? 'La dejaste a medias' : '45 min', 'entrenar'); }
   else if (entHecho()) fila(SI('pesa', '🏋️'), true, 'Entrenaste fuerza', 'Hecho', 'entrenar');
-  const dca = d.cardio || cardioStrava(D.hoy);
+  const dca = tiene('ent') ? d.cardio || cardioStrava(D.hoy) : null;
   if (ca || dca) fila(SI('pulso', '🏃'), !!(dca || (ca && ca.hecha)), dca ? 'Cardio' : /^Running/.test(ca.t) ? 'Running 5 km' : 'Cardio', dca ? cardioTxt(dca) : ca.hecha ? 'Hecho' : 'Toca para registrarlo', 'cardio');
-  if (!fz && !ca && !dca && !entHecho()) fila(SI('sol', '🚶'), false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
+  if (tiene('ent') && !fz && !ca && !dca && !entHecho()) fila(SI('sol', '🚶'), false, 'Hoy descansas', 'Si tienes tiempo, sal a caminar', 'entrenar', false);
   const nc = comidasPlan().filter((n) => d.c[n] && d.c[n].estado).length, np = comidasPlan().length;
-  fila(SI('plato', '🍽️'), nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
+  if (!tiene('comida')) bloq('Registra tus comidas', 'comida');
+  else if (!tiene('midia')) bloq('Registra tus comidas del día', 'midia');
+  else fila(SI('plato', '🍽️'), nc === np, 'Registra tus comidas', nc === np ? 'Listas las de hoy' : `${nc} de ${np}`, 'comida');
   const pesoHoy = d.peso != null ? d.peso : t.peso, pesoOk = d.peso != null || t.pesoOk || c.peso.some((p) => p[0] === D.hoy);
   fila(SI('bascula', '⚖️'), pesoOk, 'Pésate', pesoOk ? (pesoHoy != null ? `${pesoHoy} kg` : 'Hecho') : 'Al despertar, en ayunas', 'peso');
   const ef = estadoFotos(c);
   if (ef && ef.due && (!ef.hecho || ef.hechoHoy)) fila(SI('camara', '📷'), ef.hecho, ef.atrasada ? 'Te faltan tus fotos de avance' : 'Tus fotos de avance', ef.hecho ? 'Listas' : ef.atrasada ? `Te tocaban el ${fechaCorta(ef.due)} · faltan ${ef.faltan.join(', ')}` : ef.faltan.length < 3 ? `Te faltan: ${ef.faltan.join(', ')}` : 'Hoy te tocan: frente, lado y espalda', 'fotos', true, ef.atrasada);
   else if (ef && ef.manana) fila(SI('camara', '📷'), false, 'Mañana te tocan tus fotos', soloApp() ? 'Frente, lado y espalda, para comparar tu avance' : 'Frente, lado y espalda, antes de tu sesión con Angel', 'fotos', false);
-  if (c.inicio) {
+  if (c.inicio && tiene('ent')) {
     const m = metasCorrer(leerCorrer()), ultima = m.p.length ? m.p[m.p.length - 1].fecha : null, cortes = [c.fases[0], c.fases[0] + c.fases[1], c.duracion];
     const toca = cortes.some((x) => c.dia >= x - 5 && c.dia <= x + 2) && ultima && ultima < mas(D.hoy, -10);
     if (!m.p.length) fila(SI('reloj', '⏱️'), false, 'Tu prueba de running', 'Esta semana: corre 5 km y registra tu tiempo', 'prueba', false);
     else if (toca) fila(SI('reloj', '⏱️'), false, 'Repite tu prueba de running', 'Cierre de fase: mide cuánto has avanzado', 'prueba', false);
   }
-  if (!(NUBE_MENU && NUBE_MENU.menu)) fila(SI('lista', '📋'), false, 'Arma tu menú', 'Con tus números y tus gustos', 'menu', false);
+  if (tiene('comida') && !(NUBE_MENU && NUBE_MENU.menu)) fila(SI('lista', '📋'), false, 'Arma tu menú', 'Con tus números y tus gustos', 'menu', false);
   const n = oks.filter(Boolean).length;
   el.innerHTML = semanaHoy() + `<div class="card hoylista"><div class="etq">${cap(DIAS[new Date(D.hoy + 'T12:00').getDay()])} · Día ${c.dia} de ${c.duracion}</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><b style="font-size:22px">Hoy te toca</b><span style="font-size:16px;font-weight:700;color:var(--lima)">${n} de ${oks.length}</span></div>
@@ -1747,6 +2037,7 @@ function accionHoy(a) {
   // Clientes con Trainerize: peso, cardio y fotos se registran allá (la app solo palomea lo que Trainerize ya trae).
   if (conTrainerize() && ['cardio', 'peso', 'fotos'].includes(a)) return window.open(TRAINERIZE, '_blank', 'noopener');
   if (conTrainerize() && a === 'entrenar') return activar('entrenar');
+  if (/^bloq-/.test(a)) return hojaDesbloquear(a.slice(5));
   if (a === 'entrenar') return abrirEnt();
   if (a === 'cardio') return hojaCardio();
   if (a === 'peso') return hojaPeso();
@@ -2912,6 +3203,10 @@ async function sincronizar() {
     if (r.trainerize) { const nuevo = JSON.stringify(r.trainerize); if (nuevo !== JSON.stringify(TR)) { TR = r.trainerize; guarda(claveTR(), nuevo); refrescarHoy(); } }
     NUBE_PREFS = r.preferencias || null; tomarMenus(r);
     if (aplicarComidasPlan(r.comidasPlan)) refrescarHoy();
+    if (tomarNivel(r)) return pintar(); // pagó un desbloqueo (o Angel cambió su Estado): se redibuja con su nivel nuevo
+    if (tomarPerfil(r)) return pintar(); // llenó su formulario: sus números y su semana en vivo
+    if (pidePerfil() && !document.querySelector('#hojaCapa.on')) abrirBienvenida(); // primera vez: el formulario de bienvenida
+    revisarPagoPendiente();
     if (r.correr && (Number(r.correr.t) || 0) > (Number(leerCorrer().t) || 0)) {
       try { localStorage.setItem(claveCorrer(), JSON.stringify({ carrera: r.correr.carrera || null, pruebas: r.correr.pruebas || [], t: r.correr.t })); } catch (e) {}
       pintarCorrer();
@@ -3652,6 +3947,7 @@ function conectar() {
   if (!entConectado) { entConectado = true; document.getElementById('main').addEventListener('click', (e) => {
     if (e.target.closest('[data-entrenar]')) return abrirEnt();
     const hb = e.target.closest('[data-hoy]'); if (hb) return accionHoy(hb.dataset.hoy);
+    const dq = e.target.closest('[data-desbloq]'); if (dq) return hojaDesbloquear(dq.dataset.desbloq);
     const tq = e.target.closest('[data-teq]'); if (tq) { ENT.eqTodo = tq.dataset.teq; return pintarEntrenar(); }
     const ab = e.target.closest('[data-eabrir]'); if (ab) return abrirSesion(ab.dataset.plan, ab.dataset.eabrir);
   }); }
