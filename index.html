@@ -361,6 +361,14 @@ nav button { position: relative; }
 .bvcampo input, .bvcuerpo textarea { flex: 1; width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; background: #1d211b; border: 1.5px solid #3a4035; color: var(--texto); font: 500 16px Poppins, sans-serif; outline: none; resize: none; }
 .bvcampo input:focus, .bvcuerpo textarea:focus { border-color: var(--lima); }
 .bvcheck { display: flex; gap: 10px; align-items: center; margin: 12px 0; font-size: 14px; } .bvcheck input { width: 22px; height: 22px; accent-color: var(--lima); }
+/* Formulario de bienvenida a pantalla completa, una pregunta por pantalla y todo con opciones (Angel, 9 dic 2026) */
+#hojaCapa.bvfull .rpehoja { top: 0; border-radius: 0; border-top: 0; overflow-y: auto; display: flex; flex-direction: column; padding-top: calc(18px + env(safe-area-inset-top)); animation: none; }
+#hojaCapa.bvfull .bvcuerpo { flex: 1; }
+.bvbarra { height: 4px; border-radius: 4px; background: #2a2f27; margin: 10px 0 16px; overflow: hidden; } .bvbarra i { display: block; height: 100%; background: var(--lima); border-radius: 4px; transition: width .25s ease; }
+.bvlista { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.bvlista .chip { width: 100%; text-align: left; padding: 15px 16px; font-size: 15px; border-radius: 14px; }
+.bvlista .chip.on { background: var(--lima); color: #0B0D0A; border-color: var(--lima); font-weight: 700; }
+.bvpie { position: sticky; bottom: 0; background: var(--tarjeta); padding-top: 8px; }
 .nivopc { display: block; width: 100%; text-align: left; background: var(--fondo); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin: 8px 0; color: var(--texto); font: inherit; }
 .nivopc.top { border-color: var(--lima); } .nivopc b { display: flex; justify-content: space-between; font-size: 16px; } .nivopc b em { font-style: normal; color: var(--lima); } .nivopc span { font-size: 13px; color: var(--tenue); }
 @media (min-width: 600px) { #hojaCapa { position: absolute; } }
@@ -534,7 +542,7 @@ function sesionDe(t) {
 
 let D = null;
 let CODIGO = null; // código del link con el que se abrió ESTA pestaña (de él sale su acceso a la nube)
-const VERSION = '61c4b1d3b96c', VERSION_TXT = '9 dic, 13:20'; // los pone publicar-app.js
+const VERSION = '5ea0b8050e05', VERSION_TXT = '9 dic, 14:22'; // los pone publicar-app.js
 
 // En la PC de Angel lee la API local. Publicada (GitHub Pages), lee el archivo cifrado del cliente:
 // el link trae un código (#código) y el cliente escribe su clave una vez; sin los dos no se puede leer nada.
@@ -1602,55 +1610,90 @@ function tomarPerfil(r) {
 }
 const BV_DIAS = [[1, 'Lun'], [2, 'Mar'], [3, 'Mié'], [4, 'Jue'], [5, 'Vie'], [6, 'Sáb'], [0, 'Dom']];
 const BV_DIA = ['Sentado casi todo el día (oficina, juntas, manejar)', 'De pie o caminando parte del día', 'Trabajo físico o muy activo'];
+// Opciones (Angel, 9 dic 2026: "que sean de opción múltiple, que lo llenen bien todos"). Los textos de pasos, horas y km
+// son los mismos de NB.PASOS, NB.HORAS y NB.KM en NumerosBase.gs: si cambia uno, se cambia el otro.
+const BV_OPC = {
+  pasos: ['Menos de 5,000', '5,000 a 8,000', '8,000 a 12,000', 'Más de 12,000', 'No sé'],
+  horasEjercicio: ['No hago ejercicio', '1 a 2 horas', '3 a 4 horas', '5 a 6 horas', '7 horas o más'],
+  kmSemana: ['No corro', '1 a 10 km', '11 a 20 km', '21 a 35 km', 'Más de 35 km'],
+  metaBajar: ['3 a 5 kg', '6 a 10 kg', '11 a 15 kg', '16 a 20 kg', 'Más de 20 kg'],
+  metaGanar: ['1 a 3 kg', '4 a 6 kg', 'Más de 6 kg'],
+  condiciones: ['Ninguna', 'Diabetes o prediabetes', 'Resistencia a la insulina', 'Hipotiroidismo o tiroides', 'Presión alta', 'Colesterol o triglicéridos altos', 'Enfermedad autoinmune', 'Tomo medicamento diario', 'Otra'],
+  lesiones: ['Ninguna', 'Rodilla', 'Espalda baja', 'Hombro', 'Cadera', 'Tobillo o pie', 'Codo o muñeca', 'Cuello', 'Otra'],
+  alergias: ['Ninguna', 'Lactosa', 'Gluten', 'Mariscos', 'Pescado', 'Nueces o cacahuate', 'Huevo', 'Soya', 'Otra'],
+  gusta: ['Pollo', 'Res', 'Cerdo', 'Pescado', 'Atún', 'Camarón', 'Huevo', 'Queso', 'Yogur', 'Frijoles', 'Arroz', 'Tortilla', 'Pan', 'Pasta', 'Papa', 'Avena', 'Fruta', 'Verduras', 'Aguacate'],
+  noCome: ['Como de todo', 'Res', 'Cerdo', 'Pescado', 'Mariscos', 'Huevo', 'Lácteos', 'Gluten', 'Champiñones', 'Soy vegetariano', 'Otra'],
+};
+const BV_SOLO = { condiciones: 'Ninguna', lesiones: 'Ninguna', alergias: 'Ninguna', noCome: 'Como de todo' }; // opción que quita las demás
 let BV = null;
 function abrirBienvenida() {
-  BV = { paso: 0, d: { sexo: 'Hombre', objetivo: 'bajar', equipo: 'A', fuerza: [1, 3, 5], cardio: 6, comidas: 3, actividad: BV_DIA[0], cocina: 'A veces' } };
+  BV = { paso: 0, d: { fuerza: [1, 3, 5], cardio: 6, condiciones: [], lesiones: [], alergias: [], gusta: [], noCome: [] } };
   pasoBienvenida();
 }
-// Una pregunta por pantalla. Cada paso: [etiqueta, título, html, validar]
+// Lista de varias (multi) a texto: "Rodilla, Hombro, <lo que escribió en Otra>".
+const bvTexto = (d, k) => (d[k] || []).filter((x) => x !== 'Otra').concat(d[k] && d[k].includes('Otra') && String(d[k + 'Otro'] || '').trim() ? [String(d[k + 'Otro']).trim()] : []).join(', ');
+// Una pregunta por pantalla, a pantalla completa. Cada paso: [etiqueta, título, html, validar]
 function pasosBienvenida() {
-  const d = BV.d, chips = (k, ops) => `<div class="bvchips">${ops.map(([v, t]) => `<button class="chip${String(d[k]) === String(v) ? ' on' : ''}" data-bv="${k}" data-v="${esc(String(v))}">${esc(t)}</button>`).join('')}</div>`;
-  const campo = (k, ph, tipo = 'text', suf = '') => `<label class="bvcampo"><input data-bvi="${k}" type="${tipo}" inputmode="${tipo === 'number' ? 'decimal' : 'text'}" placeholder="${esc(ph)}" value="${esc(d[k] == null ? '' : String(d[k]))}">${suf ? `<span>${suf}</span>` : ''}</label>`;
-  const texto = (k, ph) => `<textarea data-bvi="${k}" rows="2" placeholder="${esc(ph)}">${esc(d[k] || '')}</textarea>`;
+  const d = BV.d;
+  const una = (k, ops) => `<div class="bvlista">${ops.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<button class="chip${String(d[k]) === String(v) ? ' on' : ''}" data-bv="${k}" data-v="${esc(String(v))}">${esc(t)}</button>`; }).join('')}</div>`;
+  const varias = (k, ops, otro) => `<div class="chico">Toca todas las que apliquen</div><div class="bvchips">${ops.map((v) => `<button class="chip${(d[k] || []).includes(v) ? ' on' : ''}" data-bvm="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+    ${(d[k] || []).includes('Otra') ? `<div class="chico">¿Cuál?</div><textarea data-bvi="${k}Otro" rows="2" placeholder="${esc(otro || 'Escríbela')}">${esc(d[k + 'Otro'] || '')}</textarea>` : ''}`;
+  const campo = (k, ph, suf) => `<label class="bvcampo"><input data-bvi="${k}" type="number" inputmode="decimal" placeholder="${esc(ph)}" value="${esc(d[k] == null ? '' : String(d[k]))}"><span>${suf}</span></label>`;
+  const elige = (k) => (d[k] == null || d[k] === '' ? 'Escoge una opción.' : '');
+  const variasOk = (k) => (!(d[k] || []).length ? 'Escoge al menos una opción.' : d[k].includes('Otra') && !String(d[k + 'Otro'] || '').trim() ? 'Escribe cuál en "Otra".' : '');
   const menor = Number(d.edad) > 0 && Number(d.edad) < 18;
+  const metas = d.objetivo === 'bajar' ? BV_OPC.metaBajar : d.objetivo === 'ganar' ? BV_OPC.metaGanar : null;
   return [
-    ['Bienvenido', 'Armemos tu plan', `<div class="rpedesc">Son 2 minutos. Con esto tu app calcula tus números y arma tu semana. Lo que pongas de tu salud solo lo ve Angel.</div>`, () => ''],
-    ['Tú', 'Edad y sexo', `${campo('edad', 'Tu edad', 'number', 'años')}${chips('sexo', [['Hombre', 'Hombre'], ['Mujer', 'Mujer']])}
+    ['Bienvenido', 'Armemos tu plan', `<div class="rpedesc">Son unas preguntas rápidas, casi todas de tocar una opción. Con esto tu app calcula tus números y arma tu semana, así que contesta con calma y lo más exacto que puedas. Lo de tu salud solo lo ve Angel.</div>`, () => ''],
+    ['Tú', '¿Cuántos años tienes?', `${campo('edad', 'Tu edad', 'años')}
       ${menor ? `<label class="bvcheck"><input type="checkbox" data-bvc="tutor" ${d.tutor ? 'checked' : ''}> Mi mamá o papá sabe y está de acuerdo</label>` : ''}`,
       () => (!(Number(d.edad) >= 12 && Number(d.edad) <= 85) ? 'Escribe tu edad.' : menor && !d.tutor ? 'Tu mamá o papá tiene que estar de acuerdo.' : '')],
-    ['Tu punto de partida', 'Peso y estatura', `${campo('peso', 'Peso', 'number', 'kg')}${campo('estatura', 'Estatura', 'number', 'cm')}${campo('cintura', 'Cintura (opcional)', 'number', 'cm')}
-      <div class="chico">La cintura se mide a la altura del ombligo. Si no la sabes, déjala vacía.</div>`,
+    ['Tú', 'Sexo', una('sexo', ['Hombre', 'Mujer']), () => elige('sexo')],
+    ['Tu punto de partida', 'Peso y estatura', `${campo('peso', 'Peso', 'kg')}${campo('estatura', 'Estatura', 'cm')}${campo('cintura', 'Cintura (opcional)', 'cm')}
+      <div class="chico">Pésate de preferencia en la mañana. La cintura se mide a la altura del ombligo; si no la sabes, déjala vacía.</div>`,
       () => (!(Number(d.peso) >= 30 && Number(d.peso) <= 250) ? 'Escribe tu peso en kg.' : !(Number(d.estatura) >= 130 && Number(d.estatura) <= 215 || Number(d.estatura) >= 1.3 && Number(d.estatura) <= 2.15) ? 'Escribe tu estatura en cm.' : '')],
-    ['Tu día', 'Fuera del entrenamiento, ¿cómo es tu día?', chips('actividad', BV_DIA.map((x) => [x, x])), () => ''],
-    ['Tu objetivo', '¿Qué quieres lograr?', `${chips('objetivo', [['bajar', 'Bajar grasa'], ['mantener', 'Mantener y verme mejor'], ['ganar', 'Ganar músculo']])}${texto('meta', 'Tu meta en tus palabras (opcional). Ej. bajar 8 kg para mi boda')}`, () => ''],
-    ['Tu salud', 'Para cuidarte', `<div class="chico">Condiciones médicas o medicamentos</div>${texto('condiciones', 'Ej. hipotiroidismo, presión alta… o "Ninguna"')}
-      <div class="chico">Lesiones o dolores</div>${texto('lesiones', 'Ej. rodilla derecha… o "Ninguna"')}
-      <div class="chico">Alergias o intolerancias a alimentos</div>${texto('alergias', 'Ej. lactosa… o "Ninguna"')}`,
-      () => (!String(d.condiciones || '').trim() || !String(d.lesiones || '').trim() || !String(d.alergias || '').trim() ? 'Contesta las 3 (si no tienes, escribe "Ninguna").' : '')],
-    ['Tu entrenamiento', '¿Dónde vas a entrenar?', chips('equipo', [['A', 'Gimnasio'], ['B1', 'Casa con mancuernas'], ['B2', 'Casa con bandas'], ['C', 'Sin equipo']]), () => ''],
+    ['Tu día', 'Fuera del entrenamiento, ¿cómo es tu día?', una('actividad', BV_DIA), () => elige('actividad')],
+    ['Tu movimiento', '¿Cuántos pasos das en un día normal?', `<div class="rpedesc">Sin contar los días que entrenas. Lo ves en tu celular (Salud, Google Fit) o en tu reloj.</div>${una('pasos', BV_OPC.pasos)}`, () => elige('pasos')],
+    ['Tu movimiento', '¿Cuántas horas a la semana haces ejercicio hoy?', `<div class="rpedesc">Gym, clases o algún deporte. Sin contar correr.</div>${una('horasEjercicio', BV_OPC.horasEjercicio)}`, () => elige('horasEjercicio')],
+    ['Tu movimiento', '¿Cuántos km corres a la semana hoy?', una('kmSemana', BV_OPC.kmSemana), () => elige('kmSemana')],
+    ['Tu objetivo', '¿Qué quieres lograr?', `${una('objetivo', [['bajar', 'Bajar grasa'], ['mantener', 'Mantener mi peso y verme mejor'], ['ganar', 'Ganar músculo']])}
+      ${metas ? `<div class="chico">¿Cuántos kilos quieres ${d.objetivo === 'bajar' ? 'bajar' : 'subir'}?</div>${una('metaKg', metas)}` : ''}`,
+      () => elige('objetivo') || (metas && !metas.includes(d.metaKg) ? 'Escoge cuántos kilos.' : '')],
+    ['Tu salud', '¿Tienes alguna condición médica o tomas medicamentos?', varias('condiciones', BV_OPC.condiciones, 'Ej. asma, migraña, el nombre del medicamento'), () => variasOk('condiciones')],
+    ['Tu salud', '¿Tienes alguna lesión o dolor?', varias('lesiones', BV_OPC.lesiones, 'Ej. me operaron el menisco'), () => variasOk('lesiones')],
+    ['Tu salud', '¿Alergias o intolerancias a algún alimento?', varias('alergias', BV_OPC.alergias), () => variasOk('alergias')],
+    ['Tu entrenamiento', '¿Dónde vas a entrenar?', una('equipo', [['A', 'Gimnasio'], ['B1', 'Casa con mancuernas'], ['B2', 'Casa con bandas'], ['C', 'Sin equipo (casa u hotel)']]), () => elige('equipo')],
     ['Tu semana', 'Tus 3 días de fuerza', `<div class="rpedesc">Sesiones de 45 min. Escoge los 3 días que más fácil puedes proteger.</div>
       <div class="bvchips">${BV_DIAS.map(([v, t]) => `<button class="chip${d.fuerza.includes(v) ? ' on' : ''}" data-bvf="${v}">${t}</button>`).join('')}</div>
       <div class="rpedesc" style="margin-top:14px">Y tu día de cardio (30 a 45 min)</div>
       <div class="bvchips">${BV_DIAS.filter(([v]) => !d.fuerza.includes(v)).map(([v, t]) => `<button class="chip${d.cardio === v ? ' on' : ''}" data-bv="cardio" data-v="${v}">${t}</button>`).join('')}</div>`,
       () => (d.fuerza.length !== 3 ? 'Escoge exactamente 3 días de fuerza.' : d.fuerza.includes(d.cardio) ? 'Escoge tu día de cardio.' : '')],
-    ['Tu comida', 'Cómo comes', `<div class="chico">Comidas al día</div>${chips('comidas', [[3, '3'], [4, '4'], [5, '5']])}
-      <div class="chico">Lo que te gusta comer</div>${texto('gusta', 'Ej. pollo, huevo, arroz, tacos')}
-      <div class="chico">Lo que no comes</div>${texto('noCome', 'Ej. pescado, champiñones')}
-      <div class="chico">¿Cocinas?</div>${chips('cocina', [['Sí', 'Sí'], ['A veces', 'A veces'], ['No', 'No, como fuera']])}`, () => ''],
+    ['Tu comida', '¿Cuántas comidas haces al día?', una('comidas', [[3, '3 comidas'], [4, '4 comidas'], [5, '5 comidas']]), () => elige('comidas')],
+    ['Tu comida', '¿Cocinas?', una('cocina', [['Sí', 'Sí, cocino yo'], ['Me cocinan', 'Me cocinan en casa'], ['A veces', 'A veces'], ['No', 'No, casi siempre como fuera']]), () => elige('cocina')],
+    ['Tu comida', '¿Qué te gusta comer?', varias('gusta', BV_OPC.gusta), () => ((d.gusta || []).length < 3 ? 'Escoge al menos 3.' : '')],
+    ['Tu comida', '¿Hay algo que no comas?', varias('noCome', BV_OPC.noCome, 'Ej. cebolla, picante'), () => variasOk('noCome')],
   ];
 }
 function pasoBienvenida(err) {
   const L = pasosBienvenida(), [etq, tit, html] = L[BV.paso], ult = BV.paso === L.length - 1;
-  abrirHoja(`<div class="rpeetq">${esc(etq)} · ${BV.paso + 1} de ${L.length}</div><div class="rpetit">${esc(tit)}</div><div class="bvcuerpo">${html}</div>
-    ${err ? `<div class="chico" style="color:var(--ambar);margin-top:8px">${esc(err)}</div>` : ''}
-    <button class="btn lima" data-bvsig="1" style="margin-top:14px">${ult ? 'Listo, armar mi plan' : BV.paso ? 'Siguiente' : 'Empezar'}</button>
-    ${BV.paso ? '<button class="rpeomitir" data-bvatras="1">Atrás</button>' : ''}`, conectarBienvenida);
-  const s = document.getElementById('hojaCapa'); s.querySelectorAll('.rpex, .rpefondo').forEach((x) => x.removeAttribute('data-hcerrar')); // no se cierra sin terminar
-  if (D.cliente.id === 'prueba') s.querySelector('.rpex').setAttribute('data-hcerrar', '1');
+  abrirHoja(`<div class="rpeetq">${esc(etq)} · ${BV.paso + 1} de ${L.length}</div><div class="bvbarra"><i style="width:${Math.round((BV.paso + 1) / L.length * 100)}%"></i></div>
+    <div class="rpetit">${esc(tit)}</div><div class="bvcuerpo">${html}</div>
+    <div class="bvpie">${err ? `<div class="chico" style="color:var(--ambar);margin-bottom:8px">${esc(err)}</div>` : ''}
+    <button class="btn lima" data-bvsig="1">${ult ? 'Listo, armar mi plan' : BV.paso ? 'Siguiente' : 'Empezar'}</button>
+    ${BV.paso ? '<button class="rpeomitir" data-bvatras="1">Atrás</button>' : ''}</div>`, conectarBienvenida);
+  const s = document.getElementById('hojaCapa'); s.classList.add('bvfull');
+  s.querySelectorAll('.rpex, .rpefondo').forEach((x) => x.removeAttribute('data-hcerrar')); // no se cierra sin terminar
+  const x = s.querySelector('.rpex'); if (D.cliente.id === 'prueba') x.setAttribute('data-hcerrar', '1'); else x.style.display = 'none';
+  s.querySelector('.rpehoja').scrollTop = 0;
 }
 function conectarBienvenida(h) {
   const d = BV.d, leerCampos = () => h.querySelectorAll('[data-bvi]').forEach((x) => { d[x.dataset.bvi] = x.value; });
-  h.querySelectorAll('[data-bv]').forEach((b) => b.addEventListener('click', () => { leerCampos(); const v = b.dataset.v; d[b.dataset.bv] = /^\d+$/.test(v) ? Number(v) : v; pasoBienvenida(); }));
+  h.querySelectorAll('[data-bv]').forEach((b) => b.addEventListener('click', () => { leerCampos(); const v = b.dataset.v; d[b.dataset.bv] = /^\d+$/.test(v) ? Number(v) : v; if (b.dataset.bv === 'objetivo') d.metaKg = ''; pasoBienvenida(); }));
+  h.querySelectorAll('[data-bvm]').forEach((b) => b.addEventListener('click', () => {
+    leerCampos(); const k = b.dataset.bvm, v = b.dataset.v, solo = BV_SOLO[k]; let l = d[k] || [];
+    l = l.includes(v) ? l.filter((x) => x !== v) : v === solo ? [v] : l.filter((x) => x !== solo).concat(v);
+    d[k] = l; pasoBienvenida();
+  }));
   h.querySelectorAll('[data-bvf]').forEach((b) => b.addEventListener('click', () => {
     leerCampos(); const v = Number(b.dataset.bvf);
     d.fuerza = d.fuerza.includes(v) ? d.fuerza.filter((x) => x !== v) : d.fuerza.concat(v).slice(-3);
@@ -1668,7 +1711,10 @@ function conectarBienvenida(h) {
     const b = ev.currentTarget; b.disabled = true; b.textContent = 'Armando tu plan…';
     try {
       const est = Number(d.estatura) < 3 ? Math.round(Number(d.estatura) * 100) : Number(d.estatura);
-      const r = await nube('app_perfil', { perfil: { ...d, estatura: est } });
+      const meta = d.metaKg ? `${d.objetivo === 'bajar' ? 'Bajar' : 'Subir'} ${d.metaKg}` : '';
+      const perfil = { ...d, estatura: est, meta, condiciones: bvTexto(d, 'condiciones'), lesiones: bvTexto(d, 'lesiones'), alergias: bvTexto(d, 'alergias'), gusta: bvTexto(d, 'gusta'), noCome: bvTexto(d, 'noCome') };
+      ['condicionesOtro', 'lesionesOtro', 'alergiasOtro', 'noComeOtro', 'metaKg'].forEach((k) => delete perfil[k]);
+      const r = await nube('app_perfil', { perfil });
       const cambio = tomarPerfil(r);
       finBienvenida(r.perfil, cambio);
     } catch (e) { pasoBienvenida(e.message || 'No se pudo guardar. Revisa tu internet e inténtalo otra vez.'); }
@@ -1862,7 +1908,7 @@ function abrirHoja(html, conectarla) {
     s.addEventListener('click', (ev) => { if (ev.target.closest('[data-hcerrar]')) cerrarHoja(); });
   }
   s.innerHTML = `<button class="rpefondo" data-hcerrar="1" aria-label="Cerrar"></button><div class="rpehoja"><button class="rpex" data-hcerrar="1" aria-label="Cerrar">✕</button>${html}</div>`;
-  s.classList.remove('baja'); s.classList.add('on'); document.body.style.overflow = 'hidden';
+  s.classList.remove('baja', 'bvfull'); s.classList.add('on'); document.body.style.overflow = 'hidden';
   if (conectarla) conectarla(s.querySelector('.rpehoja'));
 }
 function cerrarHoja() {
